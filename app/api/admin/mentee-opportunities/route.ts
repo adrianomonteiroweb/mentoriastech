@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm"
 import { NextResponse } from "next/server"
 import { companies, db, opportunities } from "@/lib/db"
 import { requireRole } from "@/lib/utils/auth"
+import { assertMenteeAccess } from "@/lib/utils/mentor-scope"
 import { mapOpportunity } from "@/app/api/minhas-mentorias/opportunities/route"
 
 export const dynamic = "force-dynamic"
@@ -9,13 +10,14 @@ export const dynamic = "force-dynamic"
 // GET /api/admin/mentee-opportunities?mentee_id=uuid
 export async function GET(request: Request) {
   try {
-    await requireRole("admin", "mentor")
+    const actor = await requireRole("admin", "mentor")
 
     const { searchParams } = new URL(request.url)
     const menteeId = searchParams.get("mentee_id")
     if (!menteeId) {
       return NextResponse.json({ error: "mentee_id e obrigatorio" }, { status: 400 })
     }
+    await assertMenteeAccess(actor, menteeId)
 
     const rows = await db
       .select({

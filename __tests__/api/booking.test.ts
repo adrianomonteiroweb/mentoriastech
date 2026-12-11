@@ -1,36 +1,90 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 
-// Mock nodemailer
-const mockSendMail = vi.fn().mockResolvedValue({ messageId: "test-id" })
-const mockVerify = vi.fn().mockResolvedValue(true)
+const MENTOR_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+const MENTOR_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+const DEFAULT_MENTOR = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+const SLOT_A = "11111111-1111-4111-8111-111111111111"
+const SLOT_B = "22222222-2222-4222-8222-222222222222"
+const TOPIC_A = "33333333-3333-4333-8333-333333333333"
+const TOPIC_B = "44444444-4444-4444-8444-444444444444"
+
+const mocks = vi.hoisted(() => {
+  const slotMentors: Record<string, string> = {}
+  const topicMentors: Record<string, string> = {}
+  const insertValues = vi.fn().mockResolvedValue(undefined)
+  const sendMail = vi.fn().mockResolvedValue({ messageId: "test-id" })
+
+  type Cond = { col?: string; val?: unknown }
+  function lookup(table: { __t: string }, cond: Cond) {
+    if (table.__t === "slots") {
+      const mentorId = slotMentors[cond.val as string]
+      return mentorId ? [{ mentorId }] : []
+    }
+    if (table.__t === "topics") {
+      const mentorId = topicMentors[cond.val as string]
+      return mentorId ? [{ mentorId }] : []
+    }
+    if (table.__t === "profiles") {
+      return [{ email: "mentor@test.com", fullName: "Mentor" }]
+    }
+    return []
+  }
+
+  const db = {
+    select: vi.fn(() => ({
+      from: (table: { __t: string }) => ({
+        where: (cond: Cond) => ({
+          limit: async () => lookup(table, cond),
+          orderBy: () => ({ limit: async () => [] }),
+        }),
+      }),
+    })),
+    insert: vi.fn(() => ({ values: insertValues })),
+    delete: vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) })),
+  }
+
+  return { db, slotMentors, topicMentors, insertValues, sendMail }
+})
+
 vi.mock("nodemailer", () => ({
   default: {
-    createTransport: vi.fn(() => ({
-      verify: mockVerify,
-      sendMail: mockSendMail,
-    })),
+    createTransport: vi.fn(() => ({ sendMail: mocks.sendMail })),
   },
 }))
 
-// Mock Supabase server client
-const mockInsert = vi.fn().mockResolvedValue({ data: null, error: null })
-vi.mock("@/lib/supabase/server", () => ({
-  createClient: vi.fn().mockResolvedValue({
-    from: vi.fn(() => ({
-      insert: mockInsert,
-    })),
-  }),
+vi.mock("drizzle-orm", () => ({
+  eq: (col: string, val: unknown) => ({ col, val }),
+  and: (...conds: unknown[]) => ({ and: conds }),
+  not: (cond: unknown) => ({ not: cond }),
+  inArray: (col: string, vals: unknown[]) => ({ col, vals }),
+  desc: (col: string) => ({ desc: col }),
 }))
 
-// Mock whatsapp util
-vi.mock("@/lib/whatsapp", () => ({
-  formatWhatsAppNumber: vi.fn((num: string) => num),
+vi.mock("@/lib/db", () => ({
+  db: mocks.db,
+  bookings: { __t: "bookings", menteeId: "b.menteeId", topicId: "b.topicId", status: "b.status", guestEmail: "b.guestEmail", createdAt: "b.createdAt", guestName: "b.guestName", guestWhatsapp: "b.guestWhatsapp" },
+  profiles: { __t: "profiles", id: "p.id", email: "p.email", fullName: "p.fullName" },
+  mentoringSlots: { __t: "slots", id: "s.id", mentorId: "s.mentorId" },
+  mentoringTopics: { __t: "topics", id: "t.id", mentorId: "t.mentorId" },
 }))
 
-// Import the POST handler after mocks are set up
+vi.mock("@/lib/db/booking-conflicts", () => ({
+  hasBookingConflict: vi.fn().mockResolvedValue(false),
+  normalizeBookingTime: (time: string) => (time.length === 5 ? `${time}:00` : time),
+}))
+
+vi.mock("@/lib/db/mentees", () => ({
+  ensureMenteeProfile: vi.fn().mockResolvedValue({ id: "mentee-1" }),
+}))
+
+vi.mock("@/lib/utils/auth", () => ({
+  getDefaultMentorId: vi.fn().mockResolvedValue("dddddddd-dddd-4ddd-8ddd-dddddddddddd"),
+}))
+
 import { POST } from "@/app/api/booking/route"
+import { hasBookingConflict } from "@/lib/db/booking-conflicts"
 
-function makeRequest(body: Record<string, string>) {
+function makeRequest(body: Record<string, unknown>) {
   return new Request("http://localhost/api/booking", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -45,136 +99,122 @@ const validBody = {
   day: "Sexta-feira",
   time: "20:00",
   topic: "Carreira em programação",
+  originCategory: "linkedin",
 }
 
 describe("POST /api/booking", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    Object.assign(mocks.slotMentors, { [SLOT_A]: MENTOR_A, [SLOT_B]: MENTOR_B })
+    Object.assign(mocks.topicMentors, { [TOPIC_A]: MENTOR_A, [TOPIC_B]: MENTOR_B })
     process.env.SMTP_HOST = "smtp.test.com"
     process.env.SMTP_PORT = "587"
     process.env.SMTP_USER = "user@test.com"
     process.env.SMTP_PASS = "password123"
   })
 
-  it("should return 400 if name is missing", async () => {
-    const { name, ...body } = validBody
-    const res = await POST(makeRequest(body))
-    expect(res.status).toBe(400)
+  it.each(["name", "email", "whatsapp", "day", "time", "topic", "originCategory"])(
+    "returns 400 when %s is missing",
+    async (field) => {
+      const body: Record<string, unknown> = { ...validBody }
+      delete body[field]
+      const res = await POST(makeRequest(body))
+      expect(res.status).toBe(400)
+      expect(mocks.insertValues).not.toHaveBeenCalled()
+    },
+  )
 
-    const data = await res.json()
-    expect(data.error).toContain("obrigatorios")
+  it("returns 400 when the slot belongs to another mentor", async () => {
+    const res = await POST(
+      makeRequest({ ...validBody, mentorId: MENTOR_A, slotId: SLOT_B, topicId: TOPIC_A }),
+    )
+    expect(res.status).toBe(400)
+    expect((await res.json()).error).toMatch(/Horario/)
+    expect(mocks.insertValues).not.toHaveBeenCalled()
   })
 
-  it("should return 400 if email is missing", async () => {
-    const { email, ...body } = validBody
-    const res = await POST(makeRequest(body))
+  it("returns 400 when the topic belongs to another mentor", async () => {
+    const res = await POST(
+      makeRequest({ ...validBody, mentorId: MENTOR_A, slotId: SLOT_A, topicId: TOPIC_B }),
+    )
     expect(res.status).toBe(400)
+    expect((await res.json()).error).toMatch(/Tema/)
+    expect(mocks.insertValues).not.toHaveBeenCalled()
   })
 
-  it("should return 400 if whatsapp is missing", async () => {
-    const { whatsapp, ...body } = validBody
-    const res = await POST(makeRequest(body))
-    expect(res.status).toBe(400)
-  })
-
-  it("should return 400 if day is missing", async () => {
-    const { day, ...body } = validBody
-    const res = await POST(makeRequest(body))
-    expect(res.status).toBe(400)
-  })
-
-  it("should return 400 if time is missing", async () => {
-    const { time, ...body } = validBody
-    const res = await POST(makeRequest(body))
-    expect(res.status).toBe(400)
-  })
-
-  it("should return 400 if topic is missing", async () => {
-    const { topic, ...body } = validBody
-    const res = await POST(makeRequest(body))
+  it("returns 400 when slot and topic belong to different mentors without mentorId", async () => {
+    const res = await POST(makeRequest({ ...validBody, slotId: SLOT_A, topicId: TOPIC_B }))
     expect(res.status).toBe(400)
   })
 
-  it("should return 500 if SMTP env vars are missing", async () => {
-    delete process.env.SMTP_HOST
-    const res = await POST(makeRequest(validBody))
-    expect(res.status).toBe(500)
-
-    const data = await res.json()
-    expect(data.error).toContain("email")
-  })
-
-  it("should save booking to Supabase with enriched data", async () => {
-    const body = {
-      ...validBody,
-      slotId: "slot-123",
-      topicId: "topic-456",
-      sessionDate: "2026-04-10",
-    }
-    await POST(makeRequest(body))
-
-    expect(mockInsert).toHaveBeenCalledWith(
+  it("saves the booking for the chosen mentor", async () => {
+    const res = await POST(
+      makeRequest({
+        ...validBody,
+        mentorId: MENTOR_B,
+        slotId: SLOT_B,
+        topicId: TOPIC_B,
+        sessionDate: "2026-04-10",
+      }),
+    )
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ success: true })
+    expect(hasBookingConflict).toHaveBeenCalledWith(
+      expect.objectContaining({ mentorId: MENTOR_B, sessionDate: "2026-04-10" }),
+    )
+    expect(mocks.insertValues).toHaveBeenCalledWith(
       expect.objectContaining({
-        guest_name: "Maria Teste",
-        guest_email: "maria@test.com",
-        guest_whatsapp: "5585999990000",
-        booking_type: "free",
+        mentorId: MENTOR_B,
+        menteeId: "mentee-1",
+        guestName: "Maria Teste",
+        guestEmail: "maria@test.com",
+        slotId: SLOT_B,
+        topicId: TOPIC_B,
+        sessionDate: "2026-04-10",
+        startTime: "20:00:00",
         status: "pending",
-        slot_id: "slot-123",
-        topic_id: "topic-456",
-        session_date: "2026-04-10",
-        start_time: "20:00",
       }),
     )
   })
 
-  it("should send email on success", async () => {
-    await POST(makeRequest(validBody))
+  it("derives the mentor from the slot when mentorId is missing", async () => {
+    const res = await POST(makeRequest({ ...validBody, slotId: SLOT_B }))
+    expect(res.status).toBe(200)
+    expect(mocks.insertValues).toHaveBeenCalledWith(
+      expect.objectContaining({ mentorId: MENTOR_B, slotId: SLOT_B }),
+    )
+  })
 
-    expect(mockSendMail).toHaveBeenCalledWith(
+  it("falls back to the default mentor without mentorId and slot", async () => {
+    const res = await POST(makeRequest(validBody))
+    expect(res.status).toBe(200)
+    expect(mocks.insertValues).toHaveBeenCalledWith(
+      expect.objectContaining({ mentorId: DEFAULT_MENTOR }),
+    )
+  })
+
+  it("returns 409 when the time is already taken", async () => {
+    vi.mocked(hasBookingConflict).mockResolvedValueOnce(true)
+    const res = await POST(makeRequest({ ...validBody, mentorId: MENTOR_A, slotId: SLOT_A }))
+    expect(res.status).toBe(409)
+  })
+
+  it("sends the notification email to the mentor", async () => {
+    await POST(makeRequest({ ...validBody, mentorId: MENTOR_A, slotId: SLOT_A }))
+    expect(mocks.sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
-        to: expect.any(String),
-        subject: expect.stringContaining("Maria Teste"),
+        to: "mentor@test.com",
         replyTo: "maria@test.com",
       }),
     )
   })
 
-  it("should return success true on success", async () => {
+  it("still succeeds when SMTP is not configured", async () => {
+    delete process.env.SMTP_HOST
     const res = await POST(makeRequest(validBody))
     expect(res.status).toBe(200)
-
-    const data = await res.json()
-    expect(data.success).toBe(true)
-  })
-
-  it("should still succeed even if database insert fails", async () => {
-    mockInsert.mockRejectedValueOnce(new Error("DB error"))
-
-    const res = await POST(makeRequest(validBody))
-    expect(res.status).toBe(200)
-
-    const data = await res.json()
-    expect(data.success).toBe(true)
-  })
-
-  it("should return SMTP auth error message", async () => {
-    mockVerify.mockRejectedValueOnce(new Error("Invalid login"))
-
-    const res = await POST(makeRequest(validBody))
-    expect(res.status).toBe(500)
-
-    const data = await res.json()
-    expect(data.error).toContain("autenticacao")
-  })
-
-  it("should return SMTP connection error message", async () => {
-    mockVerify.mockRejectedValueOnce(new Error("ECONNREFUSED"))
-
-    const res = await POST(makeRequest(validBody))
-    expect(res.status).toBe(500)
-
-    const data = await res.json()
-    expect(data.error).toContain("indisponivel")
+    expect(mocks.sendMail).not.toHaveBeenCalled()
   })
 })

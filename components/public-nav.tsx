@@ -4,8 +4,6 @@ import { SiteLogo } from "@/components/site-logo"
 const NAV_LINKS = [
   { href: "/jobs", label: "Vagas" },
   { href: "/content", label: "Conteúdos" },
-  { href: "/ferramentas", label: "Ferramentas" },
-  { href: "/trilhas", label: "Trilhas" },
 ]
 
 export function PublicNav() {

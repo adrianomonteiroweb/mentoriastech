@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { eq, and, gte, lt } from "drizzle-orm"
 import { parsePhoneNumberFromString } from "libphonenumber-js/max"
 import { requireMentorAccess } from "@/lib/utils/auth"
+import { resolveScopedMentorId } from "@/lib/utils/mentor-scope"
 import { db, bookings, profiles } from "@/lib/db"
 import {
   DDD_TO_STATE,
@@ -11,14 +12,18 @@ import {
 } from "@/lib/brazil-ddd"
 
 export async function GET(request: NextRequest) {
+  let actor: Awaited<ReturnType<typeof requireMentorAccess>>
   try {
-    await requireMentorAccess()
+    actor = await requireMentorAccess()
   } catch {
     return NextResponse.json({ error: "Não autorizado" }, { status: 401 })
   }
 
   const { searchParams } = new URL(request.url)
   const monthParam = searchParams.get("month")
+  // Mentor vê só os próprios agendamentos; admin vê tudo ou filtra por mentor.
+  const scopedMentorId =
+    actor.role === "admin" ? searchParams.get("mentorId") || null : resolveScopedMentorId(actor, null)
 
   const now = new Date()
   let year = now.getFullYear()
@@ -45,6 +50,7 @@ export async function GET(request: NextRequest) {
     .where(
       and(
         eq(bookings.status, "completed"),
+        ...(scopedMentorId ? [eq(bookings.mentorId, scopedMentorId)] : []),
         gte(bookings.createdAt, startDate),
         lt(bookings.createdAt, endDate),
       ),

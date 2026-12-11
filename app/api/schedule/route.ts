@@ -82,6 +82,7 @@ export async function GET(request: Request) {
     const bookingRows = await db
       .select({
         id: bookings.id,
+        mentorId: bookings.mentorId,
         menteeId: bookings.menteeId,
         guestName: bookings.guestName,
         topicId: bookings.topicId,
@@ -118,14 +119,17 @@ export async function GET(request: Request) {
       ]),
     )
 
-    function getSlotBookings(dateStr: string, startTime: string) {
+    // Cada mentor tem sua agenda: um booking só ocupa o slot do próprio mentor
+    // (bookings legados sem mentor continuam bloqueando qualquer slot no horário).
+    function getSlotBookings(dateStr: string, startTime: string, slotMentorId: string) {
       const normalizedStartTime = normalizeTime(startTime)
 
       return bookingRows
         .filter(
           (booking) =>
             booking.sessionDate === dateStr &&
-            normalizeTime(booking.startTime) === normalizedStartTime,
+            normalizeTime(booking.startTime) === normalizedStartTime &&
+            (!booking.mentorId || booking.mentorId === slotMentorId),
         )
         .map((booking) => ({
           id: booking.id,
@@ -150,6 +154,7 @@ export async function GET(request: Request) {
       date: string
       bookings: ReturnType<typeof getSlotBookings>
       isAvailable: boolean
+      mentorId: string
     }
 
     const freeSchedule: ScheduleEntry[] = []
@@ -161,7 +166,7 @@ export async function GET(request: Request) {
         const slotDate = new Date(monday)
         slotDate.setDate(monday.getDate() + daysToAdd + week * 7)
         const slotDateStr = slotDate.toISOString().split("T")[0]
-        const slotBookings = getSlotBookings(slotDateStr, slot.startTime)
+        const slotBookings = getSlotBookings(slotDateStr, slot.startTime, slot.mentorId)
 
         if (blockedDates.has(`${slot.id}::${slotDateStr}`)) continue
 
@@ -175,6 +180,7 @@ export async function GET(request: Request) {
           date: slotDateStr,
           bookings: slotBookings,
           isAvailable: slotBookings.length === 0,
+          mentorId: slot.mentorId,
         })
       }
     }
@@ -196,7 +202,7 @@ export async function GET(request: Request) {
 
         const dayOfWeek = new Date(dateStr + "T12:00:00").getDay()
         const startTime = slot.startTime.substring(0, 5)
-        const slotBookings = getSlotBookings(dateStr, slot.startTime)
+        const slotBookings = getSlotBookings(dateStr, slot.startTime, slot.mentorId)
 
         paidSchedule.push({
           id: `${slot.id}_${dateStr}`,
@@ -208,6 +214,7 @@ export async function GET(request: Request) {
           date: dateStr,
           bookings: slotBookings,
           isAvailable: slotBookings.length === 0,
+          mentorId: slot.mentorId,
         })
       }
     }

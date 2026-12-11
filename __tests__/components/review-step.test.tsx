@@ -26,7 +26,6 @@ describe("ReviewStep — free booking", () => {
       />,
     )
 
-    expect(screen.getByText("Mentoria Gratuita")).toBeInTheDocument()
     expect(screen.getByText("Carreira em programação")).toBeInTheDocument()
     expect(screen.getByText(/Sexta-feira.*10\/04\/2026/)).toBeInTheDocument()
     expect(screen.getByText("20:00")).toBeInTheDocument()

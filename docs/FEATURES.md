@@ -107,6 +107,79 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 - HR/admin: vagas auto-aprovadas
 - Cards com empresa, localizacao, tipo (remoto/hibrido/presencial), salario
 
+### Endpoints publicos de publicacao (automacao externa)
+
+- **Status**: Implementado
+- POST **sem token** para uma automacao externa publicar vagas e conteudos. Publicam **direto**: vaga entra `approved`, conteudo entra `is_published = true`
+- Chamadas servidor→servidor (sem `Origin`/`Sec-Fetch-Site: cross-site`); o middleware bloqueia POST cross-site vindos de navegador
+- Mitigacoes comuns: corpo maximo 32 KB (`413`), rate limit por IP em 24h via `page_events` (teto `PUBLIC_POST_DAILY_LIMIT`, default 500 → `429`), dedupe por URL (`409`), JSON malformado/schema invalido (`400`), perfil bot ausente (`500`)
+
+#### `POST /api/public/jobs`
+
+- Mesmo contrato estrito (`.strict()`) do bot de `/api/jobs/share` (`jobShareSchema` em `lib/job-validation.ts`); campo desconhecido → `400`
+- Autor: `JOBS_BOT_PROFILE_ID` (obrigatoria → `500` se ausente). `status = approved`, `approved_at = now()`, `approved_by = null`
+- Mesmo enriquecimento do `jobs/share` (`lib/jobs/create-shared-job.ts`): empresa, stacks, localidade, area/nivel/inclusao inferidos
+- Dedupe por `application_url` → `409`
+- `201` → `{ "data": Job }`
+
+| Campo | Tipo | Obrigatorio |
+|---|---|---|
+| `title` | string 3–200 | sim |
+| `application_url` | URL http/https | sim |
+| `recommendation_note` | string 10–2000 | sim |
+| `company` | string ≤150 | nao |
+| `company_url` | URL http/https (LinkedIn da empresa) | nao |
+| `description` | string ≤10000 | nao |
+| `location`, `city`, `region`, `country` | string | nao |
+| `country_code` | 2 letras (ISO) | nao |
+| `stack_tags` | string[] (≤30) | nao |
+| `job_type` | `remote` \| `hybrid` \| `onsite` | nao |
+| `level` | `internship` \| `junior` \| `mid` \| `senior` \| `staff` \| `senior_staff` \| `principal` \| `distinguished` | nao (inferido do titulo) |
+| `category` | categoria legada de vaga | nao |
+| `salary_range` | string ≤200 | nao |
+| `required_language` / `language_level` | string / `a1`..`c2`, `basic`..`fluent` | nao |
+| `is_international` | boolean (default false) | nao |
+| `active_hours` | horas desde a publicacao na origem (default 0) | nao |
+
+```json
+{
+  "title": "Desenvolvedor Backend Node.js",
+  "application_url": "https://empresa.com/vagas/123",
+  "recommendation_note": "Vaga remota com bom processo seletivo.",
+  "company": "Empresa X",
+  "stack_tags": ["node", "postgres"],
+  "job_type": "remote"
+}
+```
+
+#### `POST /api/public/content`
+
+- Autor: `CONTENT_BOT_PROFILE_ID` ou, na falta, `JOBS_BOT_PROFILE_ID` (`500` se nenhuma). `is_published = true`
+- Dedupe por `url` → `409`
+- `201` → `{ "data": ContentItem }`
+
+| Campo | Tipo | Obrigatorio |
+|---|---|---|
+| `title` | string 2–200 | sim |
+| `description` | string ≤2000 | nao |
+| `content_type` | `article` \| `video` \| `link` \| `pdf` | sim |
+| `url` | URL http/https | sim, exceto `article` |
+| `article_body` | string (markdown) ≤20000 | sim para `article` |
+| `links` | `[{ "url": http/https, "label": string }]` (≤20) | nao |
+| `category_id` | uuid de categoria existente | um dos dois |
+| `category` | nome (sem diferenciar maiusculas) ou slug de categoria existente | um dos dois |
+
+- Categoria inexistente → `400` (o endpoint nao cria categorias). Campo desconhecido → `400`
+
+```json
+{
+  "title": "Como montar um portfolio",
+  "content_type": "video",
+  "url": "https://www.youtube.com/watch?v=abc123",
+  "category": "carreira"
+}
+```
+
 ### Upload de Arquivos
 
 - **Status**: Implementado

@@ -13,7 +13,7 @@ export default async function DashboardPage() {
     case "admin":
       redirect("/admin")
     case "mentor":
-      redirect("/mentor")
+      redirect("/admin")
     case "hr":
       redirect("/hr")
     default:

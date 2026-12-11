@@ -145,14 +145,14 @@ describe("GET /api/admin/calendar/auth (OAuth callback)", () => {
     expect(res.headers.get("location")).toContain("/admin/settings?calendar=connected")
   })
 
-  it("should redirect mentors to /mentor/settings", async () => {
+  it("should redirect mentors to /admin/settings (shared admin area)", async () => {
     mockRequireMentorAccess.mockResolvedValueOnce({ id: "mentor-2", role: "mentor" })
 
     const res = await AuthGET(
       makeGetRequest("http://localhost/api/admin/calendar/auth?code=abc"),
     )
 
-    expect(res.headers.get("location")).toContain("/mentor/settings?calendar=connected")
+    expect(res.headers.get("location")).toContain("/admin/settings?calendar=connected")
   })
 
   it("should redirect with error when no refresh_token returned", async () => {

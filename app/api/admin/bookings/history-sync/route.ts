@@ -7,6 +7,7 @@ import { bookingSelect } from "@/lib/db/booking-select"
 import { normalizeBookingTime } from "@/lib/db/booking-conflicts"
 import { toBooking } from "@/lib/db/mappers"
 import { requireMentorAccess } from "@/lib/utils/auth"
+import { assertBookingAccess, isTopicOwnedBy } from "@/lib/utils/mentor-scope"
 
 const historyPayloadSchema = z.object({
   topic_id: z.string().uuid().or(z.literal("")),
@@ -35,6 +36,15 @@ export async function POST(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json({ error: "Dados invalidos" }, { status: 400 })
+    }
+
+    // Mentor só sincroniza histórico dos próprios agendamentos.
+    const booking = await assertBookingAccess(admin, parsed.data.booking_id)
+    if (
+      parsed.data.payload.topic_id &&
+      (!booking.mentorId || !(await isTopicOwnedBy(parsed.data.payload.topic_id, booking.mentorId)))
+    ) {
+      return NextResponse.json({ error: "Tema invalido para este mentor" }, { status: 400 })
     }
 
     mutationId = parsed.data.mutation_id

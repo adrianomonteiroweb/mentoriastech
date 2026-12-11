@@ -4,6 +4,7 @@ import { requireMentorAccess } from "@/lib/utils/auth"
 import { AuthError } from "@/lib/utils/auth"
 import { getAttachmentsByBookingId, createAttachment } from "@/lib/db/booking-attachments"
 import { uploadMentorshipFile, UploadError, baseMime } from "@/lib/utils/upload"
+import { assertBookingAccess } from "@/lib/utils/mentor-scope"
 
 interface RouteContext {
   params: Promise<{ id: string }>
@@ -17,8 +18,9 @@ const noteSchema = z.object({
 
 export async function GET(_request: Request, context: RouteContext) {
   try {
-    await requireMentorAccess()
+    const profile = await requireMentorAccess()
     const { id } = await context.params
+    await assertBookingAccess(profile, id)
 
     const attachments = await getAttachmentsByBookingId(id)
     return NextResponse.json({ data: attachments })
@@ -35,6 +37,7 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     const user = await requireMentorAccess()
     const { id: bookingId } = await context.params
+    await assertBookingAccess(user, bookingId)
     const contentType = request.headers.get("content-type") || ""
 
     if (contentType.includes("application/json")) {

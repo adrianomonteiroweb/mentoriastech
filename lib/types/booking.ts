@@ -1,3 +1,5 @@
+import type { TopicMentorOption } from "@/lib/booking/topic-groups";
+
 // Estado unificado do stepper de booking
 export interface UnifiedBookingState {
   step: number;
@@ -5,6 +7,8 @@ export interface UnifiedBookingState {
   mentoringType: "free" | "paid" | "private";
   topicId: string;
   topicName: string;
+  mentorId: string;
+  mentorName: string;
   slotId: string;
   sessionDate: string;
   startTime: string;
@@ -35,6 +39,7 @@ export type BookingAction =
       mentoringType: UnifiedBookingState["mentoringType"];
     }
   | { type: "SET_TOPIC"; topicId: string; topicName: string }
+  | { type: "SET_MENTOR"; mentorId: string; mentorName: string }
   | {
       type: "SET_FREE_SLOT";
       slotId: string;
@@ -86,6 +91,8 @@ export const initialBookingState: UnifiedBookingState = {
   mentoringType: "free",
   topicId: "",
   topicName: "",
+  mentorId: "",
+  mentorName: "",
   slotId: "",
   sessionDate: "",
   startTime: "",
@@ -106,6 +113,13 @@ export const initialBookingState: UnifiedBookingState = {
   errorMsg: "",
 };
 
+const EMPTY_SLOT = {
+  slotId: "",
+  sessionDate: "",
+  startTime: "",
+  dayName: "",
+} as const;
+
 export function bookingReducer(
   state: UnifiedBookingState,
   action: BookingAction,
@@ -119,6 +133,8 @@ export function bookingReducer(
         mentoringType: action.mentoringType,
         topicId: "",
         topicName: "",
+        mentorId: "",
+        mentorName: "",
         slotId: "",
         sessionDate: "",
         startTime: "",
@@ -127,7 +143,26 @@ export function bookingReducer(
         customTime: "",
       };
     case "SET_TOPIC":
-      return { ...state, topicId: action.topicId, topicName: action.topicName };
+      // Trocar de tema invalida o mentor e o horário escolhidos antes.
+      return {
+        ...state,
+        topicId: action.topicId,
+        topicName: action.topicName,
+        mentorId: "",
+        mentorName: "",
+        ...EMPTY_SLOT,
+      };
+    case "SET_MENTOR":
+      // Cada mentor tem sua própria agenda: trocar de mentor limpa o horário.
+      if (action.mentorId === state.mentorId) {
+        return { ...state, mentorName: action.mentorName };
+      }
+      return {
+        ...state,
+        mentorId: action.mentorId,
+        mentorName: action.mentorName,
+        ...EMPTY_SLOT,
+      };
     case "SET_FREE_SLOT":
       return {
         ...state,
@@ -199,6 +234,8 @@ export interface ScheduleSlot {
   date: string;
   bookings: { id: string }[];
   isAvailable: boolean;
+  /** Mentor dono do slot (incluído por /api/schedule) */
+  mentorId?: string;
 }
 
 export interface TopicItem {
@@ -214,34 +251,62 @@ export interface TopicItem {
   paidMentorshipId?: string;
   /** For paid items: image url */
   imageUrl?: string | null;
+  /** Mentor dono do item (pagas: mentor da mentoria paga) */
+  mentorId?: string | null;
+  /** Gratuitas agrupadas por nome: mentores que oferecem este tema */
+  mentorOptions?: TopicMentorOption[];
 }
 
-// Steps config — dynamic based on mentoring type
-const FREE_STEP_LABELS = [
-  "Tema",
-  "Data e horário",
-  "Seus dados",
-  "Confirmação",
-] as const;
+// Steps config — lista de chaves derivada do tipo e da necessidade de
+// escolher mentor (só quando o tema tem mais de um mentor).
+export type BookingStepKey =
+  | "topic"
+  | "mentor"
+  | "datetime"
+  | "contact"
+  | "review"
+  | "payment";
 
-const PAID_STEP_LABELS = [
-  "Tema",
-  "Horário",
-  "Seus dados",
-  "Pagamento",
-] as const;
+export function getSteps(
+  mentoringType?: UnifiedBookingState["mentoringType"],
+  needsMentor = false,
+): BookingStepKey[] {
+  const isPaid = mentoringType === "paid";
+  return [
+    "topic",
+    ...(needsMentor && !isPaid ? (["mentor"] as const) : []),
+    "datetime",
+    "contact",
+    isPaid ? "payment" : "review",
+  ];
+}
 
-/** @deprecated Use getStepLabels(mentoringType) instead */
-export const STEP_LABELS = FREE_STEP_LABELS;
+const STEP_LABEL_BY_KEY: Record<BookingStepKey, string> = {
+  topic: "Tema",
+  mentor: "Mentor",
+  datetime: "Data e horário",
+  contact: "Seus dados",
+  review: "Confirmação",
+  payment: "Pagamento",
+};
 
 export function getStepLabels(
   mentoringType?: UnifiedBookingState["mentoringType"],
-): readonly string[] {
-  return mentoringType === "paid" ? PAID_STEP_LABELS : FREE_STEP_LABELS;
+  needsMentor = false,
+): string[] {
+  return getSteps(mentoringType, needsMentor).map((key) =>
+    key === "datetime" && mentoringType === "paid"
+      ? "Horário"
+      : STEP_LABEL_BY_KEY[key],
+  );
 }
 
+/** @deprecated Use getStepLabels(mentoringType) instead */
+export const STEP_LABELS: readonly string[] = getStepLabels("free");
+
 export function getTotalSteps(
-  _mentoringType?: UnifiedBookingState["mentoringType"],
+  mentoringType?: UnifiedBookingState["mentoringType"],
+  needsMentor = false,
 ): number {
-  return 4;
+  return getSteps(mentoringType, needsMentor).length;
 }

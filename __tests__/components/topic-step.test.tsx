@@ -80,18 +80,30 @@ describe("TopicStep", () => {
     );
   });
 
-  it("should show Voltar button", () => {
+  it("should not show Voltar on the first step", () => {
     render(<TopicStep {...defaultProps} />);
-    expect(screen.getByText("Voltar")).toBeInTheDocument();
+    expect(screen.queryByText("Voltar")).not.toBeInTheDocument();
   });
 
-  it("should call onBack when clicking Voltar", async () => {
-    const onBack = vi.fn();
-    const user = userEvent.setup();
-    render(<TopicStep {...defaultProps} onBack={onBack} />);
-
-    await user.click(screen.getByText("Voltar"));
-    expect(onBack).toHaveBeenCalled();
+  it("should show the mentors that offer a grouped topic", () => {
+    render(
+      <TopicStep
+        {...defaultProps}
+        topics={[
+          {
+            id: "carreira",
+            name: "Carreira",
+            category: "free",
+            description: null,
+            mentorOptions: [
+              { mentorId: "A", topicId: "a1", mentorName: "Ana Souza", avatarUrl: null },
+              { mentorId: "B", topicId: "b1", mentorName: "Bruno Lima", avatarUrl: null },
+            ],
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText("2 mentores")).toBeInTheDocument();
   });
 
   it("should disable Próximo when no topic selected", () => {

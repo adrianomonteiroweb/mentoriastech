@@ -3,6 +3,7 @@ import { z } from "zod"
 import { requireMentorAccess, AuthError } from "@/lib/utils/auth"
 import { getTaskById, createTaskItem } from "@/lib/db/booking-tasks"
 import { uploadMentorshipFile, UploadError, baseMime } from "@/lib/utils/upload"
+import { assertBookingAccess } from "@/lib/utils/mentor-scope"
 
 interface RouteContext {
   params: Promise<{ id: string; taskId: string }>
@@ -18,6 +19,7 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     const user = await requireMentorAccess()
     const { id: bookingId, taskId } = await context.params
+    await assertBookingAccess(user, bookingId)
 
     const task = await getTaskById(taskId)
     if (!task || task.bookingId !== bookingId) {

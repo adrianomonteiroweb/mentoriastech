@@ -9,6 +9,11 @@ import { PageViewTracker } from "@/components/page-view-tracker";
 import { FormacaoDevBanner } from "@/components/formacao/formacao-dev-banner";
 import { isFormacaoPreviewEnabled } from "@/lib/formacao/preview";
 import { CalendarDays } from "lucide-react";
+import { Suspense } from "react";
+import { MentorsSection } from "@/components/mentors/mentors-section";
+
+// Lista de mentores vem do banco; revalida a cada 5 minutos.
+export const revalidate = 300;
 
 export default function Page() {
   return (
@@ -20,6 +25,8 @@ export default function Page() {
         {isFormacaoPreviewEnabled() && <FormacaoDevBanner />}
 
         <HeroSection />
+
+        <MentorsSection />
 
         <PlatformLinks />
 
@@ -43,14 +50,16 @@ export default function Page() {
                 Solicite uma conversa de mentoria
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Escolha um tema e horário. A partir daí, a conversa já começa
+                Escolha um tema, o mentor e o horário. A conversa já começa
                 com contexto.
               </p>
             </div>
             <div className="mb-5">
               <FreeSlotsNotice />
             </div>
-            <MentorshipRequestTabs />
+            <Suspense fallback={null}>
+              <MentorshipRequestTabs />
+            </Suspense>
           </div>
         </section>
       </main>

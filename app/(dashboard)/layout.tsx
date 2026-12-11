@@ -19,6 +19,7 @@ export default async function DashboardLayout({
       <SidebarNav
         role={profile.role}
         userName={profile.full_name || profile.email || "Usuario"}
+        avatarUrl={profile.avatar_url}
       />
       <SidebarInset className="min-w-0">
         <div className="flex min-w-0 flex-1 flex-col">{children}</div>

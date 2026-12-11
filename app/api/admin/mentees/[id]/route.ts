@@ -2,7 +2,8 @@ import { NextResponse } from "next/server"
 import { eq } from "drizzle-orm"
 import { db, profiles } from "@/lib/db"
 import { toProfile } from "@/lib/db/mappers"
-import { requireMentorAccess } from "@/lib/utils/auth"
+import { requireMentorAccess, requireRole } from "@/lib/utils/auth"
+import { assertMenteeAccess } from "@/lib/utils/mentor-scope"
 import { safeProfileResumeHref } from "@/lib/utils/resume-access"
 import { z } from "zod"
 import { optionalWhatsAppSchema } from "@/lib/whatsapp-schema"
@@ -38,8 +39,9 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await requireMentorAccess()
+    const actor = await requireMentorAccess()
     const { id } = await params
+    await assertMenteeAccess(actor, id)
     const body = await request.json()
 
     const parsed = updateSchema.safeParse(body)
@@ -94,7 +96,8 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await requireMentorAccess()
+    // Excluir a conta do mentorado afeta todos os mentores: só o admin pode.
+    await requireRole("admin")
     const { id } = await params
 
     const [mentee] = await db.select().from(profiles).where(eq(profiles.id, id)).limit(1)

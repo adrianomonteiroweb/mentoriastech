@@ -11,6 +11,7 @@ import { toBooking } from "@/lib/db/mappers"
 import { normalizeMentorshipChecklistSnapshot } from "@/lib/mentorship-checklist"
 import { sendBookingStatusEmail } from "@/lib/booking-notifications"
 import { requireMentorAccess } from "@/lib/utils/auth"
+import { canAccessBooking, isTopicOwnedBy } from "@/lib/utils/mentor-scope"
 import { optionalWhatsAppSchema } from "@/lib/whatsapp-schema"
 
 const menteeProfileUpdateSchema = z.object({
@@ -87,7 +88,7 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await requireMentorAccess()
+    const profile = await requireMentorAccess()
     const { id } = await params
     const body = await request.json()
 
@@ -97,8 +98,18 @@ export async function PUT(
     }
 
     const row = await loadBooking(id)
-    if (!row) {
+    // Mentor só altera os próprios agendamentos (404 para não revelar o id).
+    if (!row || !canAccessBooking(profile, row.booking.mentorId)) {
       return NextResponse.json({ error: "Agendamento nao encontrado" }, { status: 404 })
+    }
+
+    // O tema precisa ser do mesmo mentor do agendamento.
+    if (
+      parsed.data.topic_id &&
+      parsed.data.topic_id !== row.booking.topicId &&
+      (!row.booking.mentorId || !(await isTopicOwnedBy(parsed.data.topic_id, row.booking.mentorId)))
+    ) {
+      return NextResponse.json({ error: "Tema invalido para este mentor" }, { status: 400 })
     }
 
     const nextStatus = parsed.data.status || row.booking.status
@@ -112,6 +123,7 @@ export async function PUT(
       (await hasBookingConflict({
         sessionDate: nextSessionDate,
         startTime: nextStartTime,
+        mentorId: row.booking.mentorId,
         excludeBookingId: id,
       }))
     ) {
@@ -285,11 +297,11 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await requireMentorAccess()
+    const profile = await requireMentorAccess()
     const { id } = await params
 
     const row = await loadBooking(id)
-    if (!row) {
+    if (!row || !canAccessBooking(profile, row.booking.mentorId)) {
       return NextResponse.json({ error: "Agendamento nao encontrado" }, { status: 404 })
     }
 

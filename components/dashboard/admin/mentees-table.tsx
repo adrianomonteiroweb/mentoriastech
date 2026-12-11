@@ -147,9 +147,15 @@ function OriginBadge({ mentee }: { mentee: Profile }) {
 interface MenteesTableProps {
   canManage?: boolean
   showSelectionProcesses?: boolean
+  /** Excluir conta de mentorado é exclusivo do admin (afeta todos os mentores). */
+  canDelete?: boolean
 }
 
-export function MenteesTable({ canManage = false, showSelectionProcesses = true }: MenteesTableProps) {
+export function MenteesTable({
+  canManage = false,
+  showSelectionProcesses = true,
+  canDelete = true,
+}: MenteesTableProps) {
   const [mentees, setMentees] = useState<Profile[]>([])
   const [loading, setLoading] = useState(true)
   const searchParams = useSearchParams()
@@ -1004,10 +1010,12 @@ export function MenteesTable({ canManage = false, showSelectionProcesses = true 
                         <Pencil className="h-4 w-4" />
                         Editar
                       </Button>
-                      <Button variant="ghost" className="justify-start text-destructive" onClick={() => deleteMentee(selectedMentee.id)}>
-                        <Trash2 className="h-4 w-4" />
-                        Excluir
-                      </Button>
+                      {canDelete && (
+                        <Button variant="ghost" className="justify-start text-destructive" onClick={() => deleteMentee(selectedMentee.id)}>
+                          <Trash2 className="h-4 w-4" />
+                          Excluir
+                        </Button>
+                      )}
                     </>
                   )}
                 </div>

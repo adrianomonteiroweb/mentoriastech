@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import nodemailer from "nodemailer"
 import { z } from "zod"
 import { and, desc, eq, inArray, not } from "drizzle-orm"
-import { bookings, db, profiles } from "@/lib/db"
+import { bookings, db, mentoringSlots, mentoringTopics, profiles } from "@/lib/db"
 import { hasBookingConflict, normalizeBookingTime } from "@/lib/db/booking-conflicts"
 import { ensureMenteeProfile } from "@/lib/db/mentees"
 import { newBookingToMentorEmail } from "@/lib/email-templates"
@@ -42,6 +42,53 @@ const UUID_PATTERN =
 
 function isPersistedId(id: string | undefined) {
   return Boolean(id && UUID_PATTERN.test(id))
+}
+
+async function findSlotMentorId(slotId: string | undefined) {
+  if (!isPersistedId(slotId)) return null
+  const [slot] = await db
+    .select({ mentorId: mentoringSlots.mentorId })
+    .from(mentoringSlots)
+    .where(eq(mentoringSlots.id, slotId!))
+    .limit(1)
+  return slot?.mentorId ?? null
+}
+
+async function findTopicMentorId(topicId: string | undefined) {
+  if (!isPersistedId(topicId)) return null
+  const [topic] = await db
+    .select({ mentorId: mentoringTopics.mentorId })
+    .from(mentoringTopics)
+    .where(eq(mentoringTopics.id, topicId!))
+    .limit(1)
+  return topic?.mentorId ?? null
+}
+
+/**
+ * Resolve o mentor do agendamento e garante que slot e tema pertencem a ele.
+ * Ordem: mentorId enviado → mentor do slot → mentor do tema → mentor padrão.
+ */
+async function resolveBookingMentor(data: {
+  mentorId?: string
+  slotId?: string
+  topicId?: string
+}): Promise<{ mentorId: string } | { error: string }> {
+  const [slotMentorId, topicMentorId] = await Promise.all([
+    findSlotMentorId(data.slotId),
+    findTopicMentorId(data.topicId),
+  ])
+
+  const mentorId =
+    data.mentorId || slotMentorId || topicMentorId || (await getDefaultMentorId())
+
+  if (slotMentorId && slotMentorId !== mentorId) {
+    return { error: "Horario nao pertence ao mentor escolhido" }
+  }
+  if (topicMentorId && topicMentorId !== mentorId) {
+    return { error: "Tema nao pertence ao mentor escolhido" }
+  }
+
+  return { mentorId }
 }
 
 async function findReturningMentee(email: string) {
@@ -87,7 +134,6 @@ export async function POST(request: Request) {
     }
 
     const data = parsed.data
-    const mentorId = data.mentorId || await getDefaultMentorId()
     const isReturningMentee = data.isReturningMentee === true
     const providedName = data.name?.trim() || ""
     const providedWhatsapp = data.whatsapp?.trim() || ""
@@ -120,6 +166,12 @@ export async function POST(request: Request) {
         { status: 400 },
       )
     }
+
+    const resolvedMentor = await resolveBookingMentor(data)
+    if ("error" in resolvedMentor) {
+      return NextResponse.json({ error: resolvedMentor.error }, { status: 400 })
+    }
+    const mentorId = resolvedMentor.mentorId
 
     try {
       if (

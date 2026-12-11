@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm"
 import { requireMentorAccess, AuthError } from "@/lib/utils/auth"
 import { db, bookings } from "@/lib/db"
 import { getTasksByBookingId, createTask } from "@/lib/db/booking-tasks"
+import { assertBookingAccess } from "@/lib/utils/mentor-scope"
 
 interface RouteContext {
   params: Promise<{ id: string }>
@@ -16,8 +17,9 @@ const createSchema = z.object({
 
 export async function GET(_request: Request, context: RouteContext) {
   try {
-    await requireMentorAccess()
+    const profile = await requireMentorAccess()
     const { id } = await context.params
+    await assertBookingAccess(profile, id)
     const tasks = await getTasksByBookingId(id)
     return NextResponse.json({ data: tasks })
   } catch (error) {
@@ -30,8 +32,9 @@ export async function GET(_request: Request, context: RouteContext) {
 
 export async function POST(request: Request, context: RouteContext) {
   try {
-    await requireMentorAccess()
+    const profile = await requireMentorAccess()
     const { id: bookingId } = await context.params
+    await assertBookingAccess(profile, bookingId)
 
     const [booking] = await db
       .select({ menteeId: bookings.menteeId })

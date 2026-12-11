@@ -29,6 +29,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { StepNavigation } from "../step-navigation";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getFirstName, getInitials } from "@/lib/booking/mentor-display";
 
 // Benefícios das mentorias pagas — enquadramento de diferencial competitivo.
 const PAID_BENEFITS = [
@@ -95,7 +97,7 @@ export function TopicStep({
 }: TopicStepProps) {
   const announceRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion =
-    typeof window !== "undefined"
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
       ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
       : false;
 
@@ -319,6 +321,29 @@ function TopicCard({ topic, isSelected, onSelect, isPopular }: TopicCardProps) {
         {topic.description && (
           <span className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
             {topic.description}
+          </span>
+        )}
+        {/* Mentores que oferecem este tema (temas agrupados por nome) */}
+        {!isPaid && topic.mentorOptions && topic.mentorOptions.some((o) => o.mentorId) && (
+          <span className="mt-0.5 flex items-center gap-2">
+            <span className="flex -space-x-2" aria-hidden="true">
+              {topic.mentorOptions.slice(0, 3).map((option) => (
+                <Avatar
+                  key={option.mentorId}
+                  className="h-6 w-6 border-2 border-card"
+                >
+                  {option.avatarUrl && <AvatarImage src={option.avatarUrl} alt="" />}
+                  <AvatarFallback className="bg-primary/15 text-[9px] font-semibold text-primary">
+                    {getInitials(option.mentorName)}
+                  </AvatarFallback>
+                </Avatar>
+              ))}
+            </span>
+            <span className="truncate text-xs text-muted-foreground">
+              {topic.mentorOptions.length === 1
+                ? `com ${getFirstName(topic.mentorOptions[0].mentorName)}`
+                : `${topic.mentorOptions.length} mentores`}
+            </span>
           </span>
         )}
         {/* Value framing for paid — diferencial competitivo + benefícios */}

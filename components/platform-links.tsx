@@ -7,8 +7,6 @@ import {
   Briefcase,
   Globe,
   NotebookPen,
-  Route,
-  Wrench,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -43,19 +41,6 @@ const links: PlatformLink[] = [
     icon: BookOpen,
   },
   {
-    label: "Ferramentas",
-    description: "Ferramentas de IA grátis para currículo e carreira",
-    href: "/ferramentas",
-    icon: Wrench,
-    badge: "Grátis",
-  },
-  {
-    label: "Trilhas",
-    description: "Percurso guiado do posicionamento à contratação",
-    href: "/trilhas",
-    icon: Route,
-  },
-  {
     label: "Minhas Mentorias",
     description: "Veja e baixe as anotações das suas mentorias",
     href: "/minhas-mentorias",
@@ -69,38 +54,34 @@ export function PlatformLinks() {
       aria-label="Atalhos da plataforma"
       className="mx-auto w-full max-w-3xl px-4 py-2 sm:px-6"
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <h2 className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        Mais na plataforma
+      </h2>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {links.map((link) => (
           <Link
             key={link.label}
             href={link.href}
+            title={link.description}
             onClick={() => trackPageEvent("click", "platform_link")}
             className={cn(
-              "group relative flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 transition-all duration-200 hover:border-primary/50 hover:shadow-md",
-              link.featured && "sm:col-span-2",
+              "group flex min-h-12 items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2.5 transition-colors duration-200 hover:border-primary/50",
+              link.featured && "col-span-2",
             )}
           >
-            <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/[0.12] text-primary">
-                <link.icon className="h-5 w-5" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/[0.12] text-primary">
+              <link.icon className="h-4 w-4" />
+            </span>
+            <span className="min-w-0 flex-1 text-sm font-medium leading-tight text-card-foreground">
+              {link.label}
+            </span>
+            {link.badge ? (
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                {link.badge}
               </span>
-              <span className="flex items-center gap-2">
-                {link.badge ? (
-                  <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
-                    {link.badge}
-                  </span>
-                ) : null}
-                <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
-              </span>
-            </div>
-            <div>
-              <h3 className="font-semibold text-card-foreground">
-                {link.label}
-              </h3>
-              <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
-                {link.description}
-              </p>
-            </div>
+            ) : (
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+            )}
           </Link>
         ))}
       </div>

@@ -1,14 +1,25 @@
 "use client"
 
 import { ORIGIN_OPTIONS, type UnifiedBookingState } from "@/lib/types/booking"
-import { Pencil, CalendarDays, User, BookOpen, Clock, Megaphone } from "lucide-react"
+import { Pencil, CalendarDays, User, BookOpen, Clock, Megaphone, GraduationCap } from "lucide-react"
 import { StepNavigation } from "../step-navigation"
+
+interface ReviewStepIndexes {
+  topic: number
+  mentor?: number
+  datetime: number
+  contact: number
+}
 
 interface ReviewStepProps {
   state: UnifiedBookingState
   onGoToStep: (step: number) => void
   onSubmit: () => void
+  /** Índice de cada etapa no wizard (a etapa de mentor é opcional) */
+  stepIndexes?: ReviewStepIndexes
 }
+
+const DEFAULT_STEP_INDEXES: ReviewStepIndexes = { topic: 0, datetime: 1, contact: 2 }
 
 function formatDateBR(dateStr: string) {
   if (!dateStr) return ""
@@ -29,7 +40,12 @@ function EditButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-export function ReviewStep({ state, onGoToStep, onSubmit }: ReviewStepProps) {
+export function ReviewStep({
+  state,
+  onGoToStep,
+  onSubmit,
+  stepIndexes = DEFAULT_STEP_INDEXES,
+}: ReviewStepProps) {
   const date = state.sessionDate
   const time = state.startTime
   const originLabel = state.isReturningMentee
@@ -51,9 +67,23 @@ export function ReviewStep({ state, onGoToStep, onSubmit }: ReviewStepProps) {
           </div>
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-foreground">{state.topicName}</span>
-            <EditButton onClick={() => onGoToStep(0)} />
+            <EditButton onClick={() => onGoToStep(stepIndexes.topic)} />
           </div>
         </div>
+
+        {/* Mentor */}
+        {state.mentorName && (
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+            <div className="flex items-center gap-2">
+              <GraduationCap className="h-4 w-4 text-muted-foreground" />
+              <span className="text-xs text-muted-foreground">Mentor</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-foreground">{state.mentorName}</span>
+              <EditButton onClick={() => onGoToStep(stepIndexes.mentor ?? stepIndexes.topic)} />
+            </div>
+          </div>
+        )}
 
         {/* Data */}
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
@@ -65,7 +95,7 @@ export function ReviewStep({ state, onGoToStep, onSubmit }: ReviewStepProps) {
             <span className="text-sm font-medium text-foreground">
               {state.dayName ? `${state.dayName}, ${formatDateBR(date)}` : formatDateBR(date)}
             </span>
-            <EditButton onClick={() => onGoToStep(1)} />
+            <EditButton onClick={() => onGoToStep(stepIndexes.datetime)} />
           </div>
         </div>
 
@@ -77,7 +107,7 @@ export function ReviewStep({ state, onGoToStep, onSubmit }: ReviewStepProps) {
           </div>
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-foreground">{time}</span>
-            <EditButton onClick={() => onGoToStep(1)} />
+            <EditButton onClick={() => onGoToStep(stepIndexes.datetime)} />
           </div>
         </div>
 
@@ -91,7 +121,7 @@ export function ReviewStep({ state, onGoToStep, onSubmit }: ReviewStepProps) {
             <span className="text-sm text-foreground">
               {state.isReturningMentee ? state.email : state.name}
             </span>
-            <EditButton onClick={() => onGoToStep(2)} />
+            <EditButton onClick={() => onGoToStep(stepIndexes.contact)} />
           </div>
         </div>
 
@@ -108,7 +138,7 @@ export function ReviewStep({ state, onGoToStep, onSubmit }: ReviewStepProps) {
                 ? ` - ${state.originDescription}`
                 : ""}
             </span>
-            <EditButton onClick={() => onGoToStep(2)} />
+            <EditButton onClick={() => onGoToStep(stepIndexes.contact)} />
           </div>
         </div>
 
@@ -133,7 +163,7 @@ export function ReviewStep({ state, onGoToStep, onSubmit }: ReviewStepProps) {
       </div>
 
       <StepNavigation
-        onBack={() => onGoToStep(2)}
+        onBack={() => onGoToStep(stepIndexes.contact)}
         onNext={onSubmit}
         canGoNext={true}
         isFirst={false}

@@ -3,7 +3,7 @@ import { del, get, list, put } from "@vercel/blob"
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5 MB
 
-type UploadCategory = "resume" | "content" | "ads" | "mentorship"
+type UploadCategory = "resume" | "content" | "ads" | "mentorship" | "avatar"
 type UploadAccess = "public" | "private"
 
 export function baseMime(mime: string): string {
@@ -163,6 +163,10 @@ const UPLOAD_CONFIG: Record<UploadCategory, UploadCategoryConfig> = {
     access: "public",
     rules: [PNG_RULE, JPEG_RULE, WEBP_RULE],
   },
+  avatar: {
+    access: "public",
+    rules: [PNG_RULE, JPEG_RULE, WEBP_RULE],
+  },
   mentorship: {
     access: "public",
     rules: [
@@ -277,6 +281,19 @@ export async function uploadFile(
 
 export async function uploadPrivateResume(file: File, userId: string) {
   return uploadFile(file, `private/resumes/${userId}`, "resume")
+}
+
+export const MAX_AVATAR_SIZE = 2 * 1024 * 1024 // 2 MB
+
+/** Foto de perfil (mentores exibidos na home). PNG, JPEG ou WEBP, até 2 MB. */
+export async function uploadAvatar(file: File, profileId: string) {
+  if (file.size > MAX_AVATAR_SIZE) {
+    throw new UploadError(
+      `Imagem muito grande. Tamanho maximo: ${MAX_AVATAR_SIZE / 1024 / 1024}MB`,
+      413,
+    )
+  }
+  return uploadFile(file, `avatars/${profileId}`, "avatar")
 }
 
 export async function uploadMentorshipFile(file: File, bookingId: string) {

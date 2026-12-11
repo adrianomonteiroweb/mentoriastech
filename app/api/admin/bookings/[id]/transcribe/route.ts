@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { requireMentorAccess, AuthError } from "@/lib/utils/auth"
 import { ResumeAIError } from "@/lib/ai/gemini"
 import { transcribeBookingSession } from "@/lib/transcription"
+import { assertBookingAccess } from "@/lib/utils/mentor-scope"
 
 interface RouteContext {
   params: Promise<{ id: string }>
@@ -15,6 +16,7 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     const user = await requireMentorAccess()
     const { id } = await context.params
+    await assertBookingAccess(user, id)
 
     const outcome = await transcribeBookingSession({
       bookingId: id,

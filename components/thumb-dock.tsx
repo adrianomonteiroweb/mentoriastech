@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Briefcase, Globe, Route, Wrench } from "lucide-react";
+import { ArrowRight, Briefcase, Globe } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { trackPageEvent } from "@/lib/track-page";
@@ -14,8 +14,6 @@ import { trackPageEvent } from "@/lib/track-page";
 const NAV = [
   { label: "Vagas BR", href: "/jobs?scope=national", icon: Briefcase },
   { label: "Vagas Global", href: "/jobs?scope=international", icon: Globe },
-  { label: "Ferramentas", href: "/ferramentas", icon: Wrench },
-  { label: "Trilhas", href: "/trilhas", icon: Route },
 ];
 
 export function ThumbDock() {

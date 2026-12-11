@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm"
 import { NextResponse } from "next/server"
 import { db, profiles } from "@/lib/db"
 import { requireRole } from "@/lib/utils/auth"
+import { assertMenteeAccess } from "@/lib/utils/mentor-scope"
 import { extractPdfText } from "@/lib/utils/pdf-to-markdown"
 import { isProtectedResumePath } from "@/lib/utils/resume-access"
 import { getPrivateFile } from "@/lib/utils/upload"
@@ -11,8 +12,9 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await requireRole("admin", "mentor")
+    const actor = await requireRole("admin", "mentor")
     const { id } = await params
+    await assertMenteeAccess(actor, id)
 
     const [mentee] = await db
       .select()

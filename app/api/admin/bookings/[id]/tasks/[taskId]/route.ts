@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { requireMentorAccess, AuthError } from "@/lib/utils/auth"
 import { getTaskById, updateTask, deleteTask } from "@/lib/db/booking-tasks"
+import { assertBookingAccess } from "@/lib/utils/mentor-scope"
 
 interface RouteContext {
   params: Promise<{ id: string; taskId: string }>
@@ -15,8 +16,14 @@ const updateSchema = z.object({
 
 export async function PUT(request: Request, context: RouteContext) {
   try {
-    await requireMentorAccess()
-    const { taskId } = await context.params
+    const profile = await requireMentorAccess()
+    const { id: bookingId, taskId } = await context.params
+    await assertBookingAccess(profile, bookingId)
+
+    const existing = await getTaskById(taskId)
+    if (!existing || existing.bookingId !== bookingId) {
+      return NextResponse.json({ error: "Tarefa nao encontrada" }, { status: 404 })
+    }
 
     const body = await request.json()
     const parsed = updateSchema.safeParse(body)
@@ -48,8 +55,14 @@ export async function PUT(request: Request, context: RouteContext) {
 
 export async function DELETE(_request: Request, context: RouteContext) {
   try {
-    await requireMentorAccess()
-    const { taskId } = await context.params
+    const profile = await requireMentorAccess()
+    const { id: bookingId, taskId } = await context.params
+    await assertBookingAccess(profile, bookingId)
+
+    const existing = await getTaskById(taskId)
+    if (!existing || existing.bookingId !== bookingId) {
+      return NextResponse.json({ error: "Tarefa nao encontrada" }, { status: 404 })
+    }
 
     const task = await deleteTask(taskId)
     if (!task) {

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server"
 import { companies, db, opportunities } from "@/lib/db"
 import { getEventsByOpportunityId } from "@/lib/db/mentee-opportunities"
 import { requireRole } from "@/lib/utils/auth"
+import { assertOpportunityAccess } from "@/lib/utils/mentor-scope"
 import { mapOpportunity } from "@/app/api/minhas-mentorias/opportunities/route"
 
 export const dynamic = "force-dynamic"
@@ -18,8 +19,9 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await requireRole("admin", "mentor")
+    const actor = await requireRole("admin", "mentor")
     const { id } = await params
+    await assertOpportunityAccess(actor, id)
 
     const [row] = await db
       .select({

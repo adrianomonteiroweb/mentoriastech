@@ -25,26 +25,34 @@ export function useMentorFilter() {
   return useContext(MentorFilterContext)
 }
 
-export function MentorFilterProvider({ children }: { children: ReactNode }) {
+export function MentorFilterProvider({
+  children,
+  enabled = true,
+}: {
+  children: ReactNode
+  /** Apenas o admin escolhe mentor; mentores sempre veem os próprios dados. */
+  enabled?: boolean
+}) {
   const [mentors, setMentors] = useState<Mentor[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   useEffect(() => {
+    if (!enabled) return
     fetch("/api/admin/mentors")
       .then((r) => r.json())
       .then((json) => setMentors(json.data || []))
       .catch(console.error)
-  }, [])
+  }, [enabled])
 
   function buildUrl(base: string) {
-    if (!selectedId) return base
+    if (!enabled || !selectedId) return base
     const separator = base.includes("?") ? "&" : "?"
     return `${base}${separator}mentorId=${selectedId}`
   }
 
   return (
-    <MentorFilterContext.Provider value={{ mentorId: selectedId, buildUrl }}>
-      {mentors.length > 1 && (
+    <MentorFilterContext.Provider value={{ mentorId: enabled ? selectedId : null, buildUrl }}>
+      {enabled && mentors.length > 1 && (
         <div className="flex items-center gap-2 px-4 pt-4 md:px-6 md:pt-6">
           <span className="text-sm text-muted-foreground">Mentor:</span>
           <Select

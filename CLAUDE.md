@@ -188,6 +188,11 @@ JOBS_SHARE_BOT_TOKEN            # Opcional (fallback legado). O token Bearer dos
                                 # Configurações ("Token do bot de vagas", salvo em site_private_settings).
                                 # Só é usado enquanto nenhum token tiver sido salvo pelo painel.
 JOBS_BOT_PROFILE_ID            # UUID do perfil "bot" (autor das vagas indicadas pelo bot)
+CONTENT_BOT_PROFILE_ID          # Opcional. UUID do perfil autor dos conteúdos de POST /api/public/content
+                                # (fallback: JOBS_BOT_PROFILE_ID)
+
+# POST públicos sem token (/api/public/jobs e /api/public/content)
+PUBLIC_POST_DAILY_LIMIT         # Opcional. Máx. de POSTs por IP em 24h, por rota (default 500)
 
 # Bot de confirmação de mentorias (GET em /api/bots/scheduled-bookings)
 BOOKINGS_BOT_TOKEN              # Opcional (fallback legado). O token Bearer é gerenciado em Admin →

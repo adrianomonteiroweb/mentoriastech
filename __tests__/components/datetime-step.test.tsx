@@ -54,7 +54,7 @@ describe("DateTimeStep — free slots", () => {
     render(<DateTimeStep {...defaultProps} slots={[]} />)
 
     expect(
-      screen.getByText(/Todos os horários desta semana/),
+      screen.getByText(/Todos os horários disponíveis já foram preenchidos/),
     ).toBeInTheDocument()
   })
 
@@ -105,8 +105,9 @@ describe("DateTimeStep — paid slots", () => {
     onBack: vi.fn(),
   }
 
-  it("should render only paid available slots", () => {
-    render(<DateTimeStep {...defaultProps} />)
+  it("should render only the available slots it receives", () => {
+    // O wizard já filtra por tipo/mentor; o step só descarta indisponíveis.
+    render(<DateTimeStep {...defaultProps} slots={mockPaidSlots} />)
 
     expect(screen.getByText("Segunda-feira")).toBeInTheDocument()
     expect(screen.getByText("Quarta-feira")).toBeInTheDocument()
@@ -120,7 +121,7 @@ describe("DateTimeStep — paid slots", () => {
     render(<DateTimeStep {...defaultProps} slots={[]} />)
 
     expect(
-      screen.getByText(/Nenhum horário disponível nas próximas semanas/),
+      screen.getByText(/Todos os horários disponíveis já foram preenchidos/),
     ).toBeInTheDocument()
   })
 })

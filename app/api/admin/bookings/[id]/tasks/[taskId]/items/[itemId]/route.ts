@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { requireMentorAccess, AuthError } from "@/lib/utils/auth"
 import { getTaskById, deleteTaskItem } from "@/lib/db/booking-tasks"
 import { deleteFile } from "@/lib/utils/upload"
+import { assertBookingAccess } from "@/lib/utils/mentor-scope"
 
 interface RouteContext {
   params: Promise<{ id: string; taskId: string; itemId: string }>
@@ -9,8 +10,9 @@ interface RouteContext {
 
 export async function DELETE(_request: Request, context: RouteContext) {
   try {
-    await requireMentorAccess()
+    const profile = await requireMentorAccess()
     const { id: bookingId, taskId, itemId } = await context.params
+    await assertBookingAccess(profile, bookingId)
 
     const task = await getTaskById(taskId)
     if (!task || task.bookingId !== bookingId) {

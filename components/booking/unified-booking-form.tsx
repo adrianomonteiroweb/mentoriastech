@@ -4,11 +4,13 @@ import { useEffect, useReducer, useCallback, useState, useMemo, useRef } from "r
 import {
   bookingReducer,
   initialBookingState,
+  getSteps,
   getStepLabels,
-  getTotalSteps,
+  type BookingStepKey,
   type ScheduleSlot,
   type TopicItem,
 } from "@/lib/types/booking";
+import { groupTopicsByName } from "@/lib/booking/topic-groups";
 import { BookingStepper } from "./booking-stepper";
 import { BookingSuccess } from "./booking-success";
 import { TopicStep } from "./steps/topic-step";
@@ -16,6 +18,7 @@ import { DateTimeStep } from "./steps/datetime-step";
 import { ContactStep } from "./steps/contact-step";
 import { ReviewStep } from "./steps/review-step";
 import { PaidPaymentStep } from "./steps/paid-payment-step";
+import { MentorStep } from "./steps/mentor-step";
 import type { PublicPaidMentorship } from "@/lib/types/database";
 import { trackPageEvent } from "@/lib/track-page";
 
@@ -70,16 +73,35 @@ async function trackPaidMentorshipEvent(id: string, event: "view" | "click") {
   }
 }
 
-interface UnifiedBookingFormProps {
-  defaultType?: string;
+// Formato de /api/topics (inclui mentor de cada tema)
+interface ApiTopic {
+  id: string;
+  name: string;
+  category: "free" | "paid";
+  description: string | null;
+  mentor_id?: string | null;
+  mentor_name?: string | null;
+  mentor_avatar_url?: string | null;
 }
 
-export function UnifiedBookingForm(_props: UnifiedBookingFormProps = {}) {
+interface UnifiedBookingFormProps {
+  defaultType?: string;
+  /** `?mentor=<id>`: mostra só os temas desse mentor */
+  mentorFilterId?: string | null;
+}
+
+export function UnifiedBookingForm({
+  mentorFilterId = null,
+}: UnifiedBookingFormProps = {}) {
   const [state, dispatch] = useReducer(bookingReducer, initialBookingState);
 
   // API data
   const [slots, setSlots] = useState<ScheduleSlot[]>([]);
-  const [topics, setTopics] = useState<TopicItem[]>([]);
+  const [topics, setTopics] = useState<ApiTopic[]>([]);
+  // Filtro por mentor vindo da home; o visitante pode limpá-lo.
+  const [activeMentorFilter, setActiveMentorFilter] = useState<string | null>(
+    mentorFilterId,
+  );
   const [paidMentorships, setPaidMentorships] = useState<
     PublicPaidMentorship[]
   >([]);
@@ -119,7 +141,7 @@ export function UnifiedBookingForm(_props: UnifiedBookingFormProps = {}) {
         if (Array.isArray(topicsData?.topics)) {
           setTopics(topicsData.topics);
         } else {
-          setTopics(FALLBACK_TOPICS);
+          setTopics(FALLBACK_TOPICS as ApiTopic[]);
         }
 
         if (Array.isArray(paidData?.data)) {
@@ -155,21 +177,83 @@ export function UnifiedBookingForm(_props: UnifiedBookingFormProps = {}) {
     }
   }, [paidMentorships]);
 
-  // Merge free topics + paid mentorships into a single unified list (gratuitas primeiro)
+  // Um novo `?mentor=` (ex.: clique em outro card da home) reaplica o filtro
+  // e volta o wizard ao início.
+  useEffect(() => {
+    setActiveMentorFilter(mentorFilterId);
+    if (mentorFilterId) {
+      dispatch({ type: "SET_TOPIC", topicId: "", topicName: "" });
+      dispatch({ type: "SET_STEP", step: 0, direction: "backward" });
+    }
+  }, [mentorFilterId]);
+
+  // Filtro só vale se o mentor tiver algo a oferecer; id inválido = sem filtro.
+  const mentorFilter = useMemo(() => {
+    if (!activeMentorFilter) return null;
+    const hasItems =
+      topics.some(
+        (t) => t.category === "free" && t.mentor_id === activeMentorFilter,
+      ) || paidMentorships.some((pm) => pm.mentor_id === activeMentorFilter);
+    return hasItems ? activeMentorFilter : null;
+  }, [activeMentorFilter, topics, paidMentorships]);
+
+  const filterMentorName = useMemo(() => {
+    if (!mentorFilter) return "";
+    return (
+      topics.find((t) => t.mentor_id === mentorFilter)?.mentor_name?.trim() ||
+      ""
+    );
+  }, [mentorFilter, topics]);
+
+  // Gratuitas agrupadas por nome (um item por tema, com os mentores que o
+  // oferecem) + mentorias pagas. Gratuitas primeiro.
   const allTopics: TopicItem[] = useMemo(() => {
-    const freeItems = topics.filter((t) => t.category === "free");
-    const paidItems: TopicItem[] = paidMentorships.map((pm) => ({
-      id: `paid-${pm.id}`,
-      name: pm.title,
-      category: "paid" as const,
-      description: pm.description,
-      amountCents: pm.amount_cents,
-      currency: pm.currency,
-      paidMentorshipId: pm.id,
-      imageUrl: pm.image_url,
+    const freeTopics = topics.filter(
+      (t) =>
+        t.category === "free" && (!mentorFilter || t.mentor_id === mentorFilter),
+    );
+    const freeItems: TopicItem[] = groupTopicsByName(
+      freeTopics.map((t) => ({
+        id: t.id,
+        name: t.name,
+        description: t.description,
+        mentorId: t.mentor_id ?? null,
+        mentorName: t.mentor_name ?? null,
+        avatarUrl: t.mentor_avatar_url ?? null,
+      })),
+    ).map((group) => ({
+      id: group.key,
+      name: group.name,
+      category: "free" as const,
+      description: group.description,
+      mentorOptions: group.options,
     }));
+    const paidItems: TopicItem[] = paidMentorships
+      .filter((pm) => !mentorFilter || pm.mentor_id === mentorFilter)
+      .map((pm) => ({
+        id: `paid-${pm.id}`,
+        name: pm.title,
+        category: "paid" as const,
+        description: pm.description,
+        amountCents: pm.amount_cents,
+        currency: pm.currency,
+        paidMentorshipId: pm.id,
+        imageUrl: pm.image_url,
+        mentorId: pm.mentor_id ?? null,
+      }));
     return [...freeItems, ...paidItems];
-  }, [topics, paidMentorships]);
+  }, [topics, paidMentorships, mentorFilter]);
+
+  const selectedTopic = useMemo(
+    () => allTopics.find((t) => t.id === state.topicId) ?? null,
+    [allTopics, state.topicId],
+  );
+  const mentorOptions = useMemo(
+    () =>
+      state.mentoringType === "free" ? selectedTopic?.mentorOptions ?? [] : [],
+    [state.mentoringType, selectedTopic],
+  );
+  const needsMentor = mentorOptions.length > 1;
 
   // Count available free slots for scarcity cue
   const availableFreeSlots = useMemo(
@@ -177,8 +261,28 @@ export function UnifiedBookingForm(_props: UnifiedBookingFormProps = {}) {
     [slots],
   );
 
-  const stepLabels = getStepLabels(state.mentoringType);
-  const totalSteps = getTotalSteps(state.mentoringType);
+  const steps = getSteps(state.mentoringType, needsMentor);
+  const stepLabels = getStepLabels(state.mentoringType, needsMentor);
+  const totalSteps = steps.length;
+  const currentKey: BookingStepKey = steps[state.step] ?? steps[0];
+  const stepIndex = (key: BookingStepKey) => steps.indexOf(key);
+
+  // Slots do mentor escolhido (pagas: mentor da mentoria paga). Sem mentor
+  // definido (ex.: temas de fallback) mostra todos.
+  const slotMentorId =
+    state.mentoringType === "paid"
+      ? selectedTopic?.mentorId ?? ""
+      : state.mentorId;
+  const visibleSlots = useMemo(
+    () =>
+      slots.filter(
+        (s) =>
+          s.isAvailable &&
+          s.slotType === (state.mentoringType === "paid" ? "paid" : "free") &&
+          (!slotMentorId || !s.mentorId || s.mentorId === slotMentorId),
+      ),
+    [slots, state.mentoringType, slotMentorId],
+  );
 
   const goToStep = useCallback(
     (step: number) => {
@@ -217,8 +321,20 @@ export function UnifiedBookingForm(_props: UnifiedBookingFormProps = {}) {
         dispatch({ type: "SET_MENTORING_TYPE", mentoringType: "free" });
         dispatch({ type: "SET_TOPIC", topicId: id, topicName: name });
       }
+
+      if (category === "free") {
+        // Tema com um único mentor: definido automaticamente (sem etapa extra).
+        const options = allTopics.find((t) => t.id === id)?.mentorOptions ?? [];
+        if (options.length === 1 && options[0].mentorId) {
+          dispatch({
+            type: "SET_MENTOR",
+            mentorId: options[0].mentorId,
+            mentorName: options[0].mentorName,
+          });
+        }
+      }
     },
-    [state.mentoringType],
+    [state.mentoringType, allTopics],
   );
 
   async function handleSubmit() {
@@ -243,8 +359,19 @@ export function UnifiedBookingForm(_props: UnifiedBookingFormProps = {}) {
         body.slotId = state.slotId;
       }
 
-      if (state.topicId) {
-        body.topicId = state.topicId;
+      // topicId real é o do tema do mentor escolhido (os itens do wizard são
+      // grupos por nome).
+      const chosenOption =
+        selectedTopic?.mentorOptions?.find(
+          (o) => o.mentorId === state.mentorId,
+        ) ?? selectedTopic?.mentorOptions?.[0];
+      const realTopicId = chosenOption?.topicId || state.topicId;
+      if (realTopicId) {
+        body.topicId = realTopicId;
+      }
+
+      if (state.mentorId) {
+        body.mentorId = state.mentorId;
       }
 
       if (!state.isReturningMentee && state.originCategory) {
@@ -293,12 +420,87 @@ export function UnifiedBookingForm(_props: UnifiedBookingFormProps = {}) {
       ? paidMentorships.find((pm) => state.topicId === `paid-${pm.id}`)
       : null;
 
+  const contactStep = (
+    <ContactStep
+      name={state.name}
+      email={state.email}
+      whatsapp={state.whatsapp}
+      notes={state.notes}
+      {...(state.mentoringType === "paid"
+        ? { document: state.document, mentoringType: state.mentoringType }
+        : {})}
+      isReturningMentee={state.isReturningMentee}
+      originCategory={state.originCategory}
+      originDescription={state.originDescription}
+      isAuthenticated={state.isAuthenticated}
+      onChangeName={(v) =>
+        dispatch({
+          type: "SET_CONTACT",
+          name: v,
+          email: state.email,
+          whatsapp: state.whatsapp,
+        })
+      }
+      onChangeEmail={(v) =>
+        dispatch({
+          type: "SET_CONTACT",
+          name: state.name,
+          email: v,
+          whatsapp: state.whatsapp,
+        })
+      }
+      onChangeWhatsapp={(v) =>
+        dispatch({
+          type: "SET_CONTACT",
+          name: state.name,
+          email: state.email,
+          whatsapp: v,
+        })
+      }
+      onChangeNotes={(v) => dispatch({ type: "SET_NOTES", notes: v })}
+      onChangeDocument={(v) => dispatch({ type: "SET_DOCUMENT", document: v })}
+      onChangeReturningMentee={(v) =>
+        dispatch({ type: "SET_RETURNING_MENTEE", isReturningMentee: v })
+      }
+      onChangeOrigin={(originCategory, originDescription) =>
+        dispatch({
+          type: "SET_ORIGIN",
+          originCategory,
+          originDescription,
+        })
+      }
+      onNext={goNext}
+      onBack={goBack}
+    />
+  );
+
+  // Free: Tema → (Mentor) → Data e horário → Seus dados → Confirmação
+  // Paid: Tema → Horário → Seus dados → Pagamento
   function renderStep() {
-    if (state.mentoringType === "paid") {
-      // Paid flow: Tema → Horário → Seus dados → Pagamento
-      switch (state.step) {
-        case 0:
-          return (
+    switch (currentKey) {
+      case "topic":
+        return (
+          <div className="flex flex-col gap-3">
+            {mentorFilter && (
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
+                <span className="text-muted-foreground">
+                  Temas de{" "}
+                  <span className="font-medium text-foreground">
+                    {filterMentorName || "mentor selecionado"}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveMentorFilter(null);
+                    dispatch({ type: "SET_TOPIC", topicId: "", topicName: "" });
+                  }}
+                  className="font-medium text-primary hover:underline"
+                >
+                  Ver todos os mentores
+                </button>
+              </div>
+            )}
             <TopicStep
               topics={allTopics}
               selectedTopicId={state.topicId}
@@ -308,116 +510,25 @@ export function UnifiedBookingForm(_props: UnifiedBookingFormProps = {}) {
               onNext={goNext}
               onBack={() => {}}
             />
-          );
-        case 1:
-          return (
-            <DateTimeStep
-              slots={slots.filter(
-                (s) => s.isAvailable && s.slotType === "paid",
-              )}
-              slotsLoading={dataLoading}
-              slotsError={scheduleLoadError}
-              selectedSlotId={state.slotId}
-              selectedSessionDate={state.sessionDate}
-              onSelectSlot={(id, date, time, day) =>
-                dispatch({
-                  type: "SET_FREE_SLOT",
-                  slotId: id,
-                  sessionDate: date,
-                  startTime: time,
-                  dayName: day,
-                })
-              }
-              onNext={goNext}
-              onBack={goBack}
-            />
-          );
-        case 2:
-          return (
-            <ContactStep
-              name={state.name}
-              email={state.email}
-              whatsapp={state.whatsapp}
-              notes={state.notes}
-              document={state.document}
-              mentoringType={state.mentoringType}
-              isReturningMentee={state.isReturningMentee}
-              originCategory={state.originCategory}
-              originDescription={state.originDescription}
-              isAuthenticated={state.isAuthenticated}
-              onChangeName={(v) =>
-                dispatch({
-                  type: "SET_CONTACT",
-                  name: v,
-                  email: state.email,
-                  whatsapp: state.whatsapp,
-                })
-              }
-              onChangeEmail={(v) =>
-                dispatch({
-                  type: "SET_CONTACT",
-                  name: state.name,
-                  email: v,
-                  whatsapp: state.whatsapp,
-                })
-              }
-              onChangeWhatsapp={(v) =>
-                dispatch({
-                  type: "SET_CONTACT",
-                  name: state.name,
-                  email: state.email,
-                  whatsapp: v,
-                })
-              }
-              onChangeNotes={(v) => dispatch({ type: "SET_NOTES", notes: v })}
-              onChangeDocument={(v) =>
-                dispatch({ type: "SET_DOCUMENT", document: v })
-              }
-              onChangeReturningMentee={(v) =>
-                dispatch({ type: "SET_RETURNING_MENTEE", isReturningMentee: v })
-              }
-              onChangeOrigin={(originCategory, originDescription) =>
-                dispatch({
-                  type: "SET_ORIGIN",
-                  originCategory,
-                  originDescription,
-                })
-              }
-              onNext={goNext}
-              onBack={goBack}
-            />
-          );
-        case 3:
-          return (
-            <PaidPaymentStep
-              state={state}
-              paidMentorship={selectedPaidMentorship!}
-              onBack={goBack}
-            />
-          );
-        default:
-          return null;
-      }
-    }
-
-    // Free flow: Tema → Data e horário → Seus dados → Confirmação
-    switch (state.step) {
-      case 0:
+          </div>
+        );
+      case "mentor":
         return (
-          <TopicStep
-            topics={allTopics}
-            selectedTopicId={state.topicId}
-            loading={dataLoading}
-            availableFreeSlots={availableFreeSlots}
-            onSelect={handleSelectTopic}
+          <MentorStep
+            topicName={state.topicName}
+            options={mentorOptions}
+            selectedMentorId={state.mentorId}
+            onSelect={(mentorId, mentorName) =>
+              dispatch({ type: "SET_MENTOR", mentorId, mentorName })
+            }
             onNext={goNext}
-            onBack={() => {}}
+            onBack={goBack}
           />
         );
-      case 1:
+      case "datetime":
         return (
           <DateTimeStep
-            slots={slots.filter((s) => s.isAvailable && s.slotType === "free")}
+            slots={visibleSlots}
             slotsLoading={dataLoading}
             slotsError={scheduleLoadError}
             selectedSlotId={state.slotId}
@@ -435,64 +546,30 @@ export function UnifiedBookingForm(_props: UnifiedBookingFormProps = {}) {
             onBack={goBack}
           />
         );
-      case 2:
-        return (
-          <ContactStep
-            name={state.name}
-            email={state.email}
-            whatsapp={state.whatsapp}
-            notes={state.notes}
-            isReturningMentee={state.isReturningMentee}
-            originCategory={state.originCategory}
-            originDescription={state.originDescription}
-            isAuthenticated={state.isAuthenticated}
-            onChangeName={(v) =>
-              dispatch({
-                type: "SET_CONTACT",
-                name: v,
-                email: state.email,
-                whatsapp: state.whatsapp,
-              })
-            }
-            onChangeEmail={(v) =>
-              dispatch({
-                type: "SET_CONTACT",
-                name: state.name,
-                email: v,
-                whatsapp: state.whatsapp,
-              })
-            }
-            onChangeWhatsapp={(v) =>
-              dispatch({
-                type: "SET_CONTACT",
-                name: state.name,
-                email: state.email,
-                whatsapp: v,
-              })
-            }
-            onChangeNotes={(v) => dispatch({ type: "SET_NOTES", notes: v })}
-            onChangeReturningMentee={(v) =>
-              dispatch({ type: "SET_RETURNING_MENTEE", isReturningMentee: v })
-            }
-            onChangeOrigin={(originCategory, originDescription) =>
-              dispatch({
-                type: "SET_ORIGIN",
-                originCategory,
-                originDescription,
-              })
-            }
-            onNext={goNext}
-            onBack={goBack}
-          />
-        );
-      case 3:
+      case "contact":
+        return contactStep;
+      case "review":
         return (
           <ReviewStep
             state={state}
             onGoToStep={goToStep}
             onSubmit={handleSubmit}
+            stepIndexes={{
+              topic: stepIndex("topic"),
+              mentor: needsMentor ? stepIndex("mentor") : undefined,
+              datetime: stepIndex("datetime"),
+              contact: stepIndex("contact"),
+            }}
           />
         );
+      case "payment":
+        return selectedPaidMentorship ? (
+          <PaidPaymentStep
+            state={state}
+            paidMentorship={selectedPaidMentorship}
+            onBack={goBack}
+          />
+        ) : null;
       default:
         return null;
     }

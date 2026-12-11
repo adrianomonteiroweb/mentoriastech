@@ -10,8 +10,9 @@ import {
 } from "@/lib/google-calendar"
 import { db, sitePrivateSettings } from "@/lib/db"
 
-function settingsPathForRole(role: string) {
-  return role === "mentor" ? "/mentor/settings" : "/admin/settings"
+// Admin e mentores compartilham a área /admin.
+function settingsPathForRole(_role: string) {
+  return "/admin/settings"
 }
 
 async function storeMentorCredentials(

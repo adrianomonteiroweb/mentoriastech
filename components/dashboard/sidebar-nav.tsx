@@ -26,6 +26,7 @@ import {
   Target,
   TrendingUp,
   User,
+  UserCog,
   Users,
 } from "lucide-react"
 import {
@@ -41,7 +42,8 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { getAdminNav, type AdminNavIcon } from "@/lib/admin-access"
 import type { UserRole } from "@/lib/types/database"
 import { useRouter } from "next/navigation"
 
@@ -51,46 +53,48 @@ interface NavItem {
   icon: React.ElementType
 }
 
+const ADMIN_NAV_ICONS: Record<AdminNavIcon, React.ElementType> = {
+  overview: BarChart3,
+  calendar: CalendarDays,
+  clock: Clock,
+  tags: Tags,
+  "credit-card": CreditCard,
+  bookings: BookOpen,
+  content: FileText,
+  route: Route,
+  enrollments: ClipboardList,
+  jobs: Briefcase,
+  radar: TrendingUp,
+  bell: BellRing,
+  sprints: SquareKanban,
+  tips: Lightbulb,
+  ads: Megaphone,
+  tracking: Link2,
+  mentees: Users,
+  mentors: UserCog,
+  opportunities: Target,
+  selection: Award,
+  profile: User,
+  settings: Settings,
+}
+
+function adminAreaItems(role: "admin" | "mentor"): NavItem[] {
+  return getAdminNav(role).map((item) => ({
+    label: item.label,
+    href: item.href,
+    icon: ADMIN_NAV_ICONS[item.icon],
+  }))
+}
+
 const NAV_ITEMS: Record<UserRole, NavItem[]> = {
-  admin: [
-    { label: "Visao Geral", href: "/admin", icon: BarChart3 },
-    { label: "Agenda", href: "/admin/schedule", icon: CalendarDays },
-    { label: "Horarios", href: "/admin/slots", icon: Clock },
-    { label: "Temas", href: "/admin/topics", icon: Tags },
-    { label: "Mentorias pagas", href: "/admin/paid-mentorships", icon: CreditCard },
-    { label: "Agendamentos", href: "/admin/bookings", icon: BookOpen },
-    { label: "Conteudos", href: "/admin/content", icon: FileText },
-    { label: "Trilhas", href: "/admin/trilhas", icon: Route },
-    { label: "Inscrições Trilhas", href: "/admin/trilha-enrollments", icon: ClipboardList },
-    { label: "Vagas", href: "/admin/jobs", icon: Briefcase },
-    { label: "Radar de vagas", href: "/jobs/insights", icon: TrendingUp },
-    { label: "Receber Vagas", href: "/admin/job-alerts", icon: BellRing },
-    { label: "Sprints", href: "/admin/sprints", icon: SquareKanban },
-    { label: "Dicas", href: "/admin/tips", icon: Lightbulb },
-    { label: "Anúncios", href: "/admin/ads", icon: Megaphone },
-    { label: "Rastreamento", href: "/admin/tracking", icon: Link2 },
-    { label: "Mentorados", href: "/admin/mentees", icon: Users },
-    { label: "Oportunidades", href: "/admin/opportunities", icon: Target },
-    { label: "Processos Seletivos", href: "/admin/selection-processes", icon: Award },
-    { label: "Configuracoes", href: "/admin/settings", icon: Settings },
-  ],
+  admin: adminAreaItems("admin"),
+  mentor: adminAreaItems("mentor"),
   mentee: [
     { label: "Visao Geral", href: "/mentee", icon: Home },
     { label: "Perfil", href: "/mentee/profile", icon: User },
     { label: "Agendamentos", href: "/mentee/bookings", icon: BookOpen },
     { label: "Nova Mentoria", href: "/mentee/bookings/new", icon: PlusCircle },
     { label: "Radar de vagas", href: "/jobs/insights", icon: TrendingUp },
-  ],
-  mentor: [
-    { label: "Visao Geral", href: "/mentor", icon: BarChart3 },
-    { label: "Agenda", href: "/mentor/schedule", icon: CalendarDays },
-    { label: "Horarios", href: "/mentor/slots", icon: Clock },
-    { label: "Temas de Mentoria Gratuita", href: "/mentor/topics", icon: Tags },
-    { label: "Mentorias pagas", href: "/mentor/paid-mentorships", icon: CreditCard },
-    { label: "Agendamentos", href: "/mentor/bookings", icon: BookOpen },
-    { label: "Sprints", href: "/mentor/sprints", icon: SquareKanban },
-    { label: "Mentorados", href: "/mentor/mentees", icon: Users },
-    { label: "Configuracoes", href: "/mentor/settings", icon: Settings },
   ],
   hr: [
     { label: "Visao Geral", href: "/hr", icon: Home },
@@ -104,12 +108,15 @@ const NAV_ITEMS: Record<UserRole, NavItem[]> = {
 interface SidebarNavProps {
   role: UserRole
   userName: string
+  avatarUrl?: string | null
 }
 
-export function SidebarNav({ role, userName }: SidebarNavProps) {
+export function SidebarNav({ role, userName, avatarUrl }: SidebarNavProps) {
   const pathname = usePathname()
   const router = useRouter()
   const items = NAV_ITEMS[role] || NAV_ITEMS.mentee
+  // Admin e mentor compartilham a área /admin.
+  const homeHref = role === "mentor" ? "/admin" : `/${role}`
 
   const initials = userName
     ? userName
@@ -148,7 +155,7 @@ export function SidebarNav({ role, userName }: SidebarNavProps) {
               {items.map((item) => {
                 const isActive =
                   pathname === item.href ||
-                  (item.href !== `/${role}` &&
+                  (item.href !== homeHref &&
                     pathname.startsWith(item.href))
                 return (
                   <SidebarMenuItem key={item.href}>
@@ -169,6 +176,7 @@ export function SidebarNav({ role, userName }: SidebarNavProps) {
       <SidebarFooter className="border-t border-border p-3">
         <div className="flex items-center gap-3">
           <Avatar className="h-8 w-8">
+            {avatarUrl ? <AvatarImage src={avatarUrl} alt={userName} className="object-cover" /> : null}
             <AvatarFallback className="text-xs">{initials}</AvatarFallback>
           </Avatar>
           <div className="flex flex-1 flex-col overflow-hidden">

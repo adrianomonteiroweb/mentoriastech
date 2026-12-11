@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   bookingReducer,
   initialBookingState,
+  getSteps,
   getStepLabels,
   getTotalSteps,
   STEP_LABELS,
@@ -73,6 +74,74 @@ describe("bookingReducer", () => {
     });
     expect(state.topicId).toBe("abc-123");
     expect(state.topicName).toBe("Carreira em programação");
+  });
+
+  it("SET_TOPIC should clear mentor and slot", () => {
+    const withChoices = {
+      ...initialBookingState,
+      topicId: "old",
+      topicName: "Old",
+      mentorId: "mentor-1",
+      mentorName: "Ana",
+      slotId: "slot-1",
+      sessionDate: "2026-04-10",
+      startTime: "20:00",
+      dayName: "Sexta-feira",
+    };
+    const state = bookingReducer(withChoices, {
+      type: "SET_TOPIC",
+      topicId: "new",
+      topicName: "New",
+    });
+    expect(state.mentorId).toBe("");
+    expect(state.mentorName).toBe("");
+    expect(state.slotId).toBe("");
+    expect(state.sessionDate).toBe("");
+    expect(state.startTime).toBe("");
+    expect(state.dayName).toBe("");
+  });
+
+  it("SET_MENTOR should set mentor and clear slot when mentor changes", () => {
+    const withSlot = {
+      ...initialBookingState,
+      mentorId: "mentor-1",
+      mentorName: "Ana",
+      slotId: "slot-1",
+      sessionDate: "2026-04-10",
+    };
+    const state = bookingReducer(withSlot, {
+      type: "SET_MENTOR",
+      mentorId: "mentor-2",
+      mentorName: "Bruno",
+    });
+    expect(state.mentorId).toBe("mentor-2");
+    expect(state.mentorName).toBe("Bruno");
+    expect(state.slotId).toBe("");
+    expect(state.sessionDate).toBe("");
+  });
+
+  it("SET_MENTOR with the same mentor should keep the slot", () => {
+    const withSlot = {
+      ...initialBookingState,
+      mentorId: "mentor-1",
+      mentorName: "Ana",
+      slotId: "slot-1",
+    };
+    const state = bookingReducer(withSlot, {
+      type: "SET_MENTOR",
+      mentorId: "mentor-1",
+      mentorName: "Ana",
+    });
+    expect(state.slotId).toBe("slot-1");
+  });
+
+  it("SET_MENTORING_TYPE should clear mentor", () => {
+    const state = bookingReducer(
+      { ...initialBookingState, mentorId: "m", mentorName: "Ana" },
+      { type: "SET_MENTORING_TYPE", mentoringType: "paid" },
+    );
+    expect(state.mentorId).toBe("");
+    expect(state.mentorName).toBe("");
   });
 
   it("SET_FREE_SLOT should update all slot fields", () => {
@@ -176,10 +245,38 @@ describe("bookingReducer", () => {
 });
 
 describe("step config helpers", () => {
-  it("all mentoring types should have 4 steps", () => {
+  it("free flow without mentor choice has 4 steps", () => {
+    expect(getSteps("free")).toEqual(["topic", "datetime", "contact", "review"]);
     expect(getTotalSteps("free")).toBe(4);
-    expect(getTotalSteps("paid")).toBe(4);
     expect(getTotalSteps("private")).toBe(4);
+  });
+
+  it("free flow with more than one mentor adds the mentor step", () => {
+    expect(getSteps("free", true)).toEqual([
+      "topic",
+      "mentor",
+      "datetime",
+      "contact",
+      "review",
+    ]);
+    expect(getTotalSteps("free", true)).toBe(5);
+    expect(getStepLabels("free", true)).toEqual([
+      "Tema",
+      "Mentor",
+      "Data e horário",
+      "Seus dados",
+      "Confirmação",
+    ]);
+  });
+
+  it("paid flow never has a mentor step", () => {
+    expect(getSteps("paid", true)).toEqual([
+      "topic",
+      "datetime",
+      "contact",
+      "payment",
+    ]);
+    expect(getTotalSteps("paid")).toBe(4);
   });
 
   it("free flow should return free step labels", () => {
@@ -189,9 +286,7 @@ describe("step config helpers", () => {
 
   it("paid flow should return paid step labels", () => {
     const paidLabels = getStepLabels("paid");
-    expect(paidLabels).toHaveLength(4);
-    expect(paidLabels[0]).toBe("Tema");
-    expect(paidLabels[3]).toBe("Pagamento");
+    expect(paidLabels).toEqual(["Tema", "Horário", "Seus dados", "Pagamento"]);
   });
 
   it("STEP_LABELS (free) should end with Confirmação", () => {

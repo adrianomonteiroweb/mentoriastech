@@ -1,360 +1,263 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
-// Mock Supabase client
-vi.mock("@/lib/supabase/client", () => ({
-  createClient: vi.fn(() => ({
-    auth: {
-      getUser: vi.fn().mockResolvedValue({ data: { user: null } }),
-    },
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        eq: vi.fn(() => ({
-          single: vi.fn().mockResolvedValue({ data: null }),
-        })),
-      })),
-    })),
-  })),
-}))
+const MENTOR_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+const MENTOR_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
 
-const mockFreeSlots = [
+const slot = (
+  id: string,
+  mentorId: string,
+  dayName: string,
+  date: string,
+  startTime: string,
+  slotType: "free" | "paid" = "free",
+) => ({
+  id: `${id}_${date}`,
+  slotId: id,
+  dayOfWeek: 5,
+  dayName,
+  startTime,
+  slotType,
+  date,
+  bookings: [],
+  isAvailable: true,
+  mentorId,
+})
+
+const SLOT_A = "11111111-1111-4111-8111-111111111111"
+const SLOT_B = "22222222-2222-4222-8222-222222222222"
+const SLOT_PAID_B = "55555555-5555-4555-8555-555555555555"
+
+const mockSlots = [
+  slot(SLOT_A, MENTOR_A, "Sexta-feira", "2026-04-10", "20:00"),
+  slot(SLOT_B, MENTOR_B, "Sábado", "2026-04-11", "09:00"),
+  slot(SLOT_PAID_B, MENTOR_B, "Segunda-feira", "2026-04-13", "14:00", "paid"),
+]
+
+const TOPIC_A_CARREIRA = "33333333-3333-4333-8333-333333333333"
+const TOPIC_B_CARREIRA = "44444444-4444-4444-8444-444444444444"
+const TOPIC_A_WEB = "66666666-6666-4666-8666-666666666666"
+
+const mockTopics = [
+  { id: TOPIC_A_CARREIRA, name: "Carreira em programação", category: "free", description: null, mentor_id: MENTOR_A, mentor_name: "Ana Souza", mentor_avatar_url: null },
+  { id: TOPIC_B_CARREIRA, name: "Carreira em Programacao", category: "free", description: null, mentor_id: MENTOR_B, mentor_name: "Bruno Lima", mentor_avatar_url: null },
+  { id: TOPIC_A_WEB, name: "Desenvolvimento Web", category: "free", description: null, mentor_id: MENTOR_A, mentor_name: "Ana Souza", mentor_avatar_url: null },
+]
+
+const mockPaid = [
   {
-    id: "s1",
-    slotId: "11111111-1111-4111-8111-111111111111",
-    dayOfWeek: 5,
-    dayName: "Sexta-feira",
-    startTime: "20:00",
-    slotType: "free",
-    date: "2026-04-10",
-    bookings: [],
-    isAvailable: true,
-  },
-  {
-    id: "s2",
-    slotId: "22222222-2222-4222-8222-222222222222",
-    dayOfWeek: 6,
-    dayName: "Sábado",
-    startTime: "09:00",
-    slotType: "free",
-    date: "2026-04-11",
-    bookings: [],
-    isAvailable: true,
+    id: "pm-1",
+    title: "Mentoria intensiva",
+    description: "Descrição",
+    image_url: null,
+    image_alt: null,
+    amount_cents: 15000,
+    currency: "BRL",
+    mentor_id: MENTOR_B,
+    sort_order: 0,
+    is_active: true,
   },
 ]
 
-const mockPaidSlots = [
-  {
-    id: "p1_2026-04-13",
-    slotId: "44444444-4444-4444-8444-444444444444",
-    dayOfWeek: 1,
-    dayName: "Segunda-feira",
-    startTime: "14:00",
-    slotType: "paid",
-    date: "2026-04-13",
-    bookings: [],
-    isAvailable: true,
-  },
-]
+let bookingResponse: { status: number; body: unknown } = { status: 200, body: { success: true } }
+let topicsOk = true
 
-const mockFreeTopics = [
-  { id: "ft1", name: "Carreira em programação", category: "free", description: null },
-  { id: "ft2", name: "Desenvolvimento Web", category: "free", description: null },
-]
-
-const mockPaidTopics = [
-  { id: "pt1", name: "Aulas de Next.js", category: "paid", description: null },
-]
-
-const allTopics = [...mockFreeTopics, ...mockPaidTopics]
-const allSlots = [...mockFreeSlots, ...mockPaidSlots]
+function mockFetch() {
+  global.fetch = vi.fn((url: string | URL | Request) => {
+    const urlStr = typeof url === "string" ? url : url instanceof URL ? url.toString() : url.url
+    const json = (body: unknown, status = 200) =>
+      Promise.resolve(new Response(JSON.stringify(body), { status }))
+    if (urlStr.includes("/api/schedule")) return json({ schedule: mockSlots })
+    if (urlStr.includes("/api/topics"))
+      return topicsOk ? json({ topics: mockTopics }) : json({ error: "x" }, 500)
+    if (urlStr.includes("/track")) return json({ ok: true })
+    if (urlStr.includes("/api/paid-mentorships")) return json({ data: mockPaid })
+    if (urlStr.includes("/api/auth/me")) return json({ user: null })
+    if (urlStr.includes("/api/booking"))
+      return json(bookingResponse.body, bookingResponse.status)
+    return Promise.reject(new Error("Unknown URL: " + urlStr))
+  }) as typeof fetch
+}
 
 import { UnifiedBookingForm } from "@/components/booking/unified-booking-form"
 
-// Helper to find and click the navigation "Próximo" button
-async function clickNavNext(user: ReturnType<typeof userEvent.setup>) {
-  const btns = screen.getAllByText("Próximo")
-  const btn = btns.find(
-    (el) => el.closest("button[type='button']")?.classList.contains("gap-1.5"),
-  )
-  await user.click(btn!.closest("button")!)
+async function clickNext(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: /Próximo/ }))
 }
 
-describe("UnifiedBookingForm — free flow", () => {
+async function fillReturningContact(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Ja fui mentorado" }))
+  await user.type(document.getElementById("booking-email") as HTMLInputElement, "maria@test.com")
+  await clickNext(user)
+}
+
+function bookingBody() {
+  const call = vi
+    .mocked(global.fetch)
+    .mock.calls.find(([url]) => String(url).includes("/api/booking"))
+  return JSON.parse(String((call?.[1] as RequestInit).body))
+}
+
+describe("UnifiedBookingForm — mentor selection", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    global.fetch = vi.fn((url: string | URL | Request) => {
-      const urlStr = typeof url === "string" ? url : url instanceof URL ? url.toString() : url.url
-      if (urlStr.includes("/api/schedule")) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ schedule: allSlots }), { status: 200 }),
-        )
-      }
-      if (urlStr.includes("/api/topics")) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ topics: allTopics }), { status: 200 }),
-        )
-      }
-      if (urlStr.includes("/api/booking")) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ success: true }), { status: 200 }),
-        )
-      }
-      return Promise.reject(new Error("Unknown URL: " + urlStr))
-    }) as typeof fetch
+    bookingResponse = { status: 200, body: { success: true } }
+    topicsOk = true
+    mockFetch()
   })
 
-  it("should render TypeStep on mount", async () => {
+  it("shows one item per topic name even with several mentors", async () => {
     render(<UnifiedBookingForm />)
 
     await waitFor(() => {
-      expect(screen.getByText("Mentoria Gratuita")).toBeInTheDocument()
+      expect(screen.getByRole("radio", { name: /Carreira em programação/ })).toBeInTheDocument()
     })
+    expect(screen.getAllByRole("radio", { name: /Carreira em/i })).toHaveLength(1)
+    expect(screen.getByText("2 mentores")).toBeInTheDocument()
+    expect(screen.getByText("Passo 1 de 4")).toBeInTheDocument()
   })
 
-  it("should navigate through free flow steps to ContactStep", async () => {
+  it("adds the mentor step when the topic has more than one mentor", async () => {
     const user = userEvent.setup()
     render(<UnifiedBookingForm />)
 
-    // Step 0: Type — "Mentoria Gratuita" pre-selected, click Próximo
-    await waitFor(() => {
-      expect(screen.getByText("Mentoria Gratuita")).toBeInTheDocument()
-    })
-    await clickNavNext(user)
+    await user.click(await screen.findByRole("radio", { name: /Carreira em programação/ }))
 
-    // Step 1: Topic — select topic (auto-advances after 400ms)
-    await waitFor(() => {
-      expect(screen.getByText("Carreira em programação")).toBeInTheDocument()
-    })
-    await user.click(screen.getByText("Carreira em programação"))
-
-    // Step 2: DateTime — wait for auto-advance from topic, then select slot
-    await waitFor(() => {
-      expect(screen.getByText("Sexta-feira")).toBeInTheDocument()
-    })
-    await user.click(screen.getByText("Sexta-feira"))
-    // DateTimeStep does NOT auto-advance, must click Próximo
-    await clickNavNext(user)
-
-    // Step 3: Contact — should show contact form
-    await waitFor(() => {
-      expect(screen.getByPlaceholderText("Seu nome e sobrenome")).toBeInTheDocument()
-    })
+    expect(await screen.findByText("Passo 2 de 5")).toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: "Ana Souza" })).toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: "Bruno Lima" })).toBeInTheDocument()
   })
 
-  it("should submit free booking and show success", async () => {
+  it("shows only the chosen mentor's slots and submits mentorId + that mentor's topicId", async () => {
     const user = userEvent.setup()
     render(<UnifiedBookingForm />)
 
-    // Step 0: Type → Próximo
-    await waitFor(() => {
-      expect(screen.getByText("Mentoria Gratuita")).toBeInTheDocument()
-    })
-    await clickNavNext(user)
+    await user.click(await screen.findByRole("radio", { name: /Carreira em programação/ }))
+    await user.click(await screen.findByRole("radio", { name: "Bruno Lima" }))
 
-    // Step 1: Select topic (auto-advances)
-    await waitFor(() => {
-      expect(screen.getByText("Carreira em programação")).toBeInTheDocument()
-    })
-    await user.click(screen.getByText("Carreira em programação"))
+    expect(await screen.findByText("Passo 3 de 5")).toBeInTheDocument()
+    expect(screen.getByText("Sábado")).toBeInTheDocument()
+    expect(screen.queryByText("Sexta-feira")).not.toBeInTheDocument()
 
-    // Step 2: Select slot → Próximo
-    await waitFor(() => {
-      expect(screen.getByText("Sexta-feira")).toBeInTheDocument()
-    })
-    await user.click(screen.getByText("Sexta-feira"))
-    await clickNavNext(user)
+    await user.click(screen.getByText("Sábado"))
+    await clickNext(user)
+    await fillReturningContact(user)
 
-    // Step 3: Fill contact → Próximo
-    await waitFor(() => {
-      expect(screen.getByPlaceholderText("Seu nome e sobrenome")).toBeInTheDocument()
-    })
-    await user.type(screen.getByPlaceholderText("Seu nome e sobrenome"), "Maria Teste")
-    await user.type(screen.getByPlaceholderText("seu@email.com"), "maria@test.com")
-    await user.type(screen.getByLabelText("WhatsApp"), "85999990000")
-    await clickNavNext(user)
+    expect(screen.getByText("Passo 5 de 5")).toBeInTheDocument()
+    expect(screen.getByText("Bruno Lima")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: /Solicitar mentoria/ }))
 
-    // Step 4: Review → Submit
     await waitFor(() => {
-      expect(screen.getByText("Solicitar mentoria")).toBeInTheDocument()
-    })
-    await user.click(screen.getByText("Solicitar mentoria"))
-
-    // Success screen
-    await waitFor(() => {
-      expect(screen.getByText("Solicitação enviada!")).toBeInTheDocument()
+      expect(bookingBody()).toEqual(
+        expect.objectContaining({
+          mentorId: MENTOR_B,
+          topicId: TOPIC_B_CARREIRA,
+          slotId: SLOT_B,
+          sessionDate: "2026-04-11",
+          time: "09:00",
+          topic: "Carreira em programação",
+        }),
+      )
     })
   })
 
-  it("should show error when booking API fails", async () => {
-    global.fetch = vi.fn((url: string | URL | Request) => {
-      const urlStr = typeof url === "string" ? url : url instanceof URL ? url.toString() : url.url
-      if (urlStr.includes("/api/schedule")) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ schedule: allSlots }), { status: 200 }),
-        )
-      }
-      if (urlStr.includes("/api/topics")) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ topics: allTopics }), { status: 200 }),
-        )
-      }
-      if (urlStr.includes("/api/booking")) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ error: "Erro de teste" }), { status: 500 }),
-        )
-      }
-      return Promise.reject(new Error("Unknown URL"))
-    }) as typeof fetch
-
+  it("skips the mentor step when the topic has a single mentor", async () => {
     const user = userEvent.setup()
     render(<UnifiedBookingForm />)
 
-    // Navigate through all steps
-    await waitFor(() => {
-      expect(screen.getByText("Mentoria Gratuita")).toBeInTheDocument()
-    })
-    await clickNavNext(user)
+    await user.click(await screen.findByRole("radio", { name: /Desenvolvimento Web/ }))
 
-    await waitFor(() => {
-      expect(screen.getByText("Carreira em programação")).toBeInTheDocument()
-    })
-    await user.click(screen.getByText("Carreira em programação"))
+    expect(await screen.findByText("Passo 2 de 4")).toBeInTheDocument()
+    expect(screen.queryByRole("radio", { name: "Ana Souza" })).not.toBeInTheDocument()
+    expect(screen.getByText("Sexta-feira")).toBeInTheDocument()
+    expect(screen.queryByText("Sábado")).not.toBeInTheDocument()
 
-    await waitFor(() => {
-      expect(screen.getByText("Sexta-feira")).toBeInTheDocument()
-    })
     await user.click(screen.getByText("Sexta-feira"))
-    await clickNavNext(user)
+    await clickNext(user)
+    await fillReturningContact(user)
+    await user.click(screen.getByRole("button", { name: /Solicitar mentoria/ }))
 
     await waitFor(() => {
-      expect(screen.getByPlaceholderText("Seu nome e sobrenome")).toBeInTheDocument()
+      expect(bookingBody()).toEqual(
+        expect.objectContaining({
+          mentorId: MENTOR_A,
+          topicId: TOPIC_A_WEB,
+          slotId: SLOT_A,
+        }),
+      )
     })
-    await user.type(screen.getByPlaceholderText("Seu nome e sobrenome"), "Maria Teste")
-    await user.type(screen.getByPlaceholderText("seu@email.com"), "maria@test.com")
-    await user.type(screen.getByLabelText("WhatsApp"), "85999990000")
-    await clickNavNext(user)
+    expect(await screen.findByText("Solicitação enviada!")).toBeInTheDocument()
+  })
+
+  it("shows the API error on the review step", async () => {
+    bookingResponse = { status: 400, body: { error: "Horario nao pertence ao mentor escolhido" } }
+    const user = userEvent.setup()
+    render(<UnifiedBookingForm />)
+
+    await user.click(await screen.findByRole("radio", { name: /Desenvolvimento Web/ }))
+    await user.click(await screen.findByText("Sexta-feira"))
+    await clickNext(user)
+    await fillReturningContact(user)
+    await user.click(screen.getByRole("button", { name: /Solicitar mentoria/ }))
+
+    expect(await screen.findByText("Horario nao pertence ao mentor escolhido")).toBeInTheDocument()
+  })
+
+  it("pre-filters topics with mentorFilterId (?mentor=)", async () => {
+    const user = userEvent.setup()
+    render(<UnifiedBookingForm mentorFilterId={MENTOR_B} />)
 
     await waitFor(() => {
-      expect(screen.getByText("Solicitar mentoria")).toBeInTheDocument()
+      expect(screen.getByRole("radio", { name: /Carreira em Programacao/ })).toBeInTheDocument()
     })
-    await user.click(screen.getByText("Solicitar mentoria"))
+    expect(screen.queryByRole("radio", { name: /Desenvolvimento Web/ })).not.toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: /Mentoria intensiva/ })).toBeInTheDocument()
 
-    // Error message should appear
-    await waitFor(() => {
-      expect(screen.getByText("Erro de teste")).toBeInTheDocument()
-    })
+    // Com o filtro, o tema tem um único mentor: sem etapa de mentor
+    await user.click(screen.getByRole("radio", { name: /Carreira em Programacao/ }))
+    expect(await screen.findByText("Passo 2 de 4")).toBeInTheDocument()
+    expect(screen.getByText("Sábado")).toBeInTheDocument()
+
+    // Limpar o filtro volta a mostrar todos os temas
+    await user.click(screen.getByRole("button", { name: /Voltar/ }))
+    await user.click(screen.getByRole("button", { name: "Ver todos os mentores" }))
+    expect(screen.getByRole("radio", { name: /Desenvolvimento Web/ })).toBeInTheDocument()
   })
 })
 
 describe("UnifiedBookingForm — paid flow", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    global.fetch = vi.fn((url: string | URL | Request) => {
-      const urlStr = typeof url === "string" ? url : url instanceof URL ? url.toString() : url.url
-      if (urlStr.includes("/api/schedule")) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ schedule: allSlots }), { status: 200 }),
-        )
-      }
-      if (urlStr.includes("/api/topics")) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ topics: allTopics }), { status: 200 }),
-        )
-      }
-      if (urlStr.includes("/api/booking/paid")) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ success: true }), { status: 200 }),
-        )
-      }
-      return Promise.reject(new Error("Unknown URL: " + urlStr))
-    }) as typeof fetch
+    topicsOk = true
+    mockFetch()
   })
 
-  it("should show Passo X de 5 for paid booking", async () => {
+  it("uses the paid mentorship's mentor for slots without a mentor step", async () => {
     const user = userEvent.setup()
     render(<UnifiedBookingForm />)
 
-    // Select paid type
-    await waitFor(() => {
-      expect(screen.getByText("Mentoria Paga")).toBeInTheDocument()
-    })
-    await user.click(screen.getByText("Mentoria Paga"))
+    await user.click(await screen.findByRole("radio", { name: /Mentoria intensiva/ }))
 
-    // Stepper should show "Passo 1 de 5" (5 steps for all types)
-    await waitFor(() => {
-      expect(screen.getByText(/Passo 1 de 5/)).toBeInTheDocument()
-    })
-  })
-
-  it("should show 'Solicitar mentoria' on review step for paid booking", async () => {
-    const user = userEvent.setup()
-    render(<UnifiedBookingForm />)
-
-    // Select paid type → Próximo
-    await waitFor(() => {
-      expect(screen.getByText("Mentoria Paga")).toBeInTheDocument()
-    })
-    await user.click(screen.getByText("Mentoria Paga"))
-    await clickNavNext(user)
-
-    // Select paid topic (auto-advances)
-    await waitFor(() => {
-      expect(screen.getByText("Aulas de Next.js")).toBeInTheDocument()
-    })
-    await user.click(screen.getByText("Aulas de Next.js"))
-
-    // Select paid slot → Próximo
-    await waitFor(() => {
-      expect(screen.getByText("Segunda-feira")).toBeInTheDocument()
-    })
-    await user.click(screen.getByText("Segunda-feira"))
-    await clickNavNext(user)
-
-    // Fill contact → Próximo
-    await waitFor(() => {
-      expect(screen.getByPlaceholderText("Seu nome e sobrenome")).toBeInTheDocument()
-    })
-    await user.type(screen.getByPlaceholderText("Seu nome e sobrenome"), "João Teste")
-    await user.type(screen.getByPlaceholderText("seu@email.com"), "joao@test.com")
-    await user.type(screen.getByLabelText("WhatsApp"), "85999990002")
-    await clickNavNext(user)
-
-    // Review — should show "Solicitar mentoria" (no more payment step)
-    await waitFor(() => {
-      expect(screen.getByText("Solicitar mentoria")).toBeInTheDocument()
-    })
-  })
-
-  it("should show paid step count with defaultType paid", async () => {
-    render(<UnifiedBookingForm defaultType="paid" />)
-
-    // With defaultType="paid", step count should be 5
-    await waitFor(() => {
-      expect(screen.getByText(/de 5/)).toBeInTheDocument()
-    })
+    expect(await screen.findByText("Passo 2 de 4")).toBeInTheDocument()
+    expect(screen.getByText("Horário")).toBeInTheDocument()
+    expect(screen.getByText("Segunda-feira")).toBeInTheDocument()
+    expect(screen.queryByText("Sexta-feira")).not.toBeInTheDocument()
   })
 })
 
 describe("UnifiedBookingForm — fallback data", () => {
-  it("should use fallback topics when API fails", async () => {
-    global.fetch = vi.fn(() => Promise.reject(new Error("Network error"))) as typeof fetch
+  beforeEach(() => {
+    vi.clearAllMocks()
+    topicsOk = false
+    mockFetch()
+  })
 
-    const user = userEvent.setup()
+  it("uses fallback topics when the topics API fails", async () => {
     render(<UnifiedBookingForm />)
 
-    // Wait for data to load (will fail and use fallback)
-    await waitFor(() => {
-      expect(screen.getByText("Mentoria Gratuita")).toBeInTheDocument()
-    })
-
-    // Navigate to topic step
-    await clickNavNext(user)
-
-    // Should show fallback topics
-    await waitFor(() => {
-      expect(screen.getByText("Carreira em programação")).toBeInTheDocument()
-      expect(screen.getByText("Automações RPA")).toBeInTheDocument()
-    })
+    const list = await screen.findByRole("radiogroup", { name: /Temas de mentoria/ })
+    expect(within(list).getByRole("radio", { name: /Carreira em programação/ })).toBeInTheDocument()
+    expect(within(list).getByRole("radio", { name: /Automações RPA/ })).toBeInTheDocument()
   })
 })
