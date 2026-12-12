@@ -14,6 +14,10 @@ import {
 } from "@/lib/db/mappers"
 import { normalizeMentorshipChecklistSnapshot } from "@/lib/mentorship-checklist"
 import { sendBookingStatusEmail } from "@/lib/booking-notifications"
+import {
+  CALENDAR_NOT_CONNECTED_MESSAGE,
+  describeCalendarError,
+} from "@/lib/google-calendar-errors"
 import { requireMentorAccess, getMentorId } from "@/lib/utils/auth"
 import { z } from "zod"
 import type { Booking, BookingStatus, BookingType } from "@/lib/types/database"
@@ -249,6 +253,7 @@ export async function POST(request: Request) {
     // Restrito a status de agendamento (não dispara em registros "completed" do histórico).
     let calendarEventCreated = false
     let calendarWarning = false
+    let calendarWarningMessage: string | null = null
 
     if (
       (data.status === "scheduled" || data.status === "confirmed") &&
@@ -300,10 +305,12 @@ export async function POST(request: Request) {
             .where(eq(bookings.id, data.id))
         } else {
           calendarWarning = true
+          calendarWarningMessage = CALENDAR_NOT_CONNECTED_MESSAGE
         }
       } catch (calendarError) {
         console.error("[bookings] Calendar error (non-blocking):", calendarError)
         calendarWarning = true
+        calendarWarningMessage = describeCalendarError(calendarError)
       }
 
       await sendBookingStatusEmail({
@@ -325,6 +332,7 @@ export async function POST(request: Request) {
         data: toBooking(data),
         calendar_event_created: calendarEventCreated,
         calendar_warning: calendarWarning,
+        calendar_warning_message: calendarWarningMessage,
       },
       { status: 201 },
     )

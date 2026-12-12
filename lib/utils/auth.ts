@@ -1,5 +1,5 @@
 import { cookies } from "next/headers"
-import { eq } from "drizzle-orm"
+import { asc, eq } from "drizzle-orm"
 import { db, profiles } from "@/lib/db"
 import { toProfile } from "@/lib/db/mappers"
 import { verifyToken } from "@/lib/auth/jwt"
@@ -72,6 +72,8 @@ export async function getDefaultMentorId(): Promise<string> {
     .select({ id: profiles.id })
     .from(profiles)
     .where(eq(profiles.role, "admin"))
+    // Ordem fixa: com mais de um admin, sempre o mesmo (o mais antigo).
+    .orderBy(asc(profiles.createdAt), asc(profiles.id))
     .limit(1)
 
   if (!admin) throw new Error("Admin profile not found")

@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import { toast } from "sonner"
 import {
   Table,
   TableBody,
@@ -28,6 +29,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PhoneNumberInput } from "@/components/ui/phone-number-input"
 import { Check, ClipboardCheck, Copy, ExternalLink, Loader2, MessageCircle, MessageSquareText, Pencil, Trash2, Users } from "lucide-react"
@@ -149,6 +160,32 @@ function buildConfirmationMessage(
   return msg
 }
 
+const STATUS_ACTION_TEXT: Partial<Record<BookingStatus, { loading: string; success: string }>> = {
+  confirmed: { loading: "Confirmando mentoria...", success: "Mentoria confirmada" },
+  payment_pending: { loading: "Solicitando pagamento...", success: "Pagamento solicitado" },
+  scheduled: { loading: "Agendando mentoria...", success: "Mentoria agendada" },
+  cancelled: { loading: "Cancelando mentoria...", success: "Mentoria cancelada" },
+}
+
+const CALENDAR_WARNING_FALLBACK =
+  "O evento não foi criado no Google Calendar. Verifique a conexão em Configurações."
+
+async function copyText(text: string) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text)
+    return
+  }
+  const textarea = document.createElement("textarea")
+  textarea.value = text
+  textarea.style.position = "fixed"
+  textarea.style.opacity = "0"
+  document.body.appendChild(textarea)
+  textarea.focus()
+  textarea.select()
+  document.execCommand("copy")
+  document.body.removeChild(textarea)
+}
+
 export function BookingsTable({ bookingId }: BookingsTableProps) {
   const [bookings, setBookings] = useState<BookingWithRelations[]>([])
   const [topics, setTopics] = useState<MentoringTopic[]>([])
@@ -161,6 +198,9 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
   const [copiedBookingId, setCopiedBookingId] = useState<string | null>(null)
   const [copiedConfirmationId, setCopiedConfirmationId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [pendingAction, setPendingAction] = useState<{ id: string; action: string } | null>(null)
+  const [deletingBooking, setDeletingBooking] = useState<BookingWithRelations | null>(null)
+  const [deleting, setDeleting] = useState(false)
   const [loadError, setLoadError] = useState("")
   const [error, setError] = useState("")
   const [form, setForm] = useState({
@@ -174,8 +214,9 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
     google_meet_url: "",
   })
 
-  function loadBookings() {
-    setLoading(true)
+  function loadBookings(options?: { silent?: boolean }) {
+    // Recarga silenciosa após ações: mantém a tabela na tela (sem skeleton).
+    if (!options?.silent) setLoading(true)
     setLoadError("")
     const params = new URLSearchParams()
     if (bookingId) {
@@ -214,22 +255,65 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
       .catch(console.error)
   }, [])
 
-  async function updateStatus(id: string, status: BookingStatus) {
+  const isRowBusy = (id: string) => pendingAction?.id === id
+  const isPending = (id: string, action: string) =>
+    pendingAction?.id === id && pendingAction.action === action
+
+  async function updateStatus(booking: BookingWithRelations, status: BookingStatus) {
+    if (pendingAction) return
     setSelectedBooking(null)
-    const res = await fetch(`/api/admin/bookings/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    })
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok) {
-      alert(data.error || "Erro ao atualizar agendamento")
-    } else if (data.calendar_warning) {
-      alert(
-        "Agendamento atualizado, mas o evento não foi criado no Google Calendar. Conecte sua conta em Configurações.",
-      )
+    setPendingAction({ id: booking.id, action: status })
+
+    const text = STATUS_ACTION_TEXT[status] ?? {
+      loading: "Atualizando agendamento...",
+      success: "Agendamento atualizado",
     }
-    loadBookings()
+    const toastId = toast.loading(text.loading)
+
+    try {
+      const res = await fetch(`/api/admin/bookings/${booking.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(data.error || "Erro ao atualizar agendamento")
+      }
+
+      const updated: BookingWithRelations = {
+        ...booking,
+        status,
+        google_meet_url: data.data?.google_meet_url ?? booking.google_meet_url,
+      }
+      const copyAction =
+        status === "scheduled" || status === "confirmed"
+          ? { label: "Copiar confirmação", onClick: () => copyConfirmation(updated) }
+          : undefined
+
+      if (data.calendar_warning) {
+        toast.warning(text.success, {
+          id: toastId,
+          description: data.calendar_warning_message || CALENDAR_WARNING_FALLBACK,
+          action: copyAction,
+          duration: 12000,
+        })
+      } else {
+        toast.success(text.success, {
+          id: toastId,
+          description: updated.google_meet_url && copyAction
+            ? "Link do Google Meet gerado e incluído na confirmação."
+            : undefined,
+          action: copyAction,
+          duration: copyAction ? 10000 : 4000,
+        })
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao atualizar agendamento", { id: toastId })
+    } finally {
+      setPendingAction(null)
+      loadBookings({ silent: true })
+    }
   }
 
   function openEdit(booking: BookingWithRelations) {
@@ -273,75 +357,76 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
       }
 
       setEditingBooking(null)
-      loadBookings()
+      loadBookings({ silent: true })
       if (data.calendar_warning) {
-        alert(
-          "Agendamento salvo, mas o evento não foi criado no Google Calendar. Conecte sua conta em Configurações.",
-        )
+        toast.warning("Agendamento salvo", {
+          description: data.calendar_warning_message || CALENDAR_WARNING_FALLBACK,
+          duration: 12000,
+        })
+      } else {
+        toast.success("Agendamento salvo")
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao salvar")
+      const message = err instanceof Error ? err.message : "Erro ao salvar"
+      setError(message)
+      toast.error(message)
     } finally {
       setSaving(false)
     }
   }
 
-  async function deleteBooking(id: string) {
-    if (!confirm("Excluir este agendamento?")) return
+  function requestDelete(booking: BookingWithRelations) {
     setSelectedBooking(null)
-    const res = await fetch(`/api/admin/bookings/${id}`, { method: "DELETE" })
-    if (!res.ok) {
-      const data = await res.json()
-      alert(data.error || "Erro ao excluir agendamento")
+    setDeletingBooking(booking)
+  }
+
+  async function confirmDelete() {
+    if (!deletingBooking) return
+    setDeleting(true)
+    setPendingAction({ id: deletingBooking.id, action: "delete" })
+    try {
+      const res = await fetch(`/api/admin/bookings/${deletingBooking.id}`, { method: "DELETE" })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || "Erro ao excluir agendamento")
+      }
+      toast.success("Agendamento excluído")
+      setDeletingBooking(null)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao excluir agendamento")
+    } finally {
+      setDeleting(false)
+      setPendingAction(null)
+      loadBookings({ silent: true })
     }
-    loadBookings()
   }
 
   async function copyEmail(email: string, bookingId: string) {
     if (!email) return
 
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(email)
-      } else {
-        const textarea = document.createElement("textarea")
-        textarea.value = email
-        textarea.style.position = "fixed"
-        textarea.style.opacity = "0"
-        document.body.appendChild(textarea)
-        textarea.focus()
-        textarea.select()
-        document.execCommand("copy")
-        document.body.removeChild(textarea)
-      }
-
+      await copyText(email)
       setCopiedBookingId(bookingId)
       window.setTimeout(() => setCopiedBookingId((current) => (current === bookingId ? null : current)), 1500)
+      toast.success("E-mail copiado")
     } catch {
-      alert("Nao foi possivel copiar o email.")
+      toast.error("Não foi possível copiar o e-mail.")
     }
   }
 
   async function copyConfirmation(booking: BookingWithRelations) {
     const msg = buildConfirmationMessage(booking, getName, getTopic)
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(msg)
-      } else {
-        const textarea = document.createElement("textarea")
-        textarea.value = msg
-        textarea.style.position = "fixed"
-        textarea.style.opacity = "0"
-        document.body.appendChild(textarea)
-        textarea.focus()
-        textarea.select()
-        document.execCommand("copy")
-        document.body.removeChild(textarea)
-      }
+      await copyText(msg)
       setCopiedConfirmationId(booking.id)
       window.setTimeout(() => setCopiedConfirmationId((current) => (current === booking.id ? null : current)), 1500)
+      toast.success("Confirmação copiada", {
+        description: booking.google_meet_url
+          ? "Mensagem com o link da reunião pronta para colar."
+          : "Mensagem pronta para colar (sem link da reunião).",
+      })
     } catch {
-      alert("Não foi possível copiar a mensagem.")
+      toast.error("Não foi possível copiar a mensagem.")
     }
   }
 
@@ -598,31 +683,37 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                       </div>
                     </TableCell>
                     <TableCell className="sticky right-0 z-10 bg-background shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.4)]">
-                      <div className="flex min-w-[9rem] max-w-[16rem] flex-wrap justify-end gap-1">
+                      <fieldset
+                        disabled={isRowBusy(b.id)}
+                        aria-busy={isRowBusy(b.id)}
+                        className="flex min-w-[9rem] max-w-[16rem] flex-wrap justify-end gap-1"
+                      >
                         {b.status === "pending" && b.booking_type === "paid" && (
                           <Button size="sm" variant="outline" className="text-xs h-7" title="Confirmar"
-                            onClick={() => updateStatus(b.id, "confirmed")}>
-                            <Check className="h-3 w-3 xl:mr-1" />
+                            onClick={() => updateStatus(b, "confirmed")}>
+                            {isPending(b.id, "confirmed") ? <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" /> : <Check className="h-3 w-3 xl:mr-1" />}
                             <span className="hidden xl:inline">Confirmar</span>
                           </Button>
                         )}
                         {b.status === "pending" && b.booking_type !== "paid" && (
                           <Button size="sm" variant="outline" className="text-xs h-7" title="Agendar (cria o evento no Google Calendar)"
-                            onClick={() => updateStatus(b.id, "scheduled")}>
-                            <Check className="h-3 w-3 xl:mr-1" />
+                            onClick={() => updateStatus(b, "scheduled")}>
+                            {isPending(b.id, "scheduled") ? <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" /> : <Check className="h-3 w-3 xl:mr-1" />}
                             <span className="hidden xl:inline">Agendar</span>
                           </Button>
                         )}
                         {b.status === "confirmed" && b.booking_type === "paid" && (
                           <Button size="sm" variant="outline" className="text-xs h-7" title="Solicitar Pgto"
-                            onClick={() => updateStatus(b.id, "payment_pending")}>
+                            onClick={() => updateStatus(b, "payment_pending")}>
+                            {isPending(b.id, "payment_pending") && <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" />}
                             <span className="hidden xl:inline">Solicitar Pgto</span>
                             <span className="xl:hidden">Pgto</span>
                           </Button>
                         )}
                         {(b.status === "paid" || (b.status === "confirmed" && b.booking_type === "free")) && (
                           <Button size="sm" variant="outline" className="text-xs h-7" title="Agendar"
-                            onClick={() => updateStatus(b.id, "scheduled")}>
+                            onClick={() => updateStatus(b, "scheduled")}>
+                            {isPending(b.id, "scheduled") && <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" />}
                             <span className="hidden xl:inline">Agendar</span>
                             <span className="xl:hidden">Ag.</span>
                           </Button>
@@ -666,24 +757,26 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                         </Button>
                         {b.status === "cancelled" && (
                           <Button size="sm" variant="outline" className="text-xs h-7" title="Reativar"
-                            onClick={() => updateStatus(b.id, "scheduled")}>
+                            onClick={() => updateStatus(b, "scheduled")}>
+                            {isPending(b.id, "scheduled") && <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" />}
                             <span className="hidden xl:inline">Reativar</span>
                             <span className="xl:hidden">Reat.</span>
                           </Button>
                         )}
                         {!["completed", "cancelled"].includes(b.status) && (
                           <Button size="sm" variant="ghost" className="text-xs h-7 text-destructive" title="Cancelar"
-                            onClick={() => updateStatus(b.id, "cancelled")}>
+                            onClick={() => updateStatus(b, "cancelled")}>
+                            {isPending(b.id, "cancelled") && <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" />}
                             <span className="hidden xl:inline">Cancelar</span>
                             <span className="xl:hidden">Canc.</span>
                           </Button>
                         )}
                         <Button size="sm" variant="ghost" className="text-xs h-7 text-destructive" title="Excluir"
-                          onClick={() => deleteBooking(b.id)}>
-                          <Trash2 className="h-3 w-3 xl:mr-1" />
+                          onClick={() => requestDelete(b)}>
+                          {isPending(b.id, "delete") ? <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" /> : <Trash2 className="h-3 w-3 xl:mr-1" />}
                           <span className="hidden xl:inline">Excluir</span>
                         </Button>
-                      </div>
+                      </fieldset>
                     </TableCell>
                   </TableRow>
                 )
@@ -699,7 +792,8 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
         onClose={() => setCompletingBooking(null)}
         onCompleted={() => {
           setCompletingBooking(null)
-          loadBookings()
+          toast.success("Mentoria concluída")
+          loadBookings({ silent: true })
         }}
       />
 
@@ -779,24 +873,24 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
 
                 <div className="grid gap-2">
                   {selectedBooking.status === "pending" && selectedBooking.booking_type === "paid" && (
-                    <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking.id, "confirmed")}>
+                    <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking, "confirmed")}>
                       <Check className="h-4 w-4" />
                       Confirmar
                     </Button>
                   )}
                   {selectedBooking.status === "pending" && selectedBooking.booking_type !== "paid" && (
-                    <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking.id, "scheduled")}>
+                    <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking, "scheduled")}>
                       <Check className="h-4 w-4" />
                       Agendar
                     </Button>
                   )}
                   {selectedBooking.status === "confirmed" && selectedBooking.booking_type === "paid" && (
-                    <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking.id, "payment_pending")}>
+                    <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking, "payment_pending")}>
                       Solicitar pagamento
                     </Button>
                   )}
                   {(selectedBooking.status === "paid" || (selectedBooking.status === "confirmed" && selectedBooking.booking_type === "free")) && (
-                    <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking.id, "scheduled")}>
+                    <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking, "scheduled")}>
                       Agendar
                     </Button>
                   )}
@@ -834,16 +928,16 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                     Editar
                   </Button>
                   {selectedBooking.status === "cancelled" && (
-                    <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking.id, "scheduled")}>
+                    <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking, "scheduled")}>
                       Reativar
                     </Button>
                   )}
                   {!["completed", "cancelled"].includes(selectedBooking.status) && (
-                    <Button variant="ghost" className="justify-start text-destructive" onClick={() => updateStatus(selectedBooking.id, "cancelled")}>
+                    <Button variant="ghost" className="justify-start text-destructive" onClick={() => updateStatus(selectedBooking, "cancelled")}>
                       Cancelar
                     </Button>
                   )}
-                  <Button variant="ghost" className="justify-start text-destructive" onClick={() => deleteBooking(selectedBooking.id)}>
+                  <Button variant="ghost" className="justify-start text-destructive" onClick={() => requestDelete(selectedBooking)}>
                     <Trash2 className="h-4 w-4" />
                     Excluir
                   </Button>
@@ -963,6 +1057,38 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
           </form>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog
+        open={!!deletingBooking}
+        onOpenChange={(open) => {
+          if (!open && !deleting) setDeletingBooking(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir agendamento?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deletingBooking
+                ? `O agendamento de ${getName(deletingBooking)} será excluído permanentemente. Esta ação não pode ser desfeita.`
+                : "Esta ação não pode ser desfeita."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Voltar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={(e) => {
+                e.preventDefault()
+                confirmDelete()
+              }}
+            >
+              {deleting && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

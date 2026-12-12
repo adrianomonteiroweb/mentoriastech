@@ -7,6 +7,7 @@ import { PWARegister } from '@/components/pwa-register'
 import { InstallPrompt } from '@/components/install-prompt'
 import { ThemeProvider } from '@/components/theme-provider'
 import { ThemeColorMeta, ThemeToggle } from '@/components/theme-toggle'
+import { Toaster } from '@/components/ui/sonner'
 import { SITE_URL } from '@/lib/site'
 
 const _geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
@@ -108,6 +109,7 @@ export default function RootLayout({
           <ThemeToggle />
           <PWARegister />
           <InstallPrompt />
+          <Toaster richColors closeButton position="top-right" />
         </ThemeProvider>
       </body>
     </html>

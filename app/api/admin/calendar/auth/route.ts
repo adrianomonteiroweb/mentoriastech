@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server"
 import { eq } from "drizzle-orm"
-import { requireMentorAccess, getMentorId } from "@/lib/utils/auth"
+import { requireMentorAccess, getMentorId, getDefaultMentorId } from "@/lib/utils/auth"
 import {
   getConsentUrl,
   exchangeCodeForTokens,
   getConnectedEmail,
   getCalendarRedirectUri,
   googleCalendarSettingKey,
+  deleteLegacyCalendarConnection,
 } from "@/lib/google-calendar"
 import { db, sitePrivateSettings } from "@/lib/db"
 
@@ -119,9 +120,18 @@ export async function DELETE(request: Request) {
   try {
     const profile = await requireMentorAccess()
 
+    const mentorId = getMentorId(profile)
+
     await db
       .delete(sitePrivateSettings)
-      .where(eq(sitePrivateSettings.key, googleCalendarSettingKey(getMentorId(profile))))
+      .where(eq(sitePrivateSettings.key, googleCalendarSettingKey(mentorId)))
+
+    // A conexão global legada só vale para o admin padrão; sem removê-la,
+    // "desconectar" não teria efeito para ele.
+    const defaultMentorId = await getDefaultMentorId().catch(() => null)
+    if (mentorId === defaultMentorId) {
+      await deleteLegacyCalendarConnection()
+    }
 
     return NextResponse.json({ success: true })
   } catch (error) {

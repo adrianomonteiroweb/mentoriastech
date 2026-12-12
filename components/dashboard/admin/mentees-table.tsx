@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { toast } from "sonner"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import {
@@ -466,12 +467,21 @@ export function MenteesTable({
       setBookingMentee(null)
       loadMentees()
       if (data.calendar_warning) {
-        alert(
-          "Agendamento criado, mas o evento não foi criado no Google Calendar. Conecte sua conta em Configurações.",
-        )
+        toast.warning("Agendamento criado", {
+          description:
+            data.calendar_warning_message ||
+            "O evento não foi criado no Google Calendar. Verifique a conexão em Configurações.",
+          duration: 12000,
+        })
+      } else {
+        toast.success("Agendamento criado", {
+          description: data.data?.google_meet_url ? "Link do Google Meet gerado." : undefined,
+        })
       }
     } catch (err) {
-      setBookingError(err instanceof Error ? err.message : "Erro ao criar")
+      const message = err instanceof Error ? err.message : "Erro ao criar"
+      setBookingError(message)
+      toast.error(message)
     } finally {
       setSavingBooking(false)
     }

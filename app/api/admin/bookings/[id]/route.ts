@@ -10,6 +10,11 @@ import { hasBookingConflict, normalizeBookingTime } from "@/lib/db/booking-confl
 import { toBooking } from "@/lib/db/mappers"
 import { normalizeMentorshipChecklistSnapshot } from "@/lib/mentorship-checklist"
 import { sendBookingStatusEmail } from "@/lib/booking-notifications"
+import {
+  CALENDAR_NO_MENTOR_MESSAGE,
+  CALENDAR_NOT_CONNECTED_MESSAGE,
+  describeCalendarError,
+} from "@/lib/google-calendar-errors"
 import { requireMentorAccess } from "@/lib/utils/auth"
 import { canAccessBooking, isTopicOwnedBy } from "@/lib/utils/mentor-scope"
 import { optionalWhatsAppSchema } from "@/lib/whatsapp-schema"
@@ -158,6 +163,7 @@ export async function PUT(
     if (parsed.data.origin_description !== undefined) updateData.originDescription = parsed.data.origin_description || null
 
     let calendarWarning = false
+    let calendarWarningMessage: string | null = null
 
     if (
       (parsed.data.status === "confirmed" || parsed.data.status === "scheduled") &&
@@ -167,6 +173,7 @@ export async function PUT(
     ) {
       if (!row.booking.mentorId) {
         calendarWarning = true
+        calendarWarningMessage = CALENDAR_NO_MENTOR_MESSAGE
       } else {
         try {
           const { createCalendarEvent } = await import("@/lib/google-calendar")
@@ -188,10 +195,12 @@ export async function PUT(
             updateData.googleMeetUrl = event.meetLink
           } else {
             calendarWarning = true
+            calendarWarningMessage = CALENDAR_NOT_CONNECTED_MESSAGE
           }
         } catch (calendarError) {
           console.error("[bookings] Calendar error (non-blocking):", calendarError)
           calendarWarning = true
+          calendarWarningMessage = describeCalendarError(calendarError)
         }
       }
     }
@@ -284,7 +293,9 @@ export async function PUT(
       })
     }
 
-    return NextResponse.json({ data: toBooking(data), calendar_warning: calendarWarning })
+    return NextResponse.json({ data: toBooking(data), calendar_warning: calendarWarning,
+      calendar_warning_message: calendarWarningMessage,
+    })
   } catch (error) {
     const status = (error as { status?: number }).status || 500
     const message = (error as Error).message || "Erro interno"

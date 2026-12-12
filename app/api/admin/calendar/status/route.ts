@@ -4,42 +4,50 @@ import { requireMentorAccess, getMentorId } from "@/lib/utils/auth"
 import { db, sitePrivateSettings } from "@/lib/db"
 import {
   getCalendarRedirectUri,
+  getMentorCalendarStatus,
   googleCalendarSettingKey,
-  isMentorCalendarConnected,
 } from "@/lib/google-calendar"
 
-// GET: status da integração Google Calendar do mentor da sessão (sem token)
+// GET: status da integração Google Calendar do mentor da sessão (sem token).
+// Valida a conexão de fato (renova o access token) para não exibir
+// "conectado" quando o Google recusa as credenciais.
 export async function GET(request: Request) {
   try {
     const profile = await requireMentorAccess()
     const mentorId = getMentorId(profile)
     const redirectUri = getCalendarRedirectUri(new URL(request.url).origin)
 
-    const [setting] = await db
-      .select()
-      .from(sitePrivateSettings)
-      .where(eq(sitePrivateSettings.key, googleCalendarSettingKey(mentorId)))
-      .limit(1)
+    const status = await getMentorCalendarStatus(mentorId)
 
-    const value = setting?.value as
-      | { refresh_token?: string; calendar_email?: string; connected_at?: string }
-      | undefined
-
-    if (value?.refresh_token) {
+    if (!status.connected) {
       return NextResponse.json({
-        connected: true,
-        email: value.calendar_email ?? null,
-        connected_at: value.connected_at ?? null,
+        connected: false,
+        email: null,
+        connected_at: null,
+        source: null,
+        healthy: false,
+        health_error: null,
         redirect_uri: redirectUri,
       })
     }
 
-    // Cobre o fallback global legado (admin padrão).
-    const connected = await isMentorCalendarConnected(mentorId)
+    let connectedAt: string | null = null
+    if (status.source === "mentor") {
+      const [setting] = await db
+        .select()
+        .from(sitePrivateSettings)
+        .where(eq(sitePrivateSettings.key, googleCalendarSettingKey(mentorId)))
+        .limit(1)
+      connectedAt = (setting?.value as { connected_at?: string } | undefined)?.connected_at ?? null
+    }
+
     return NextResponse.json({
-      connected,
-      email: null,
-      connected_at: null,
+      connected: true,
+      email: status.email,
+      connected_at: connectedAt,
+      source: status.source,
+      healthy: status.healthy,
+      health_error: status.error,
       redirect_uri: redirectUri,
     })
   } catch (error) {

@@ -3,12 +3,15 @@
 import { useCallback, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Check, CheckCircle2, Copy, ExternalLink, Loader2, Unlink } from "lucide-react"
+import { AlertTriangle, Check, CheckCircle2, Copy, ExternalLink, Loader2, Unlink } from "lucide-react"
 
 interface CalendarStatus {
   connected: boolean
   email: string | null
   connected_at: string | null
+  source: "mentor" | "legacy" | null
+  healthy: boolean
+  health_error: string | null
   redirect_uri: string | null
 }
 
@@ -30,6 +33,9 @@ export function GoogleCalendarSettings() {
           connected: !!data.connected,
           email: data.email ?? null,
           connected_at: data.connected_at ?? null,
+          source: data.source ?? null,
+          healthy: data.healthy !== false,
+          health_error: data.health_error ?? null,
           redirect_uri: data.redirect_uri ?? null,
         })
       }
@@ -102,8 +108,13 @@ export function GoogleCalendarSettings() {
         connected: false,
         email: null,
         connected_at: null,
+        source: null,
+        healthy: false,
+        health_error: null,
         redirect_uri: prev?.redirect_uri ?? null,
       }))
+      // O admin padrão pode voltar a uma conexão legada via env; recarrega o real.
+      loadStatus()
       setMessage("Google Calendar desconectado.")
       setIsError(false)
     } catch (error) {
@@ -137,11 +148,30 @@ export function GoogleCalendarSettings() {
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" /> Carregando...
           </p>
+        ) : connected && status && !status.healthy ? (
+          <div className="flex items-start gap-2 text-sm text-destructive">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div className="flex flex-col gap-1">
+              <span>
+                Conectado{status.email ? ` como ${status.email}` : ""}, mas a conexão não está funcionando.
+              </span>
+              {status.health_error && (
+                <span className="text-xs text-destructive/90">{status.health_error}</span>
+              )}
+            </div>
+          </div>
         ) : connected ? (
-          <p className="flex items-center gap-2 text-sm text-green-500">
-            <CheckCircle2 className="h-4 w-4" />
-            Conectado{status?.email ? ` como ${status.email}` : ""}
-          </p>
+          <div className="flex flex-col gap-1">
+            <p className="flex items-center gap-2 text-sm text-green-500">
+              <CheckCircle2 className="h-4 w-4" />
+              Conectado{status?.email ? ` como ${status.email}` : ""}
+            </p>
+            {status?.source === "legacy" && (
+              <p className="text-xs text-muted-foreground">
+                Usando a conexão global antiga. Clique em Reconectar para vincular sua própria conta.
+              </p>
+            )}
+          </div>
         ) : (
           <p className="text-sm text-muted-foreground">
             Conecte sua conta Google para criar eventos automaticamente ao agendar mentorias.

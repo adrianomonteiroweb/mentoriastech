@@ -2,6 +2,7 @@ import { google } from "googleapis"
 import { eq } from "drizzle-orm"
 import { db, sitePrivateSettings, siteSettings } from "@/lib/db"
 import { getDefaultMentorId } from "@/lib/utils/auth"
+import { describeCalendarConnectionError } from "@/lib/google-calendar-errors"
 
 /**
  * Chave usada em site_settings/site_private_settings para a integração do
@@ -11,9 +12,15 @@ export function googleCalendarSettingKey(mentorId: string): string {
   return `google_calendar:${mentorId}`
 }
 
+/** Remove espaços, quebras de linha e aspas coladas por engano no painel de envs. */
+function cleanEnv(value: string | undefined): string | undefined {
+  const cleaned = value?.trim().replace(/^(["'])(.*)\1$/, "$2").trim()
+  return cleaned || undefined
+}
+
 function getOAuth2Client(redirectUri?: string) {
-  const clientId = process.env.GOOGLE_CLIENT_ID
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET
+  const clientId = cleanEnv(process.env.GOOGLE_CLIENT_ID)
+  const clientSecret = cleanEnv(process.env.GOOGLE_CLIENT_SECRET)
 
   if (!clientId || !clientSecret) {
     throw new Error("Google Calendar credentials not configured")
@@ -25,6 +32,8 @@ function getOAuth2Client(redirectUri?: string) {
 export interface MentorCalendarCredentials {
   refreshToken: string
   calendarEmail: string | null
+  /** "mentor": chave própria do mentor; "legacy": conexão global antiga do admin padrão. */
+  source: "mentor" | "legacy"
 }
 
 async function readPrivateSetting(key: string) {
@@ -85,6 +94,7 @@ async function getMentorCalendarCredentials(
     return {
       refreshToken: perMentor.refresh_token,
       calendarEmail: perMentor.calendar_email ?? null,
+      source: "mentor",
     }
   }
 
@@ -96,6 +106,7 @@ async function getMentorCalendarCredentials(
         return {
           refreshToken: legacy,
           calendarEmail: process.env.GOOGLE_CALENDAR_ID ?? null,
+          source: "legacy",
         }
       }
     }
@@ -104,6 +115,66 @@ async function getMentorCalendarCredentials(
   }
 
   return null
+}
+
+export type CalendarConnectionStatus =
+  | { connected: false }
+  | {
+      connected: true
+      source: "mentor" | "legacy"
+      email: string | null
+      healthy: boolean
+      error: string | null
+    }
+
+/**
+ * Verifica de fato a conexão do mentor: renova o access token com o refresh
+ * token salvo. Detecta credenciais do app inválidas, token revogado etc.
+ */
+export async function getMentorCalendarStatus(
+  mentorId: string,
+): Promise<CalendarConnectionStatus> {
+  const credentials = await getMentorCalendarCredentials(mentorId)
+  if (!credentials) return { connected: false }
+
+  try {
+    const oauth2 = getOAuth2Client()
+    oauth2.setCredentials({ refresh_token: credentials.refreshToken })
+    await oauth2.getAccessToken()
+    return {
+      connected: true,
+      source: credentials.source,
+      email: credentials.calendarEmail,
+      healthy: true,
+      error: null,
+    }
+  } catch (error) {
+    console.error("[calendar] Connection check failed:", error)
+    return {
+      connected: true,
+      source: credentials.source,
+      email: credentials.calendarEmail,
+      healthy: false,
+      error: describeCalendarConnectionError(error),
+    }
+  }
+}
+
+/**
+ * Remove a conexão global legada (usada só como fallback do admin padrão).
+ * O env GOOGLE_REFRESH_TOKEN, se existir, precisa ser removido manualmente.
+ */
+export async function deleteLegacyCalendarConnection(): Promise<void> {
+  try {
+    await db.delete(sitePrivateSettings).where(eq(sitePrivateSettings.key, "google_calendar"))
+  } catch {
+    // Instalações sem a tabela de private settings.
+  }
+  try {
+    await db.delete(siteSettings).where(eq(siteSettings.key, "google_calendar"))
+  } catch {
+    // Instalações antigas sem o registro.
+  }
 }
 
 /**
@@ -231,7 +302,7 @@ export async function createCalendarEvent(params: {
       attendees,
       conferenceData: {
         createRequest: {
-          requestId: `mentoria-${Date.now()}`,
+          requestId: `mentoria-${crypto.randomUUID()}`,
           conferenceSolutionKey: { type: "hangoutsMeet" },
         },
       },
