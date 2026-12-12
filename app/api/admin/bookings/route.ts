@@ -45,8 +45,11 @@ export async function GET(request: Request) {
 
     const menteeId = searchParams.get("mentee_id")
 
+    // Admin: sem mentorId (filtro "Todos os mentores") vê os agendamentos de todos os mentores.
+    // Mentores sempre ficam restritos aos próprios agendamentos.
+    const mentorIdParam = searchParams.get("mentorId")
     const filterMentorId = profile.role === "admin"
-      ? searchParams.get("mentorId") || (menteeId ? null : mentorId)
+      ? (mentorIdParam && z.string().uuid().safeParse(mentorIdParam).success ? mentorIdParam : null)
       : mentorId
 
     const filters = []

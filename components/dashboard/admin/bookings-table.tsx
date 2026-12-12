@@ -393,7 +393,7 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
         </div>
       )}
 
-      <div className="grid gap-3 md:hidden">
+      <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
         {loading ? (
           Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="rounded-md border p-4">
@@ -468,7 +468,7 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
         )}
       </div>
 
-      <div className="hidden overflow-x-auto rounded-md border md:block">
+      <div className="hidden min-w-0 rounded-md border lg:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -481,7 +481,7 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
               <TableHead>Status</TableHead>
               <TableHead className="hidden xl:table-cell">Solicitado em</TableHead>
               <TableHead className="hidden lg:table-cell">Data/Hora</TableHead>
-              <TableHead>Ações</TableHead>
+              <TableHead className="sticky right-0 z-10 bg-background text-right shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.4)]">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -593,13 +593,20 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-1">
-                        {b.status === "pending" && (
+                    <TableCell className="sticky right-0 z-10 bg-background shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.4)]">
+                      <div className="flex min-w-[9rem] max-w-[16rem] flex-wrap justify-end gap-1">
+                        {b.status === "pending" && b.booking_type === "paid" && (
                           <Button size="sm" variant="outline" className="text-xs h-7" title="Confirmar"
                             onClick={() => updateStatus(b.id, "confirmed")}>
                             <Check className="h-3 w-3 xl:mr-1" />
                             <span className="hidden xl:inline">Confirmar</span>
+                          </Button>
+                        )}
+                        {b.status === "pending" && b.booking_type !== "paid" && (
+                          <Button size="sm" variant="outline" className="text-xs h-7" title="Agendar (cria o evento no Google Calendar)"
+                            onClick={() => updateStatus(b.id, "scheduled")}>
+                            <Check className="h-3 w-3 xl:mr-1" />
+                            <span className="hidden xl:inline">Agendar</span>
                           </Button>
                         )}
                         {b.status === "confirmed" && b.booking_type === "paid" && (
@@ -767,10 +774,16 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                 </div>
 
                 <div className="grid gap-2">
-                  {selectedBooking.status === "pending" && (
+                  {selectedBooking.status === "pending" && selectedBooking.booking_type === "paid" && (
                     <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking.id, "confirmed")}>
                       <Check className="h-4 w-4" />
                       Confirmar
+                    </Button>
+                  )}
+                  {selectedBooking.status === "pending" && selectedBooking.booking_type !== "paid" && (
+                    <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking.id, "scheduled")}>
+                      <Check className="h-4 w-4" />
+                      Agendar
                     </Button>
                   )}
                   {selectedBooking.status === "confirmed" && selectedBooking.booking_type === "paid" && (
