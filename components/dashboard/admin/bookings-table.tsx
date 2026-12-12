@@ -136,6 +136,10 @@ function buildConfirmationMessage(
 
   let msg = `Olá ${firstName}, tudo bem? 😊 Sou o Adriano Monteiro da MentoriasTech e estou passando apenas para confirmar sua mentoria ${weekday} (${day}) às ${time} horas com o tema ${topic}. ✅`
 
+  if (booking.google_meet_url) {
+    msg += `\n\n🔗 Link da reunião: ${booking.google_meet_url}`
+  }
+
   if (topic.toLowerCase().includes("busca de oportunidade")) {
     msg += "\n\n📄 Assim que possível, envie seu currículo e link do LinkedIn."
   }
