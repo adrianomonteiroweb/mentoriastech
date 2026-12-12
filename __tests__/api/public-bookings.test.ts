@@ -1,0 +1,104 @@
+import { describe, it, expect, vi, beforeEach } from "vitest"
+
+const { mockRows, mockTotal, joins } = vi.hoisted(() => ({
+  mockRows: vi.fn(),
+  mockTotal: vi.fn(),
+  joins: [] as unknown[],
+}))
+
+vi.mock("@/lib/db", () => {
+  const tbl = (name: string) => new Proxy({}, { get: (_t, p) => `${name}.${String(p)}` })
+  return {
+    db: {
+      select: vi.fn((fields: Record<string, unknown>) => {
+        const isCount = "value" in fields
+        const builder = {
+          from: () => builder,
+          leftJoin: (table: unknown) => {
+            joins.push(table)
+            return builder
+          },
+          where: () => (isCount ? Promise.resolve(mockTotal()) : builder),
+          orderBy: () => builder,
+          limit: () => builder,
+          offset: () => Promise.resolve(mockRows()),
+        }
+        return builder
+      }),
+    },
+    bookings: tbl("bookings"),
+    mentoringTopics: tbl("mentoringTopics"),
+    profiles: tbl("profiles"),
+  }
+})
+
+vi.mock("drizzle-orm/pg-core", () => ({
+  alias: (_table: unknown, name: string) =>
+    new Proxy({}, { get: (_t, p) => `${name}.${String(p)}` }),
+}))
+
+vi.mock("@/lib/db/booking-conflicts", () => ({
+  hasBookingConflict: vi.fn(),
+  normalizeBookingTime: (t: string) => t,
+}))
+vi.mock("@/lib/db/mentees", () => ({ ensureMenteeProfile: vi.fn() }))
+vi.mock("@/lib/email-templates", () => ({ newBookingToMentorEmail: vi.fn() }))
+vi.mock("@/lib/utils/auth", () => ({ getDefaultMentorId: vi.fn() }))
+
+import { GET } from "@/app/api/public/bookings/route"
+
+const MENTOR_ID = "22222222-2222-4222-8222-222222222222"
+
+const baseRow = {
+  id: "b1",
+  status: "pending",
+  bookingType: "free",
+  sessionDate: "2026-12-20",
+  startTime: "10:00",
+  notes: null,
+  googleMeetUrl: null,
+  createdAt: "2026-12-11T00:00:00Z",
+  topicId: "t1",
+  topicName: "Carreira",
+  menteeName: "Ana",
+  guestName: null,
+}
+
+async function callGet() {
+  const res = await GET(new Request("http://localhost/api/public/bookings"))
+  return { status: res.status, body: await res.json() }
+}
+
+describe("GET /api/public/bookings", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    joins.length = 0
+    mockTotal.mockReturnValue([{ value: 1 }])
+  })
+
+  it("retorna o mentor solicitado em cada agendamento", async () => {
+    mockRows.mockReturnValue([{ ...baseRow, mentorId: MENTOR_ID, mentorName: "Carla Mentora" }])
+
+    const { status, body } = await callGet()
+
+    expect(status).toBe(200)
+    expect(body.data[0].mentor).toEqual({ id: MENTOR_ID, name: "Carla Mentora" })
+    expect(body.data[0].mentee_name).toBe("Ana")
+  })
+
+  it("retorna mentor null quando o agendamento não tem mentor", async () => {
+    mockRows.mockReturnValue([{ ...baseRow, mentorId: null, mentorName: null }])
+
+    const { body } = await callGet()
+
+    expect(body.data[0].mentor).toBeNull()
+  })
+
+  it("não expõe email nem WhatsApp do mentor", async () => {
+    mockRows.mockReturnValue([{ ...baseRow, mentorId: MENTOR_ID, mentorName: "Carla Mentora" }])
+
+    const { body } = await callGet()
+
+    expect(Object.keys(body.data[0].mentor).sort()).toEqual(["id", "name"])
+  })
+})

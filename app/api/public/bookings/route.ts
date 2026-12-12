@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import nodemailer from "nodemailer"
 import { z } from "zod"
 import { and, count, desc, eq, gte, inArray, lte, not, notInArray } from "drizzle-orm"
+import { alias } from "drizzle-orm/pg-core"
 import { bookings, db, mentoringTopics, profiles } from "@/lib/db"
 import { hasBookingConflict, normalizeBookingTime } from "@/lib/db/booking-conflicts"
 import { ensureMenteeProfile } from "@/lib/db/mentees"
@@ -36,6 +37,8 @@ function isPersistedId(id: string | undefined) {
 // GET /api/public/bookings
 // Retorna agendamentos não concluídos (status fora de completed/cancelled)
 // ---------------------------------------------------------------------------
+const mentorProfiles = alias(profiles, "mentor_profiles")
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
@@ -84,10 +87,13 @@ export async function GET(request: Request) {
           topicName: mentoringTopics.name,
           menteeName: profiles.fullName,
           guestName: bookings.guestName,
+          mentorId: bookings.mentorId,
+          mentorName: mentorProfiles.fullName,
         })
         .from(bookings)
         .leftJoin(mentoringTopics, eq(bookings.topicId, mentoringTopics.id))
         .leftJoin(profiles, eq(bookings.menteeId, profiles.id))
+        .leftJoin(mentorProfiles, eq(bookings.mentorId, mentorProfiles.id))
         .where(where)
         .orderBy(desc(bookings.createdAt))
         .limit(pageSize)
@@ -107,6 +113,7 @@ export async function GET(request: Request) {
         created_at: r.createdAt,
         topic: r.topicId ? { id: r.topicId, name: r.topicName } : null,
         mentee_name: r.menteeName || r.guestName || null,
+        mentor: r.mentorId ? { id: r.mentorId, name: r.mentorName ?? null } : null,
       })),
       total: totalRows[0]?.value ?? 0,
       page,

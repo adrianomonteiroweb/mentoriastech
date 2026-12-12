@@ -107,6 +107,12 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 - HR/admin: vagas auto-aprovadas
 - Cards com empresa, localizacao, tipo (remoto/hibrido/presencial), salario
 
+### `GET /api/public/bookings` (agendamentos nao concluidos)
+
+- Sem token. Filtros opcionais: `mentor_id`, `status`, `date_from`/`date_to` (`YYYY-MM-DD`), `page`, `page_size` (max 100)
+- Cada item: `id`, `status`, `booking_type`, `session_date`, `start_time`, `notes`, `google_meet_url`, `created_at`, `topic` (`{ id, name }` ou `null`), `mentee_name` e `mentor` — o mentor com quem o mentorado pediu a mentoria: `{ id, name }` ou `null`. Email/WhatsApp do mentor nao sao expostos
+- Resposta: `{ data: [...], total, page, page_size }`
+
 ### Endpoints publicos de publicacao (automacao externa)
 
 - **Status**: Implementado
