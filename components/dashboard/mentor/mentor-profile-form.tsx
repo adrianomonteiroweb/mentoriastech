@@ -23,6 +23,7 @@ export function MentorProfileForm() {
   const [fullName, setFullName] = useState("")
   const [whatsapp, setWhatsapp] = useState("")
   const [linkedinUrl, setLinkedinUrl] = useState("")
+  const [instagramUrl, setInstagramUrl] = useState("")
   const [bio, setBio] = useState("")
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export function MentorProfileForm() {
         setFullName(json.data.full_name || "")
         setWhatsapp(json.data.whatsapp || "")
         setLinkedinUrl(json.data.linkedin_url || "")
+        setInstagramUrl(json.data.instagram_url || "")
         setBio(json.data.bio || "")
       })
       .catch(console.error)
@@ -54,6 +56,7 @@ export function MentorProfileForm() {
           full_name: fullName,
           whatsapp,
           linkedin_url: linkedinUrl || "",
+          instagram_url: instagramUrl || "",
           bio,
         }),
       })
@@ -127,6 +130,17 @@ export function MentorProfileForm() {
                 value={linkedinUrl}
                 placeholder="https://www.linkedin.com/in/..."
                 onChange={(e) => setLinkedinUrl(e.target.value)}
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="instagram">Instagram</Label>
+              <Input
+                id="instagram"
+                type="url"
+                value={instagramUrl}
+                placeholder="https://www.instagram.com/..."
+                onChange={(e) => setInstagramUrl(e.target.value)}
               />
             </div>
 
