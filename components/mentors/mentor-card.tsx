@@ -1,36 +1,40 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import { CalendarDays, Instagram, Linkedin } from "lucide-react"
-import type { PublicMentor } from "@/lib/db/public-mentors"
-import { getFirstName, getInitials } from "@/lib/booking/mentor-display"
-import { formatDayOfWeek, formatDaysList, formatNextDate } from "@/lib/booking/mentor-schedule"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useState } from "react";
+import Link from "next/link";
+import { CalendarDays, Instagram, Linkedin } from "lucide-react";
+import type { PublicMentor } from "@/lib/db/public-mentors";
+import { getFirstName, getInitials } from "@/lib/booking/mentor-display";
+import {
+  formatDayOfWeek,
+  formatDaysList,
+  formatNextDate,
+} from "@/lib/booking/mentor-schedule";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet"
+} from "@/components/ui/sheet";
 
-const MAX_TOPIC_CHIPS = 3
+const MAX_TOPIC_CHIPS = 3;
 
 function TopicChips({
   topics,
   paid,
   limit,
 }: {
-  topics: PublicMentor["topics"]
-  paid: PublicMentor["paid"]
-  limit?: number
+  topics: PublicMentor["topics"];
+  paid: PublicMentor["paid"];
+  limit?: number;
 }) {
   const chips = [
     ...topics.map((t) => ({ key: `t-${t.id}`, label: t.name, isPaid: false })),
     ...paid.map((p) => ({ key: `p-${p.id}`, label: p.title, isPaid: true })),
-  ]
-  const visible = limit ? chips.slice(0, limit) : chips
-  const hiddenCount = limit ? chips.length - visible.length : 0
+  ];
+  const visible = limit ? chips.slice(0, limit) : chips;
+  const hiddenCount = limit ? chips.length - visible.length : 0;
 
   return (
     <ul className="flex flex-wrap gap-1.5">
@@ -52,11 +56,11 @@ function TopicChips({
         </li>
       )}
     </ul>
-  )
+  );
 }
 
 function DayChips({ days }: { days: number[] }) {
-  if (days.length === 0) return null
+  if (days.length === 0) return null;
   return (
     <ul className="flex flex-wrap gap-1" aria-label="Dias de atendimento">
       {days.map((day) => (
@@ -68,32 +72,38 @@ function DayChips({ days }: { days: number[] }) {
         </li>
       ))}
     </ul>
-  )
+  );
 }
 
-function NextDateBadge({ date, variant = "card" }: { date: string; variant?: "card" | "sheet" }) {
+function NextDateBadge({
+  date,
+  variant = "card",
+}: {
+  date: string;
+  variant?: "card" | "sheet";
+}) {
   if (variant === "sheet") {
     return (
       <span className="inline-flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400">
         <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {formatNextDate(date, "long")}
       </span>
-    )
+    );
   }
   return (
     <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400">
       <CalendarDays className="h-3 w-3 shrink-0" aria-hidden="true" />
       <span>
-        <span className="text-muted-foreground">Próxima vaga: </span>
+        <span className="text-muted-foreground">Data mais próxima: </span>
         <span className="font-semibold">{formatNextDate(date, "short")}</span>
       </span>
     </span>
-  )
+  );
 }
 
 export function MentorCard({ mentor }: { mentor: PublicMentor }) {
-  const [open, setOpen] = useState(false)
-  const firstName = getFirstName(mentor.name)
+  const [open, setOpen] = useState(false);
+  const firstName = getFirstName(mentor.name);
 
   return (
     <>
@@ -102,7 +112,10 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
         <div className="flex items-start gap-3">
           <Avatar className="h-12 w-12 shrink-0 border border-border">
             {mentor.avatar_url && (
-              <AvatarImage src={mentor.avatar_url} alt={`Foto de ${mentor.name}`} />
+              <AvatarImage
+                src={mentor.avatar_url}
+                alt={`Foto de ${mentor.name}`}
+              />
             )}
             <AvatarFallback className="bg-primary/15 text-sm font-semibold text-primary">
               {getInitials(mentor.name)}
@@ -111,7 +124,9 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="truncate font-semibold text-card-foreground">{mentor.name}</h3>
+              <h3 className="truncate font-semibold text-card-foreground">
+                {mentor.name}
+              </h3>
               <div className="flex shrink-0 items-center gap-2">
                 {mentor.linkedin_url && (
                   <a
@@ -157,7 +172,11 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
 
         {/* Chips de temas */}
         {(mentor.topics.length > 0 || mentor.paid.length > 0) && (
-          <TopicChips topics={mentor.topics} paid={mentor.paid} limit={MAX_TOPIC_CHIPS} />
+          <TopicChips
+            topics={mentor.topics}
+            paid={mentor.paid}
+            limit={MAX_TOPIC_CHIPS}
+          />
         )}
 
         {/* Ações */}
@@ -192,13 +211,19 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
           </SheetHeader>
 
           {/* Alça de arrasto (visual) */}
-          <div className="mx-auto mb-4 mt-2 h-1 w-10 rounded-full bg-border sm:hidden" aria-hidden="true" />
+          <div
+            className="mx-auto mb-4 mt-2 h-1 w-10 rounded-full bg-border sm:hidden"
+            aria-hidden="true"
+          />
 
           {/* Cabeçalho do sheet */}
           <div className="mb-5 flex items-start gap-4">
             <Avatar className="h-16 w-16 shrink-0 border border-border">
               {mentor.avatar_url && (
-                <AvatarImage src={mentor.avatar_url} alt={`Foto de ${mentor.name}`} />
+                <AvatarImage
+                  src={mentor.avatar_url}
+                  alt={`Foto de ${mentor.name}`}
+                />
               )}
               <AvatarFallback className="bg-primary/15 text-lg font-semibold text-primary">
                 {getInitials(mentor.name)}
@@ -238,7 +263,9 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
             <div className="mb-4 space-y-2 rounded-xl border border-border bg-muted/40 p-3">
               {mentor.availableDays.length > 0 && (
                 <div className="flex items-start gap-2 text-sm">
-                  <span className="shrink-0 font-medium text-foreground">Dias:</span>
+                  <span className="shrink-0 font-medium text-foreground">
+                    Dias:
+                  </span>
                   <span className="text-muted-foreground">
                     {formatDaysList(mentor.availableDays, "long")}
                   </span>
@@ -246,8 +273,13 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
               )}
               {mentor.nextAvailableDate && (
                 <div className="flex items-center gap-2 text-sm">
-                  <span className="shrink-0 font-medium text-foreground">Próxima disponível:</span>
-                  <NextDateBadge date={mentor.nextAvailableDate} variant="sheet" />
+                  <span className="shrink-0 font-medium text-foreground">
+                    Próxima disponível:
+                  </span>
+                  <NextDateBadge
+                    date={mentor.nextAvailableDate}
+                    variant="sheet"
+                  />
                 </div>
               )}
             </div>
@@ -266,7 +298,9 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
           {/* Todos os temas */}
           {(mentor.topics.length > 0 || mentor.paid.length > 0) && (
             <div className="mb-5">
-              <p className="mb-2 text-sm font-medium text-foreground">Temas de mentoria</p>
+              <p className="mb-2 text-sm font-medium text-foreground">
+                Temas de mentoria
+              </p>
               <TopicChips topics={mentor.topics} paid={mentor.paid} />
             </div>
           )}
@@ -284,5 +318,5 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
         </SheetContent>
       </Sheet>
     </>
-  )
+  );
 }
