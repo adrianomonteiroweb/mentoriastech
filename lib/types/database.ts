@@ -91,6 +91,7 @@ export interface Profile {
   email: string | null
   whatsapp: string | null
   linkedin_url: string | null
+  instagram_url: string | null
   bio: string | null
   resume_url: string | null
   resume_markdown: string | null

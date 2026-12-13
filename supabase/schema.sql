@@ -13,6 +13,7 @@ CREATE TABLE public.profiles (
   email TEXT,
   whatsapp TEXT,
   linkedin_url TEXT,
+  instagram_url TEXT,
   bio TEXT,
   resume_url TEXT,
   resume_markdown TEXT,

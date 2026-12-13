@@ -161,6 +161,7 @@ export function toProfile(row: DbProfile): Profile {
     email: row.email,
     whatsapp: row.whatsapp,
     linkedin_url: row.linkedinUrl,
+    instagram_url: row.instagramUrl,
     bio: row.bio,
     resume_url: row.resumeUrl,
     resume_markdown: row.resumeMarkdown,

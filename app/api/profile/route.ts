@@ -11,6 +11,7 @@ const updateSchema = z.object({
   full_name: z.string().min(2).optional(),
   whatsapp: optionalWhatsAppSchema,
   linkedin_url: z.string().url().optional().or(z.literal("")),
+  instagram_url: z.string().url().optional().or(z.literal("")),
   bio: z.string().max(500).optional(),
 })
 
@@ -60,6 +61,7 @@ export async function PUT(request: Request) {
     if (parsed.data.full_name !== undefined) updateData.fullName = parsed.data.full_name
     if (parsed.data.whatsapp !== undefined) updateData.whatsapp = parsed.data.whatsapp
     if (parsed.data.linkedin_url !== undefined) updateData.linkedinUrl = parsed.data.linkedin_url
+    if (parsed.data.instagram_url !== undefined) updateData.instagramUrl = parsed.data.instagram_url
     if (parsed.data.bio !== undefined) updateData.bio = parsed.data.bio
 
     const [updated] = await db

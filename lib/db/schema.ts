@@ -33,6 +33,7 @@ export const profiles = pgTable("profiles", {
   fullName: text("full_name"),
   whatsapp: text("whatsapp"),
   linkedinUrl: text("linkedin_url"),
+  instagramUrl: text("instagram_url"),
   bio: text("bio"),
   resumeUrl: text("resume_url"),
   resumeMarkdown: text("resume_markdown"),

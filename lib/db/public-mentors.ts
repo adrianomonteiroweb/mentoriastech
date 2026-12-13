@@ -1,5 +1,6 @@
-import { asc, eq, inArray } from "drizzle-orm"
-import { db, mentoringTopics, paidMentorships, profiles } from "@/lib/db"
+import { and, asc, eq, gte, inArray } from "drizzle-orm"
+import { bookings, db, mentoringSlots, mentoringTopics, paidMentorships, profiles } from "@/lib/db"
+import { getDaysFromSlots, getNextAvailableDate, type SlotRow } from "@/lib/booking/mentor-schedule"
 
 /**
  * Dados públicos de um mentor (home e wizard de agendamento).
@@ -11,8 +12,11 @@ export interface PublicMentor {
   avatar_url: string | null
   bio: string | null
   linkedin_url: string | null
+  instagram_url: string | null
   topics: { id: string; name: string; description: string | null }[]
   paid: { id: string; title: string }[]
+  availableDays: number[]
+  nextAvailableDate: string | null
 }
 
 export type MentorProfileRow = {
@@ -22,6 +26,7 @@ export type MentorProfileRow = {
   avatarUrl: string | null
   bio: string | null
   linkedinUrl: string | null
+  instagramUrl?: string | null
 }
 
 export type MentorTopicRow = {
@@ -48,6 +53,8 @@ export function buildPublicMentors(
   profileRows: MentorProfileRow[],
   topicRows: MentorTopicRow[],
   paidRows: MentorPaidRow[],
+  slotsByMentor: Map<string, SlotRow[]> = new Map(),
+  bookedByMentor: Map<string, Set<string>> = new Map(),
 ): PublicMentor[] {
   const mentors: PublicMentor[] = []
 
@@ -67,14 +74,20 @@ export function buildPublicMentors(
 
     if (topics.length === 0 && paid.length === 0) continue
 
+    const slots = slotsByMentor.get(profile.id) ?? []
+    const booked = bookedByMentor.get(profile.id) ?? new Set<string>()
+
     mentors.push({
       id: profile.id,
       name: profile.fullName?.trim() || "Mentor",
       avatar_url: profile.avatarUrl ?? null,
       bio: profile.bio?.trim() || null,
       linkedin_url: profile.linkedinUrl ?? null,
+      instagram_url: profile.instagramUrl ?? null,
       topics,
       paid,
+      availableDays: getDaysFromSlots(slots),
+      nextAvailableDate: getNextAvailableDate(slots, booked),
     })
   }
 
@@ -88,7 +101,9 @@ export function buildPublicMentors(
 }
 
 export async function listPublicMentors(): Promise<PublicMentor[]> {
-  const [profileRows, topicRows, paidRows] = await Promise.all([
+  const todayStr = new Date().toISOString().split("T")[0]
+
+  const [profileRows, topicRows, paidRows, slotRows, bookingRows] = await Promise.all([
     db
       .select({
         id: profiles.id,
@@ -120,7 +135,66 @@ export async function listPublicMentors(): Promise<PublicMentor[]> {
       .where(eq(paidMentorships.isActive, true))
       .orderBy(asc(paidMentorships.sortOrder))
       .catch(() => [] as MentorPaidRow[]),
+    db
+      .select({
+        mentorId: mentoringSlots.mentorId,
+        dayOfWeek: mentoringSlots.dayOfWeek,
+        rrule: mentoringSlots.rrule,
+        startTime: mentoringSlots.startTime,
+      })
+      .from(mentoringSlots)
+      .where(eq(mentoringSlots.isActive, true))
+      .catch(() => [] as { mentorId: string; dayOfWeek: number | null; rrule: string | null; startTime: string }[]),
+    db
+      .select({
+        mentorId: bookings.mentorId,
+        sessionDate: bookings.sessionDate,
+        startTime: bookings.startTime,
+      })
+      .from(bookings)
+      .where(
+        and(
+          gte(bookings.sessionDate, todayStr),
+          inArray(bookings.status, ["pending", "confirmed", "payment_pending", "paid", "scheduled"]),
+        ),
+      )
+      .catch(() => [] as { mentorId: string | null; sessionDate: string | null; startTime: string | null }[]),
   ])
 
-  return buildPublicMentors(profileRows, topicRows, paidRows)
+  // instagram_url é coluna nova — query isolada com .catch para não quebrar
+  // a seção toda enquanto a migration não for rodada no banco.
+  const mentorIds = profileRows.map((p) => p.id)
+  const instagramRows = mentorIds.length
+    ? await db
+        .select({ id: profiles.id, instagramUrl: profiles.instagramUrl })
+        .from(profiles)
+        .where(inArray(profiles.id, mentorIds))
+        .catch(() => [] as { id: string; instagramUrl: string | null }[])
+    : []
+  const instagramByMentor = new Map(instagramRows.map((r) => [r.id, r.instagramUrl ?? null]))
+
+  // Injeta instagramUrl nas profileRows para buildPublicMentors
+  const profileRowsWithInstagram = profileRows.map((p) => ({
+    ...p,
+    instagramUrl: instagramByMentor.get(p.id) ?? null,
+  }))
+
+  // Agrupa slots por mentor
+  const slotsByMentor = new Map<string, SlotRow[]>()
+  for (const s of slotRows) {
+    const list = slotsByMentor.get(s.mentorId) ?? []
+    list.push({ dayOfWeek: s.dayOfWeek, rrule: s.rrule, startTime: s.startTime, mentorId: s.mentorId })
+    slotsByMentor.set(s.mentorId, list)
+  }
+
+  // Agrupa bookings por mentor como set de "YYYY-MM-DD HH:MM"
+  const bookedByMentor = new Map<string, Set<string>>()
+  for (const b of bookingRows) {
+    if (!b.mentorId || !b.sessionDate || !b.startTime) continue
+    const set = bookedByMentor.get(b.mentorId) ?? new Set<string>()
+    set.add(`${b.sessionDate} ${b.startTime.substring(0, 5)}`)
+    bookedByMentor.set(b.mentorId, set)
+  }
+
+  return buildPublicMentors(profileRowsWithInstagram, topicRows, paidRows, slotsByMentor, bookedByMentor)
 }

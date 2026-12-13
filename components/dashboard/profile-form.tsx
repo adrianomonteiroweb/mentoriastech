@@ -21,6 +21,7 @@ export function ProfileForm() {
   const [fullName, setFullName] = useState("")
   const [whatsapp, setWhatsapp] = useState("")
   const [linkedinUrl, setLinkedinUrl] = useState("")
+  const [instagramUrl, setInstagramUrl] = useState("")
   const [bio, setBio] = useState("")
 
   useEffect(() => {
@@ -32,6 +33,7 @@ export function ProfileForm() {
           setFullName(json.data.full_name || "")
           setWhatsapp(json.data.whatsapp || "")
           setLinkedinUrl(json.data.linkedin_url || "")
+          setInstagramUrl(json.data.instagram_url || "")
           setBio(json.data.bio || "")
         }
       })
@@ -53,6 +55,7 @@ export function ProfileForm() {
           full_name: fullName,
           whatsapp,
           linkedin_url: linkedinUrl || "",
+          instagram_url: instagramUrl || "",
           bio,
         }),
       })
@@ -154,6 +157,11 @@ export function ProfileForm() {
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="linkedin">LinkedIn</Label>
         <Input id="linkedin" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} placeholder="https://linkedin.com/in/seu-perfil" />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="instagram">Instagram</Label>
+        <Input id="instagram" value={instagramUrl} onChange={(e) => setInstagramUrl(e.target.value)} placeholder="https://instagram.com/seu-perfil" />
       </div>
 
       <div className="flex flex-col gap-1.5">
