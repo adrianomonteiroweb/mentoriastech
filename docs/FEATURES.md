@@ -31,6 +31,7 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 - Vinculado ao perfil do e-mail informado, nao a mentoria: aparece em Minhas Mentorias e em Admin → Mentorados
 - `POST /api/booking/materials`, autorizado por token de 2h recebido em `POST /api/booking`
 - Como o e-mail nao e verificado nesse momento, nada e sobrescrito: links so preenchem campos vazios e o curriculo so vira padrao se nao houver outro
+- Admin → Mentorados → Detalhes lista todos os curriculos do mentorado, com o padrao primeiro
 - Depois, o mentorado envia ou altera tudo em Minhas Mentorias
 
 ### Acesso a Minhas Mentorias

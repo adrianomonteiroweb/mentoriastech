@@ -45,6 +45,7 @@ import {
 } from "lucide-react"
 import { formatWhatsAppNumber } from "@/lib/whatsapp"
 import { PhoneNumberInput } from "@/components/ui/phone-number-input"
+import { MenteeResumes } from "@/components/dashboard/admin/mentee-resumes"
 import { MenteeHistoryDialog } from "@/components/dashboard/admin/mentee-history-dialog"
 import { AddMenteeToSelectionProcessDialog } from "@/components/dashboard/admin/add-mentee-to-selection-process-dialog"
 import type { CareerStatus, MentoringTopic, OriginCategory, Profile, Seniority } from "@/lib/types/database"
@@ -1009,14 +1010,11 @@ export function MenteesTable({
                       </a>
                     </Button>
                   )}
-                  {selectedMentee.resume_url && (
-                    <Button variant="outline" className="justify-start" asChild>
-                      <a href={selectedMentee.resume_url} target="_blank" rel="noopener noreferrer">
-                        <Download className="h-4 w-4" />
-                        Currículo
-                      </a>
-                    </Button>
-                  )}
+                  <MenteeResumes
+                    key={selectedMentee.id}
+                    menteeId={selectedMentee.id}
+                    defaultResumeUrl={selectedMentee.resume_url}
+                  />
                   {canManage && (
                     <>
                       <Button variant="ghost" className="justify-start" onClick={() => openHistory(selectedMentee)}>

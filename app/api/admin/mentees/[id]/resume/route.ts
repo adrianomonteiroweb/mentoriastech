@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 import { NextResponse } from "next/server"
-import { db, profiles } from "@/lib/db"
+import { db, opportunityResumes, profiles } from "@/lib/db"
 import { logAuditEvent } from "@/lib/audit"
 import { requireRole } from "@/lib/utils/auth"
 import { assertMenteeAccess } from "@/lib/utils/mentor-scope"
@@ -51,11 +51,26 @@ export async function GET(
       return NextResponse.json({ error: "Mentorado nao encontrado" }, { status: 404 })
     }
 
-    if (!mentee.resumeUrl) {
+    // ?resumeId= baixa um currículo específico da lista; sem ele, o padrão.
+    const resumeId = requestUrl.searchParams.get("resumeId")
+    let pathname = mentee.resumeUrl
+
+    if (resumeId) {
+      const [resume] = await db
+        .select({ fileUrl: opportunityResumes.fileUrl })
+        .from(opportunityResumes)
+        .where(
+          and(eq(opportunityResumes.id, resumeId), eq(opportunityResumes.profileId, id)),
+        )
+        .limit(1)
+      pathname = resume?.fileUrl ?? null
+    }
+
+    if (!pathname) {
       return NextResponse.json({ error: "Curriculo nao encontrado" }, { status: 404 })
     }
 
-    if (isLegacyPublicResumeUrl(mentee.resumeUrl)) {
+    if (!resumeId && isLegacyPublicResumeUrl(pathname)) {
       await db
         .update(profiles)
         .set({ resumeUrl: null, resumeMarkdown: null, updatedAt: new Date() })
@@ -66,14 +81,14 @@ export async function GET(
       )
     }
 
-    if (!isProtectedResumePath(mentee.resumeUrl)) {
+    if (!isProtectedResumePath(pathname)) {
       return NextResponse.json({ error: "Curriculo invalido" }, { status: 404 })
     }
 
     const signedUrl = createSignedResumeDownloadUrl({
       requestUrl: request.url,
       profileId: id,
-      pathname: mentee.resumeUrl,
+      pathname,
       signedBy: actor.id,
       scope: actor.role === "hr" ? "hr" : "admin",
     })
@@ -84,7 +99,7 @@ export async function GET(
       action: "resume_signed_url_created",
       route: requestUrl.pathname,
       request,
-      metadata: { scope: actor.role },
+      metadata: resumeId ? { scope: actor.role, resumeId } : { scope: actor.role },
     })
 
     return NextResponse.redirect(signedUrl)
