@@ -1,6 +1,8 @@
 import { desc, eq } from "drizzle-orm"
-import { bookings, db, profiles } from "@/lib/db"
+import { bookings, db, opportunityResumes, profiles } from "@/lib/db"
 import { ensureMenteeProfile } from "@/lib/db/mentees"
+import { extractPdfText } from "@/lib/utils/pdf-to-markdown"
+import { uploadPrivateResume } from "@/lib/utils/upload"
 import { isLegacyPublicResumeUrl, isProtectedResumePath } from "@/lib/utils/resume-access"
 
 /**
@@ -50,4 +52,52 @@ export async function ensureProfileForMenteeEmail(email: string) {
   const fullName = latestBooking?.guestName?.trim() || fallbackName
 
   return ensureMenteeProfile({ email: normalized, fullName })
+}
+
+/**
+ * Adiciona um currículo à lista do mentorado. Com `makeDefault`, ele também passa
+ * a ser o currículo padrão do perfil; os anteriores são mantidos.
+ */
+export async function addMenteeResume({
+  file,
+  profileId,
+  label: rawLabel,
+  makeDefault,
+}: {
+  file: File
+  profileId: string
+  label?: string
+  makeDefault: boolean
+}) {
+  const fallbackLabel = file.name.replace(/\.pdf$/i, "").trim()
+  const label = (rawLabel?.trim() || fallbackLabel || "Curriculo").slice(0, 120)
+  const resumeMarkdown = makeDefault ? await extractPdfText(await file.arrayBuffer()) : null
+  const result = await uploadPrivateResume(file, profileId)
+
+  if (makeDefault) {
+    await db
+      .update(opportunityResumes)
+      .set({ isDefault: false, updatedAt: new Date() })
+      .where(eq(opportunityResumes.profileId, profileId))
+  }
+
+  const [resume] = await db
+    .insert(opportunityResumes)
+    .values({
+      profileId,
+      label,
+      fileUrl: result.pathname,
+      fileSizeBytes: result.size,
+      isDefault: makeDefault,
+    })
+    .returning()
+
+  if (makeDefault) {
+    await db
+      .update(profiles)
+      .set({ resumeUrl: result.pathname, resumeMarkdown, updatedAt: new Date() })
+      .where(eq(profiles.id, profileId))
+  }
+
+  return { resume, size: result.size }
 }

@@ -31,8 +31,16 @@ app/
     page.tsx                  # Biblioteca de conteúdos pública + PIX
     [id]/page.tsx             # Detalhe do conteúdo (PDF/video/artigo)
   jobs/page.tsx               # curadoria de vagas público + PIX
+  minhas-mentorias/
+    page.tsx                  # Login do mentorado
+    recuperar-senha/page.tsx  # Criar ou recuperar senha (envia link)
+    redefinir-senha/page.tsx  # Definir a nova senha
   api/
     booking/route.ts          # POST booking (email + DB)
+    booking/materials/route.ts # POST materiais de preparação (perfil do e-mail)
+    minhas-mentorias/login/route.ts           # POST login do mentorado (e-mail e senha)
+    minhas-mentorias/forgot-password/route.ts # POST link para criar/redefinir senha
+    minhas-mentorias/reset-password/route.ts  # POST grava a nova senha
     auth/callback/route.ts    # Supabase auth callback
     schedule/route.ts         # GET agenda semanal
     topics/route.ts           # GET topics ativos

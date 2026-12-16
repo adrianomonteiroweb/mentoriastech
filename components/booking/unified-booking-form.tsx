@@ -107,6 +107,7 @@ export function UnifiedBookingForm({
   >([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [scheduleLoadError, setScheduleLoadError] = useState(false);
+  const [materialsToken, setMaterialsToken] = useState<string>();
   const viewedPaid = useRef<Set<string>>(new Set());
 
   // Load schedule + topics + paid mentorships + auth
@@ -393,6 +394,8 @@ export function UnifiedBookingForm({
         throw new Error(data.error || "Erro ao enviar");
       }
 
+      const result = await res.json().catch(() => null);
+      setMaterialsToken(result?.materialsToken);
       dispatch({ type: "SET_STATUS", status: "success" });
       void trackPageEvent("click", "booking_submit", "/");
     } catch (err) {
@@ -409,6 +412,7 @@ export function UnifiedBookingForm({
     return (
       <BookingSuccess
         email={state.email}
+        materialsToken={materialsToken}
         onReset={() => dispatch({ type: "RESET" })}
       />
     );

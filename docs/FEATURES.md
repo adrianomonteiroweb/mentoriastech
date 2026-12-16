@@ -22,7 +22,24 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 - Slots e topics carregados do banco de dados (com fallback hardcoded)
 - Envio de email de notificacao para o mentor via SMTP (Nodemailer)
 - Persistencia no banco de dados Supabase com FKs (slot_id, topic_id, session_date)
-- Tela de confirmacao apos envio
+- Tela de confirmacao apos envio, com envio opcional de materiais de preparacao (ate 24h antes, prazo orientativo)
+
+### Envio de Materiais de Preparacao
+
+- **Status**: Implementado (exibido apos a solicitacao de mentoria gratuita)
+- Curriculo (PDF, ate 4 MB) e links de LinkedIn, GitHub e portfolio, todos opcionais
+- Vinculado ao perfil do e-mail informado, nao a mentoria: aparece em Minhas Mentorias e em Admin → Mentorados
+- `POST /api/booking/materials`, autorizado por token de 2h recebido em `POST /api/booking`
+- Como o e-mail nao e verificado nesse momento, nada e sobrescrito: links so preenchem campos vazios e o curriculo so vira padrao se nao houver outro
+- Depois, o mentorado envia ou altera tudo em Minhas Mentorias
+
+### Acesso a Minhas Mentorias
+
+- **Status**: Implementado
+- Login com e-mail e senha (`POST /api/minhas-mentorias/login`), sessao de 7 dias; bloqueio de 15 min apos 10 falhas por e-mail e IP
+- Primeiro acesso e recuperacao usam o mesmo fluxo: `/minhas-mentorias/recuperar-senha` envia um link por e-mail (1h, uso unico) para `/minhas-mentorias/redefinir-senha`
+- Requer SMTP configurado. Em desenvolvimento, o link tambem e exibido no terminal
+- A senha e a mesma do `/login` (`profiles.password_hash`)
 
 ### Agenda Semanal Publica
 
@@ -338,7 +355,7 @@ Passo 4: Seus dados → Preenche nome, email, WhatsApp
 Passo 5: Confirmacao → Revisao + QR PIX doacao + "Solicitar mentoria"
          → POST /api/booking (guest_name, guest_email, booking_type: free)
          → Email SMTP para mentor
-         → Tela de sucesso
+         → Tela de sucesso + envio opcional de materiais
 
 Ciclo de vida (admin):
   → PUT status=confirmed → Email confirmacao para mentorado

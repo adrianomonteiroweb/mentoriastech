@@ -4,9 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import {
   CheckCircle2,
   Download,
-  ExternalLink,
   FileText,
-  Linkedin,
   Loader2,
   Upload,
 } from "lucide-react"
@@ -25,6 +23,22 @@ interface ResumeItem {
   download_url: string
 }
 
+const LINK_FIELDS = [
+  { name: "linkedin_url", label: "LinkedIn", placeholder: "linkedin.com/in/seu-perfil" },
+  { name: "github_url", label: "GitHub", placeholder: "github.com/seu-usuario" },
+  { name: "portfolio_url", label: "Portfólio", placeholder: "seusite.com" },
+] as const
+
+type ProfileLinks = Record<(typeof LINK_FIELDS)[number]["name"], string>
+
+function toLinks(data: Partial<ProfileLinks> | null): ProfileLinks {
+  return {
+    linkedin_url: data?.linkedin_url || "",
+    github_url: data?.github_url || "",
+    portfolio_url: data?.portfolio_url || "",
+  }
+}
+
 function formatBytes(value: number | null) {
   if (!value) return null
   if (value < 1024 * 1024) return `${Math.round(value / 1024)} KB`
@@ -32,10 +46,10 @@ function formatBytes(value: number | null) {
 }
 
 export function ProfileAssets() {
-  const [linkedinUrl, setLinkedinUrl] = useState("")
+  const [links, setLinks] = useState<ProfileLinks>(() => toLinks(null))
   const [resumes, setResumes] = useState<ResumeItem[]>([])
   const [loading, setLoading] = useState(true)
-  const [savingLinkedin, setSavingLinkedin] = useState(false)
+  const [savingLinks, setSavingLinks] = useState(false)
   const [uploadingResume, setUploadingResume] = useState(false)
   const [resumeLabel, setResumeLabel] = useState("")
   const [resumeFile, setResumeFile] = useState<File | null>(null)
@@ -57,13 +71,13 @@ export function ProfileAssets() {
       const resumeData = await resumeRes.json().catch(() => null)
 
       if (!linkedinRes.ok) {
-        throw new Error(linkedinData?.error || "Erro ao carregar LinkedIn")
+        throw new Error(linkedinData?.error || "Erro ao carregar links")
       }
       if (!resumeRes.ok) {
         throw new Error(resumeData?.error || "Erro ao carregar curriculos")
       }
 
-      setLinkedinUrl(linkedinData?.linkedin_url || "")
+      setLinks(toLinks(linkedinData))
       setResumes((resumeData?.resumes || []) as ResumeItem[])
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao carregar dados")
@@ -76,9 +90,9 @@ export function ProfileAssets() {
     loadAssets()
   }, [loadAssets])
 
-  async function handleSaveLinkedin(e: React.FormEvent) {
+  async function handleSaveLinks(e: React.FormEvent) {
     e.preventDefault()
-    setSavingLinkedin(true)
+    setSavingLinks(true)
     setNotice("")
     setError("")
 
@@ -86,20 +100,20 @@ export function ProfileAssets() {
       const res = await fetch("/api/minhas-mentorias/linkedin", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ linkedin_url: linkedinUrl.trim() }),
+        body: JSON.stringify(links),
       })
 
       const data = await res.json().catch(() => null)
       if (!res.ok) {
-        throw new Error(data?.error || "Erro ao salvar LinkedIn")
+        throw new Error(data?.error || "Erro ao salvar links")
       }
 
-      setLinkedinUrl(data.linkedin_url || "")
-      setNotice("LinkedIn salvo.")
+      setLinks(toLinks(data))
+      setNotice("Links salvos.")
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao salvar LinkedIn")
+      setError(err instanceof Error ? err.message : "Erro ao salvar links")
     } finally {
-      setSavingLinkedin(false)
+      setSavingLinks(false)
     }
   }
 
@@ -148,50 +162,40 @@ export function ProfileAssets() {
               Dados opcionais
             </h2>
             <p className="text-xs text-muted-foreground">
-              LinkedIn e curriculos ajudam o mentor a chegar na conversa com mais contexto.
+              Seus links e curriculos ajudam o mentor a chegar na conversa com mais contexto.
             </p>
           </div>
           {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
         </div>
 
-        <form onSubmit={handleSaveLinkedin} className="flex flex-col gap-2">
-          <Label htmlFor="mentee-linkedin-url" className="flex items-center gap-1.5">
-            <Linkedin className="h-3.5 w-3.5 text-primary" />
-            Link do LinkedIn
-          </Label>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Input
-              id="mentee-linkedin-url"
-              type="url"
-              value={linkedinUrl}
-              onChange={(e) => {
-                setLinkedinUrl(e.target.value)
-                setNotice("")
-                setError("")
-              }}
-              placeholder="https://www.linkedin.com/in/seu-perfil"
-              disabled={loading || savingLinkedin}
-            />
-            <Button type="submit" disabled={loading || savingLinkedin} className="shrink-0">
-              {savingLinkedin ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <CheckCircle2 className="h-4 w-4" />
-              )}
-              <span className="ml-1">{savingLinkedin ? "Salvando..." : "Salvar"}</span>
-            </Button>
-          </div>
-          {linkedinUrl && (
-            <a
-              href={linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-1.5 text-xs text-primary hover:underline"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              Abrir LinkedIn
-            </a>
-          )}
+        <form onSubmit={handleSaveLinks} className="flex flex-col gap-3">
+          {LINK_FIELDS.map(({ name, label, placeholder }) => (
+            <div key={name} className="flex flex-col gap-1.5">
+              <Label htmlFor={`mentee-${name}`}>{label}</Label>
+              <Input
+                id={`mentee-${name}`}
+                type="text"
+                inputMode="url"
+                autoCapitalize="none"
+                value={links[name]}
+                onChange={(e) => {
+                  setLinks((current) => ({ ...current, [name]: e.target.value }))
+                  setNotice("")
+                  setError("")
+                }}
+                placeholder={placeholder}
+                disabled={loading || savingLinks}
+              />
+            </div>
+          ))}
+          <Button type="submit" disabled={loading || savingLinks} className="w-fit">
+            {savingLinks ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4" />
+            )}
+            <span className="ml-1">{savingLinks ? "Salvando..." : "Salvar links"}</span>
+          </Button>
         </form>
 
         <div className="flex flex-col gap-3 border-t border-border pt-4">

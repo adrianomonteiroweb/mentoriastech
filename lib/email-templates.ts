@@ -400,33 +400,32 @@ export function bookingCancelledEmail(params: StatusChangeParams) {
 }
 
 // ---------------------------------------------------------------------------
-// Email com código de acesso para Minhas Mentorias
+// Email com link para criar ou redefinir a senha de Minhas Mentorias
 // ---------------------------------------------------------------------------
 
-interface AccessCodeParams {
-  code: string
+interface PasswordLinkParams {
+  link: string
   minutesValid: number
 }
 
-export function accessCodeEmail(params: AccessCodeParams) {
-  const subject = `Seu código de acesso - Minhas Mentorias`
-
-  const codeBlock = `
-    <div style="margin: 0 auto 20px; padding: 24px; background: #ffffff; border: 2px dashed ${BRAND_PRIMARY}; border-radius: 10px; text-align: center;">
-      <p style="margin: 0 0 8px 0; color: #6b7280; font-size: 13px;">Seu código de acesso</p>
-      <p style="margin: 0; color: ${BRAND_BG}; font-size: 36px; font-weight: 700; letter-spacing: 8px; font-family: 'Courier New', monospace;">${params.code}</p>
-    </div>
-  `
+export function passwordLinkEmail(params: PasswordLinkParams) {
+  const subject = `Defina sua senha - Minhas Mentorias`
+  const safeLink = escapeHtml(params.link)
 
   const html = baseLayout(
-    "Código de acesso",
-    "Use o código abaixo para acessar suas mentorias",
-    codeBlock +
-      `<p style="color: #374151; font-size: 14px; margin: 0 0 16px 0; line-height: 1.6;">
-        Digite este código de 6 dígitos na página para visualizar o histórico de anotações das suas mentorias.
+    "Defina sua senha",
+    "Crie ou redefina a senha de acesso às suas mentorias",
+    `<p style="color: #374151; font-size: 14px; margin: 0 0 20px 0; line-height: 1.6;">
+        Clique no botão abaixo para definir a senha que você usará para entrar em Minhas Mentorias.
+      </p>
+      <p style="margin: 0 0 20px 0; text-align: center;">
+        <a href="${safeLink}" style="display: inline-block; background: ${BRAND_PRIMARY}; color: #ffffff; padding: 14px 28px; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none;">Definir minha senha</a>
+      </p>
+      <p style="color: #6b7280; font-size: 12px; margin: 0; line-height: 1.6; word-break: break-all;">
+        Se o botão não funcionar, copie e cole no navegador: ${safeLink}
       </p>` +
       actionBox(
-        `<strong>Importante:</strong> Este código é válido por ${params.minutesValid} minutos. Não compartilhe com ninguém. Caso você não tenha solicitado, pode ignorar este email.`,
+        `<strong>Importante:</strong> Este link vale por ${params.minutesValid} minutos e só pode ser usado uma vez. Não compartilhe com ninguém. Se você não fez esta solicitação, ignore este e-mail.`,
       ),
   )
 

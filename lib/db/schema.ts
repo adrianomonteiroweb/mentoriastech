@@ -34,6 +34,7 @@ export const profiles = pgTable("profiles", {
   whatsapp: text("whatsapp"),
   linkedinUrl: text("linkedin_url"),
   instagramUrl: text("instagram_url"),
+  githubUrl: text("github_url"),
   bio: text("bio"),
   resumeUrl: text("resume_url"),
   resumeMarkdown: text("resume_markdown"),
@@ -751,6 +752,7 @@ export const auditLogs = pgTable("audit_logs", {
 // -----------------------------------------------------------------------------
 // MENTEE_ACCESS_CODES — códigos one-time enviados por email para área Minhas Mentorias
 // -----------------------------------------------------------------------------
+// Guarda os links de criação/redefinição de senha: `code_hash` é o SHA-256 do token.
 export const menteeAccessCodes = pgTable("mentee_access_codes", {
   id: uuid("id").primaryKey().defaultRandom(),
   email: text("email").notNull(),

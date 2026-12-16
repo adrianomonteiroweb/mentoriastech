@@ -4,6 +4,7 @@ import { z } from "zod"
 import { db, profiles } from "@/lib/db"
 import { logAuditEvent } from "@/lib/audit"
 import { requireMenteeAccess } from "@/lib/utils/mentee-access"
+import { githubLinkSchema, linkedinLinkSchema, portfolioLinkSchema } from "@/lib/utils/links"
 import { deleteFile, uploadPrivateLinkedinPdf, UploadError } from "@/lib/utils/upload"
 import {
   ensureProfileForMenteeEmail,
@@ -14,7 +15,9 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 const updateSchema = z.object({
-  linkedin_url: z.string().url("LinkedIn invalido").optional().or(z.literal("")),
+  linkedin_url: linkedinLinkSchema.optional(),
+  github_url: githubLinkSchema.optional(),
+  portfolio_url: portfolioLinkSchema.optional(),
 })
 
 function usableLinkedinPdfPathname(url: string | null | undefined): string | null {
@@ -31,6 +34,8 @@ export async function GET() {
     return NextResponse.json({
       hasLinkedinPdf,
       linkedin_url: profile?.linkedinUrl || "",
+      github_url: profile?.githubUrl || "",
+      portfolio_url: profile?.portfolioUrl || "",
     })
   } catch (error) {
     const status = (error as { status?: number }).status || 500
@@ -53,23 +58,33 @@ export async function PUT(request: Request) {
     }
 
     const profile = await ensureProfileForMenteeEmail(session.email)
-    const linkedinUrl = parsed.data.linkedin_url?.trim() || null
 
-    await db
+    // Campos ausentes (undefined) são ignorados pelo Drizzle; null limpa o link.
+    const [updated] = await db
       .update(profiles)
-      .set({ linkedinUrl, updatedAt: new Date() })
+      .set({
+        linkedinUrl: parsed.data.linkedin_url,
+        githubUrl: parsed.data.github_url,
+        portfolioUrl: parsed.data.portfolio_url,
+        updatedAt: new Date(),
+      })
       .where(eq(profiles.id, profile.id))
+      .returning()
 
     await logAuditEvent({
       actorId: profile.id,
       targetUserId: profile.id,
-      action: "linkedin_url_updated_minhas_mentorias",
+      action: "profile_links_updated_minhas_mentorias",
       route: new URL(request.url).pathname,
       request,
-      metadata: { hasLinkedinUrl: Boolean(linkedinUrl) },
+      metadata: { fields: Object.keys(parsed.data) },
     })
 
-    return NextResponse.json({ linkedin_url: linkedinUrl || "" })
+    return NextResponse.json({
+      linkedin_url: updated?.linkedinUrl || "",
+      github_url: updated?.githubUrl || "",
+      portfolio_url: updated?.portfolioUrl || "",
+    })
   } catch (error) {
     const status = (error as { status?: number }).status || 500
     const message = (error as Error).message || "Erro interno"

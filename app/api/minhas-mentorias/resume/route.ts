@@ -1,11 +1,11 @@
 import { desc, eq } from "drizzle-orm"
 import { NextResponse } from "next/server"
-import { db, opportunityResumes, profiles } from "@/lib/db"
+import { db, opportunityResumes } from "@/lib/db"
 import { logAuditEvent } from "@/lib/audit"
 import { requireMenteeAccess } from "@/lib/utils/mentee-access"
-import { extractPdfText } from "@/lib/utils/pdf-to-markdown"
-import { uploadPrivateResume, UploadError } from "@/lib/utils/upload"
+import { UploadError } from "@/lib/utils/upload"
 import {
+  addMenteeResume,
   ensureProfileForMenteeEmail,
   getProfileByEmail,
   usableResumePathname,
@@ -87,33 +87,12 @@ export async function POST(request: Request) {
 
     const profile = await ensureProfileForMenteeEmail(session.email)
     const labelValue = formData.get("label")
-    const rawLabel = typeof labelValue === "string" ? labelValue.trim() : ""
-    const fallbackLabel = file.name.replace(/\.pdf$/i, "").trim()
-    const label = (rawLabel || fallbackLabel || "Curriculo").slice(0, 120)
-    const fileBuffer = await file.arrayBuffer()
-    const resumeMarkdown = await extractPdfText(fileBuffer)
-    const result = await uploadPrivateResume(file, profile.id)
-
-    await db
-      .update(opportunityResumes)
-      .set({ isDefault: false, updatedAt: new Date() })
-      .where(eq(opportunityResumes.profileId, profile.id))
-
-    const [resume] = await db
-      .insert(opportunityResumes)
-      .values({
-        profileId: profile.id,
-        label,
-        fileUrl: result.pathname,
-        fileSizeBytes: result.size,
-        isDefault: true,
-      })
-      .returning()
-
-    await db
-      .update(profiles)
-      .set({ resumeUrl: result.pathname, resumeMarkdown, updatedAt: new Date() })
-      .where(eq(profiles.id, profile.id))
+    const { resume, size } = await addMenteeResume({
+      file,
+      profileId: profile.id,
+      label: typeof labelValue === "string" ? labelValue : undefined,
+      makeDefault: true,
+    })
 
     await logAuditEvent({
       actorId: profile.id,
@@ -121,12 +100,12 @@ export async function POST(request: Request) {
       action: "resume_uploaded_minhas_mentorias",
       route: new URL(request.url).pathname,
       request,
-      metadata: { size: result.size, resumeId: resume.id, multiple: true },
+      metadata: { size, resumeId: resume.id, multiple: true },
     })
 
     return NextResponse.json({
       hasResume: true,
-      size: result.size,
+      size,
       resume: mapResume(resume),
     })
   } catch (error) {

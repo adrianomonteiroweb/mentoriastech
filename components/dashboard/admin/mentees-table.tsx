@@ -185,6 +185,7 @@ export function MenteesTable({
     email: "",
     whatsapp: "",
     linkedin_url: "",
+    github_url: "",
     bio: "",
     portfolio_url: "",
     career_status: "" as CareerStatus | "",
@@ -266,6 +267,7 @@ export function MenteesTable({
       email: mentee.email || "",
       whatsapp: mentee.whatsapp || "",
       linkedin_url: mentee.linkedin_url || "",
+      github_url: mentee.github_url || "",
       bio: mentee.bio || "",
       portfolio_url: mentee.portfolio_url || "",
       career_status: mentee.career_status || "",
@@ -510,7 +512,7 @@ export function MenteesTable({
   }
 
   function exportCSV() {
-    const headers = ["Nome", "Email", "WhatsApp", "LinkedIn", "Portfólio", "Status Profissional", "Senioridade", "Foco de Carreira", "Origem", "Mentorias Concluídas", "Data de Cadastro"]
+    const headers = ["Nome", "Email", "WhatsApp", "LinkedIn", "GitHub", "Portfólio", "Status Profissional", "Senioridade", "Foco de Carreira", "Origem", "Mentorias Concluídas", "Data de Cadastro"]
     const escape = (v: string) => {
       if (v.includes(",") || v.includes('"') || v.includes("\n")) return `"${v.replace(/"/g, '""')}"`
       return v
@@ -520,6 +522,7 @@ export function MenteesTable({
       m.email || "",
       m.whatsapp || "",
       m.linkedin_url || "",
+      m.github_url || "",
       m.portfolio_url || "",
       m.career_status ? CAREER_STATUS_LABEL[m.career_status] : "",
       m.seniority ? SENIORITY_LABEL[m.seniority] : "",
@@ -834,6 +837,17 @@ export function MenteesTable({
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
                     <div className="flex flex-col gap-1">
+                      {m.github_url ? (
+                        <a
+                          href={m.github_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          GitHub
+                        </a>
+                      ) : null}
                       {m.portfolio_url ? (
                         <a
                           href={m.portfolio_url}
@@ -856,7 +870,7 @@ export function MenteesTable({
                           Currículo
                         </a>
                       ) : null}
-                      {!m.portfolio_url && !m.resume_url && (
+                      {!m.github_url && !m.portfolio_url && !m.resume_url && (
                         <span className="text-xs text-muted-foreground">-</span>
                       )}
                     </div>
@@ -979,6 +993,14 @@ export function MenteesTable({
                       </a>
                     </Button>
                   )}
+                  {selectedMentee.github_url && (
+                    <Button variant="outline" className="justify-start" asChild>
+                      <a href={selectedMentee.github_url} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink className="h-4 w-4" />
+                        GitHub
+                      </a>
+                    </Button>
+                  )}
                   {selectedMentee.portfolio_url && (
                     <Button variant="outline" className="justify-start" asChild>
                       <a href={selectedMentee.portfolio_url} target="_blank" rel="noopener noreferrer">
@@ -1080,6 +1102,17 @@ export function MenteesTable({
                   onChange={(e) => setForm((current) => ({ ...current, linkedin_url: e.target.value }))}
                 />
               </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="mentee-github">GitHub</Label>
+              <Input
+                id="mentee-github"
+                type="url"
+                value={form.github_url}
+                onChange={(e) => setForm((current) => ({ ...current, github_url: e.target.value }))}
+                placeholder="https://github.com/..."
+              />
             </div>
 
             <div className="flex flex-col gap-1.5">

@@ -5,6 +5,7 @@ import { and, desc, eq, inArray, not } from "drizzle-orm"
 import { bookings, db, mentoringSlots, mentoringTopics, profiles } from "@/lib/db"
 import { hasBookingConflict, normalizeBookingTime } from "@/lib/db/booking-conflicts"
 import { ensureMenteeProfile } from "@/lib/db/mentees"
+import { signBookingMaterialsToken } from "@/lib/auth/booking-materials-token"
 import { newBookingToMentorEmail } from "@/lib/email-templates"
 import { getDefaultMentorId } from "@/lib/utils/auth"
 import { optionalWhatsAppSchema } from "@/lib/whatsapp-schema"
@@ -143,6 +144,7 @@ export async function POST(request: Request) {
       : data.originCategory
         ? `Origem: ${ORIGIN_LABELS[data.originCategory]}${originDescription ? ` - ${originDescription}` : ""}`
         : null
+    let menteeProfileId: string
     let notificationName = providedName || data.email
     let notificationWhatsapp: string | undefined = providedWhatsapp || undefined
 
@@ -215,6 +217,8 @@ export async function POST(request: Request) {
             originDescription,
             updateOriginIfMissing: Boolean(data.originCategory),
           })
+
+      menteeProfileId = mentee.id
 
       if (isPersistedId(data.topicId)) {
         await db
@@ -326,7 +330,14 @@ export async function POST(request: Request) {
       console.error("[booking] Email error (non-blocking):", emailError)
     }
 
-    return NextResponse.json({ success: true })
+    let materialsToken: string | undefined
+    try {
+      materialsToken = await signBookingMaterialsToken(menteeProfileId)
+    } catch (tokenError) {
+      console.error("[booking] Materials token error (non-blocking):", tokenError)
+    }
+
+    return NextResponse.json({ success: true, materialsToken })
   } catch (error) {
     console.error("[booking] Error:", error)
     return NextResponse.json(

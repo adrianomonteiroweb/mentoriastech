@@ -5,6 +5,7 @@ import { toProfile } from "@/lib/db/mappers"
 import { requireMentorAccess, requireRole } from "@/lib/utils/auth"
 import { assertMenteeAccess } from "@/lib/utils/mentor-scope"
 import { safeProfileResumeHref } from "@/lib/utils/resume-access"
+import { githubLinkSchema } from "@/lib/utils/links"
 import { z } from "zod"
 import { optionalWhatsAppSchema } from "@/lib/whatsapp-schema"
 
@@ -13,6 +14,7 @@ const updateSchema = z.object({
   email: z.string().email().optional(),
   whatsapp: optionalWhatsAppSchema,
   linkedin_url: z.string().url().optional().or(z.literal("")),
+  github_url: githubLinkSchema.optional(),
   bio: z.string().optional(),
   portfolio_url: z.string().url().optional().or(z.literal("")),
   career_status: z
@@ -63,6 +65,7 @@ export async function PUT(
     if (parsed.data.email !== undefined) updateData.email = parsed.data.email
     if (parsed.data.whatsapp !== undefined) updateData.whatsapp = parsed.data.whatsapp || null
     if (parsed.data.linkedin_url !== undefined) updateData.linkedinUrl = parsed.data.linkedin_url || null
+    if (parsed.data.github_url !== undefined) updateData.githubUrl = parsed.data.github_url
     if (parsed.data.bio !== undefined) updateData.bio = parsed.data.bio || null
     if (parsed.data.portfolio_url !== undefined) updateData.portfolioUrl = parsed.data.portfolio_url || null
     if (parsed.data.career_status !== undefined) updateData.careerStatus = parsed.data.career_status || null

@@ -1,0 +1,100 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { Mail, MailCheck } from "lucide-react"
+import Link from "next/link"
+import {
+  AccessField,
+  AccessShell,
+  AccessSubmit,
+  postAccess,
+} from "@/components/minhas-mentorias/access/access-shell"
+
+export default function RecuperarSenhaPage() {
+  const [email, setEmail] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [sent, setSent] = useState(false)
+  const [error, setError] = useState("")
+
+  useEffect(() => {
+    const emailParam = new URLSearchParams(window.location.search).get("email")
+    if (emailParam) setEmail(emailParam)
+  }, [])
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setLoading(true)
+    setError("")
+
+    const failure = await postAccess("/api/minhas-mentorias/forgot-password", { email })
+    if (failure) setError(failure)
+    else setSent(true)
+    setLoading(false)
+  }
+
+  const backLink = (
+    <Link
+      href="/minhas-mentorias"
+      className="text-center text-xs text-muted-foreground hover:text-foreground transition-colors"
+    >
+      Voltar para o login
+    </Link>
+  )
+
+  if (sent) {
+    return (
+      <AccessShell
+        icon={MailCheck}
+        title="Verifique seu e-mail"
+        description={
+          <>
+            Se houver uma mentoria com{" "}
+            <span className="font-medium text-foreground">{email}</span>, você receberá um
+            link para definir sua senha. Ele vale por 1 hora. Confira também o spam.
+          </>
+        }
+      >
+        <button
+          type="button"
+          onClick={() => setSent(false)}
+          className="text-sm text-primary hover:underline"
+        >
+          Não recebi — tentar novamente
+        </button>
+        {backLink}
+      </AccessShell>
+    )
+  }
+
+  return (
+    <AccessShell
+      icon={Mail}
+      title="Criar ou recuperar senha"
+      description="Informe o e-mail que você usou no agendamento. Enviaremos um link para você definir sua senha."
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <AccessField
+          id="email"
+          label="E-mail"
+          type="email"
+          autoComplete="username"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="seu@email.com"
+          disabled={loading}
+        />
+
+        {error && (
+          <p className="text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        )}
+
+        <AccessSubmit loading={loading} loadingLabel="Enviando...">
+          Enviar link
+        </AccessSubmit>
+      </form>
+      {backLink}
+    </AccessShell>
+  )
+}

@@ -2,14 +2,17 @@
 
 import { CheckCircle2, BookOpen, Briefcase, FileText } from "lucide-react"
 import Link from "next/link"
+import { MaterialsForm } from "./materials-form"
 
 interface BookingSuccessProps {
   email?: string
   bookingType?: string
+  /** Autoriza o envio de materiais da mentoria recém-solicitada */
+  materialsToken?: string
   onReset: () => void
 }
 
-export function BookingSuccess({ email, onReset }: BookingSuccessProps) {
+export function BookingSuccess({ email, materialsToken, onReset }: BookingSuccessProps) {
   const minhasMentoriasHref = email
     ? `/minhas-mentorias?email=${encodeURIComponent(email)}`
     : "/minhas-mentorias"
@@ -30,9 +33,13 @@ export function BookingSuccess({ email, onReset }: BookingSuccessProps) {
         </span>
       </p>
 
+      {materialsToken && (
+        <MaterialsForm token={materialsToken} />
+      )}
+
       <div className="w-full flex flex-col gap-2 mt-2">
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          Proximo passo opcional
+          {materialsToken ? "Prefere enviar depois?" : "Envie seus materiais até 24h antes"}
         </p>
         <Link
           href={minhasMentoriasHref}
@@ -40,8 +47,8 @@ export function BookingSuccess({ email, onReset }: BookingSuccessProps) {
         >
           <FileText className="h-4 w-4 text-primary" />
           <div className="flex flex-col text-left">
-            <span className="font-medium text-foreground">Completar Minhas Mentorias</span>
-            <span className="text-xs text-muted-foreground">Adicionar LinkedIn e enviar curriculos</span>
+            <span className="font-medium text-foreground">Acessar Minhas Mentorias</span>
+            <span className="text-xs text-muted-foreground">Primeiro acesso? Crie sua senha com este e-mail</span>
           </div>
         </Link>
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">

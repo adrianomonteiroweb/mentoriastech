@@ -3,11 +3,29 @@ import { cookies } from "next/headers"
 import { db, menteeAccessSessions } from "@/lib/db"
 
 export const MENTEE_ACCESS_COOKIE = "mentee_access_session"
-export const SESSION_TTL_DAYS = 7
+const SESSION_TTL_DAYS = 7
 
 export interface MenteeAccessSession {
   id: string
   email: string
+}
+
+/** Abre a sessão da área Minhas Mentorias e grava o cookie. */
+export async function createMenteeAccessSession(email: string): Promise<void> {
+  const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000)
+  const [session] = await db
+    .insert(menteeAccessSessions)
+    .values({ email, expiresAt })
+    .returning()
+
+  const cookieStore = await cookies()
+  cookieStore.set(MENTEE_ACCESS_COOKIE, session.id, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    expires: expiresAt,
+  })
 }
 
 export async function getMenteeAccessSession(): Promise<MenteeAccessSession | null> {
