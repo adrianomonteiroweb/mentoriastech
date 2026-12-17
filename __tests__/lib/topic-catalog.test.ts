@@ -56,10 +56,17 @@ describe("topic-catalog", () => {
     expect(getTopicsForFocus("carreira", old)).toEqual(old)
   })
 
-  it("tema fora do catálogo só aparece na lista completa", () => {
+  it("tema sem frente só aparece na lista completa", () => {
     const topics = [...all, { name: "Automações RPA" }]
     expect(getTopicsForFocus("tecnico", topics)).not.toContainEqual({ name: "Automações RPA" })
     expect(getTopicsForFocus("", topics)).toContainEqual({ name: "Automações RPA" })
+  })
+
+  it("tema criado pelo admin entra na frente que ele escolheu", () => {
+    const created = { name: "Liderança técnica", track: "carreira" as const }
+    const topics = [...all.map((t) => ({ ...t, track: null })), created]
+    expect(getTopicsForFocus("carreira", topics)).toContainEqual(created)
+    expect(getTopicsForFocus("tecnico", topics)).not.toContainEqual(created)
   })
 
   it("valores aceitos pela API são os mesmos oferecidos na tela", () => {

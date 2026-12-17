@@ -14,7 +14,7 @@ vi.mock("@/lib/db", () => {
     db: { select: vi.fn(chain) },
     bookings: table("bookings"),
     mentoringSlots: table("mentoringSlots"),
-    mentoringTopics: table("mentoringTopics"),
+    mentorTopics: table("mentorTopics"),
     opportunities: table("opportunities"),
   }
 })
@@ -25,7 +25,7 @@ import {
   assertOpportunityAccess,
   canAccessBooking,
   isSlotOwnedBy,
-  isTopicOwnedBy,
+  isTopicOfferedBy,
   resolveScopedMentorId,
 } from "@/lib/utils/mentor-scope"
 
@@ -111,11 +111,11 @@ describe("assertOpportunityAccess", () => {
   })
 })
 
-describe("propriedade de tema e horário", () => {
-  it("isTopicOwnedBy / isSlotOwnedBy", async () => {
+describe("tema atendido e horário próprio", () => {
+  it("isTopicOfferedBy / isSlotOwnedBy", async () => {
     h.queue.push([{ id: "t1" }], [], [{ id: "s1" }], [])
-    expect(await isTopicOwnedBy("t1", "mentor-a")).toBe(true)
-    expect(await isTopicOwnedBy("t1", "mentor-b")).toBe(false)
+    expect(await isTopicOfferedBy("t1", "mentor-a")).toBe(true)
+    expect(await isTopicOfferedBy("t1", "mentor-b")).toBe(false)
     expect(await isSlotOwnedBy("s1", "mentor-a")).toBe(true)
     expect(await isSlotOwnedBy("s1", "mentor-b")).toBe(false)
   })

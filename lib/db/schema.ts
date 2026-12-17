@@ -140,13 +140,36 @@ export const mentoringTopics = pgTable("mentoring_topics", {
   description: text("description"),
   isActive: boolean("is_active").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
-  mentorId: uuid("mentor_id")
-    .notNull()
-    .references(() => profiles.id, { onDelete: "cascade" }),
+  /** Frente de atuação, usada na triagem e na home. */
+  track: text("track", { enum: ["carreira", "tecnico"] }),
+  /** Removido pelo admin: some das telas, mas dá nome às mentorias antigas. */
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
+  /** Legado: antes cada tema tinha um dono. Quem atende está em mentorTopics. */
+  mentorId: uuid("mentor_id").references(() => profiles.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
 });
+
+/** Temas do catálogo que cada mentor atende. */
+export const mentorTopics = pgTable(
+  "mentor_topics",
+  {
+    mentorId: uuid("mentor_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    topicId: uuid("topic_id")
+      .notNull()
+      .references(() => mentoringTopics.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.mentorId, t.topicId] }),
+    index("idx_mentor_topics_topic").on(t.topicId),
+  ],
+);
 
 export const paidMentorships = pgTable(
   "paid_mentorships",

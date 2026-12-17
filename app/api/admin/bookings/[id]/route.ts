@@ -17,7 +17,7 @@ import {
   describeCalendarError,
 } from "@/lib/google-calendar-errors"
 import { requireMentorAccess } from "@/lib/utils/auth"
-import { canAccessBooking, isTopicOwnedBy } from "@/lib/utils/mentor-scope"
+import { canAccessBooking, isTopicOfferedBy } from "@/lib/utils/mentor-scope"
 import { optionalWhatsAppSchema } from "@/lib/whatsapp-schema"
 
 const menteeProfileUpdateSchema = z.object({
@@ -109,11 +109,11 @@ export async function PUT(
       return NextResponse.json({ error: "Agendamento nao encontrado" }, { status: 404 })
     }
 
-    // O tema precisa ser do mesmo mentor do agendamento.
+    // Um tema novo precisa ser atendido pelo mentor do agendamento.
     if (
       parsed.data.topic_id &&
       parsed.data.topic_id !== row.booking.topicId &&
-      (!row.booking.mentorId || !(await isTopicOwnedBy(parsed.data.topic_id, row.booking.mentorId)))
+      (!row.booking.mentorId || !(await isTopicOfferedBy(parsed.data.topic_id, row.booking.mentorId)))
     ) {
       return NextResponse.json({ error: "Tema invalido para este mentor" }, { status: 400 })
     }

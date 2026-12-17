@@ -8,10 +8,12 @@ const SLOT_A = "11111111-1111-4111-8111-111111111111"
 const SLOT_B = "22222222-2222-4222-8222-222222222222"
 const TOPIC_A = "33333333-3333-4333-8333-333333333333"
 const TOPIC_B = "44444444-4444-4444-8444-444444444444"
+const TOPIC_SHARED = "77777777-7777-4777-8777-777777777777"
+const TOPIC_NOBODY = "88888888-8888-4888-8888-888888888888"
 
 const mocks = vi.hoisted(() => {
   const slotMentors: Record<string, string> = {}
-  const topicMentors: Record<string, string> = {}
+  const topicMentors: Record<string, string[]> = {}
   const insertValues = vi.fn(() => ({ returning: async () => [{ id: "booking-1" }] }))
   const sendMail = vi.fn().mockResolvedValue({ messageId: "test-id" })
 
@@ -19,10 +21,6 @@ const mocks = vi.hoisted(() => {
   function lookup(table: { __t: string }, cond: Cond) {
     if (table.__t === "slots") {
       const mentorId = slotMentors[cond.val as string]
-      return mentorId ? [{ mentorId }] : []
-    }
-    if (table.__t === "topics") {
-      const mentorId = topicMentors[cond.val as string]
       return mentorId ? [{ mentorId }] : []
     }
     if (table.__t === "profiles") {
@@ -66,7 +64,10 @@ vi.mock("@/lib/db", () => ({
   bookings: { __t: "bookings", menteeId: "b.menteeId", topicId: "b.topicId", status: "b.status", guestEmail: "b.guestEmail", createdAt: "b.createdAt", guestName: "b.guestName", guestWhatsapp: "b.guestWhatsapp" },
   profiles: { __t: "profiles", id: "p.id", email: "p.email", fullName: "p.fullName" },
   mentoringSlots: { __t: "slots", id: "s.id", mentorId: "s.mentorId" },
-  mentoringTopics: { __t: "topics", id: "t.id", mentorId: "t.mentorId" },
+}))
+
+vi.mock("@/lib/db/topics", () => ({
+  listTopicMentorIds: async (id: string) => mocks.topicMentors[id] ?? [],
 }))
 
 vi.mock("@/lib/db/booking-conflicts", () => ({
@@ -110,7 +111,11 @@ describe("POST /api/booking", () => {
     vi.spyOn(console, "error").mockImplementation(() => {})
     vi.spyOn(console, "warn").mockImplementation(() => {})
     Object.assign(mocks.slotMentors, { [SLOT_A]: MENTOR_A, [SLOT_B]: MENTOR_B })
-    Object.assign(mocks.topicMentors, { [TOPIC_A]: MENTOR_A, [TOPIC_B]: MENTOR_B })
+    Object.assign(mocks.topicMentors, {
+      [TOPIC_A]: [MENTOR_A],
+      [TOPIC_B]: [MENTOR_B],
+      [TOPIC_SHARED]: [MENTOR_A, MENTOR_B],
+    })
     process.env.AUTH_SECRET = "test-secret-with-enough-length-32"
     process.env.SMTP_HOST = "smtp.test.com"
     process.env.SMTP_PORT = "587"
@@ -144,6 +149,25 @@ describe("POST /api/booking", () => {
     )
     expect(res.status).toBe(400)
     expect((await res.json()).error).toMatch(/Tema/)
+    expect(mocks.insertValues).not.toHaveBeenCalled()
+  })
+
+  it("accepts a topic offered by several mentors with any of them", async () => {
+    const res = await POST(
+      makeRequest({ ...validBody, mentorId: MENTOR_B, slotId: SLOT_B, topicId: TOPIC_SHARED }),
+    )
+    expect(res.status).toBe(200)
+    expect(mocks.insertValues).toHaveBeenCalledWith(
+      expect.objectContaining({ mentorId: MENTOR_B, topicId: TOPIC_SHARED }),
+    )
+  })
+
+  it("returns 400 when nobody offers the topic anymore", async () => {
+    const res = await POST(
+      makeRequest({ ...validBody, mentorId: MENTOR_A, slotId: SLOT_A, topicId: TOPIC_NOBODY }),
+    )
+    expect(res.status).toBe(400)
+    expect((await res.json()).error).toMatch(/nao esta mais disponivel/)
     expect(mocks.insertValues).not.toHaveBeenCalled()
   })
 

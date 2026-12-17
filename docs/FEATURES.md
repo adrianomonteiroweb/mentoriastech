@@ -12,7 +12,7 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 
 - **Status**: Implementado
 - Ordem: hero, temas, agendamento (`#booking`), mentores, FAQ, mais na plataforma
-- Temas (`#temas`): so aparecem os do catalogo que algum mentor oferece no banco. Cada card abre o wizard no tema (`/?tema=<slug>#booking`); cada mentor, filtrado por ele (`/?mentor=<id>#booking`)
+- Temas (`#temas`): so aparecem os ativos, com frente definida e marcados por ao menos um mentor. Cada card abre o wizard no tema (`/?tema=<slug ou id>#booking`); cada mentor, filtrado por ele (`/?mentor=<id>#booking`)
 - FAQ com dados estruturados `FAQPage`
 - Mascote Elo-26: componente `components/elo-mascot.tsx`, imagens em `public/images/elo/` geradas por `scripts/build-elo-mascot.cjs`
 
@@ -21,7 +21,7 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 - **Status**: Implementado
 - Wizard: Foco → Tema → Mentor (so se o tema tiver mais de um) → Seu momento → Data e horario → Seus dados → Confirmacao
 - Foco reduz os temas a rota escolhida; "travado" pre-seleciona o SOS. Sempre ha "Ver todos os temas"
-- Textos e rotas em `lib/booking/topic-catalog.ts`. O vinculo com `mentoring_topics` e pelo nome: renomear um tema no painel o tira das rotas e da home, mas ele continua em "Ver todos os temas"
+- A rota de cada tema vem da frente (`track`) escolhida pelo admin. Icone proprio e sugestoes de quem esta "travado" ainda sao reconhecidos pelo nome em `lib/booking/topic-catalog.ts`: renomear um dos 8 temas iniciais o tira dessas sugestoes
 - Momento e objetivo ficam em `bookings.mentee_stage` e `bookings.mentee_goal` e vao no e-mail ao mentor
 - Gratuitas duram 30 min no Google Calendar (`lib/booking/session-duration.ts`); pagas, 60
 - Mentorias pagas aparecem no mesmo wizard, abaixo das gratuitas, sem a etapa de momento
@@ -254,6 +254,15 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 
 ## Temas de Mentoria
 
+- O **admin** cria, edita, ativa e remove temas em `/admin/topics`, e marca quais mentores atendem cada um
+- O **mentor** ve os temas ativos e liga ou desliga os que atende; nao cria nem edita
+- Selecao em `mentor_topics` (mentor x tema). Um tema pode ter varios mentores; sem nenhum, nao aparece no site
+- Remover arquiva (`archived_at`): some das telas, mas o historico das mentorias mantem o nome
+- Rotas: `POST/PUT/DELETE /api/admin/topics` (so admin) e `PUT /api/admin/topics/[id]/selection` (mentor para si, admin para qualquer mentor)
+- Mentorias pagas (`paid_mentorships`) sao outro cadastro e nao seguem esta regra
+
+Carga inicial:
+
 ### Gratuitos
 
 | Frente   | Tema                                     |
@@ -267,7 +276,7 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 | Tecnico  | Desenvolvimento com IA                   |
 | Tecnico  | Ingles para Times Tech (Iniciante)       |
 
-Para gravar no banco: `pnpm db:apply:topics --karla=<email> --adriano=<email>` (simula; `--apply` grava). Temas antigos sao desativados, nao apagados.
+Antes do deploy: `pnpm db:apply:mentor-topics`. Depois do deploy: `pnpm db:apply:topics --karla=<email> --adriano=<email>` (simula; `--apply` grava), que deixa so estes 8 e arquiva **todos** os outros. Nao rodar de novo depois de criar temas pelo painel.
 
 ### Pagos
 

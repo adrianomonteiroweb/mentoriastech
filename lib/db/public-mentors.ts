@@ -1,6 +1,16 @@
 import { and, asc, eq, gte, inArray } from "drizzle-orm"
-import { bookings, db, mentoringSlots, mentoringTopics, paidMentorships, profiles } from "@/lib/db"
+import { bookings, db, mentoringSlots, paidMentorships, profiles } from "@/lib/db"
+import { listOfferedTopics } from "@/lib/db/topics"
+import { findCatalogTopic, type TopicTrack } from "@/lib/booking/topic-catalog"
 import { getDaysFromSlots, getNextAvailableDate, type SlotRow } from "@/lib/booking/mentor-schedule"
+
+export interface PublicMentorTopic {
+  id: string
+  name: string
+  description: string | null
+  track: TopicTrack | null
+  sort_order: number
+}
 
 /**
  * Dados públicos de um mentor (home e wizard de agendamento).
@@ -13,7 +23,7 @@ export interface PublicMentor {
   bio: string | null
   linkedin_url: string | null
   instagram_url: string | null
-  topics: { id: string; name: string; description: string | null }[]
+  topics: PublicMentorTopic[]
   paid: { id: string; title: string }[]
   availableDays: number[]
   nextAvailableDate: string | null
@@ -33,6 +43,8 @@ export type MentorTopicRow = {
   id: string
   name: string
   description: string | null
+  track?: TopicTrack | null
+  sortOrder?: number
   mentorId: string
 }
 
@@ -67,6 +79,8 @@ export function buildPublicMentors(
         id: topic.id,
         name: topic.name,
         description: topic.description ?? null,
+        track: topic.track ?? findCatalogTopic(topic.name)?.track ?? null,
+        sort_order: topic.sortOrder ?? 0,
       }))
     const paid = paidRows
       .filter((item) => item.mentorId === profile.id)
@@ -115,16 +129,7 @@ export async function listPublicMentors(): Promise<PublicMentor[]> {
       })
       .from(profiles)
       .where(inArray(profiles.role, [...MENTOR_ROLES])),
-    db
-      .select({
-        id: mentoringTopics.id,
-        name: mentoringTopics.name,
-        description: mentoringTopics.description,
-        mentorId: mentoringTopics.mentorId,
-      })
-      .from(mentoringTopics)
-      .where(eq(mentoringTopics.isActive, true))
-      .orderBy(asc(mentoringTopics.sortOrder)),
+    listOfferedTopics(),
     db
       .select({
         id: paidMentorships.id,

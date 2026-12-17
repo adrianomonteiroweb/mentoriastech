@@ -1,12 +1,12 @@
 import { normalizeTopicName } from "@/lib/booking/topic-groups"
 
 /**
- * Vitrine oficial de mentorias gratuitas: 8 temas, 4 por frente de atuação.
+ * Carga inicial dos temas gratuitos: 8, sendo 4 por frente de atuação.
  *
- * Fonte única dos textos usados na landing, no wizard, no seed e no script que
- * grava os temas no banco (scripts/apply-topics-2026.ts). O vínculo com as linhas
- * de `mentoring_topics` é pelo nome normalizado, então renomear um tema no painel
- * o tira das rotas da triagem (ele continua em "Ver todos os temas").
+ * No dia a dia o admin cria e edita os temas no painel, e o banco é a fonte do que
+ * aparece no site. Este arquivo alimenta o seed, scripts/apply-topics-2026.ts e o
+ * wizard quando /api/topics falha, além de identificar (pelo nome) os temas com
+ * ícone próprio e os sugeridos a quem chega perdido.
  */
 
 export type TopicTrack = "carreira" | "tecnico"
@@ -142,25 +142,30 @@ export function findCatalogTopicBySlug(slug: string | null | undefined): Catalog
   return TOPIC_CATALOG.find((topic) => topic.slug === slug) ?? null
 }
 
+/** Frente do tema: a definida pelo admin ou, sem ela, a do catálogo inicial. */
+export function getTopicTrack(topic: {
+  name: string
+  track?: TopicTrack | null
+}): TopicTrack | null {
+  return topic.track ?? findCatalogTopic(topic.name)?.track ?? null
+}
+
 /**
- * Temas da rota escolhida na pergunta 1, na ordem do catálogo. Sem nenhum tema do
- * catálogo disponível (ex.: banco ainda com os temas antigos), devolve todos para
- * o visitante nunca ficar sem opção.
+ * Temas da rota escolhida na pergunta 1, na ordem recebida. Sem nenhum tema na
+ * rota, devolve todos para o visitante nunca ficar sem opção.
  */
-export function getTopicsForFocus<T extends { name: string }>(
+export function getTopicsForFocus<T extends { name: string; track?: TopicTrack | null }>(
   focus: FocusValue,
   topics: T[],
 ): T[] {
   if (!focus) return topics
 
-  const slugs =
+  const matches =
     focus === "travado"
-      ? LOST_SLUGS
-      : TOPIC_CATALOG.filter((topic) => topic.track === focus).map((topic) => topic.slug)
-
-  const matches = slugs.flatMap((slug) =>
-    topics.filter((topic) => findCatalogTopic(topic.name)?.slug === slug),
-  )
+      ? LOST_SLUGS.flatMap((slug) =>
+          topics.filter((topic) => findCatalogTopic(topic.name)?.slug === slug),
+        )
+      : topics.filter((topic) => getTopicTrack(topic) === focus)
   return matches.length > 0 ? matches : topics
 }
 

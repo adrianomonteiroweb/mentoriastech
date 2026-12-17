@@ -1,9 +1,9 @@
 /**
  * Agrupa temas de vários mentores pelo nome normalizado.
  *
- * Cada mentor cria seus próprios temas (linhas separadas), então o mesmo tema
- * pode existir várias vezes com o mesmo nome. No wizard mostramos um item por
- * nome e, se houver mais de um mentor, o visitante escolhe com quem conversar.
+ * O catálogo é do admin e cada mentor marca os temas que atende, então o mesmo
+ * tema chega uma vez por mentor. No wizard mostramos um item por nome e, se houver
+ * mais de um mentor, o visitante escolhe com quem conversar.
  */
 
 export interface GroupableTopic {

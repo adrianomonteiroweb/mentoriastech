@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { TopicSelectItems } from "@/components/dashboard/admin/topic-select-items"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -324,6 +325,7 @@ export function MenteeHistoryDialog({ mentee, open, onClose }: MenteeHistoryDial
           <SessionFormFields
             form={form}
             topics={topics}
+            currentTopic={bookings.find((b) => b.id === editingId)?.mentoring_topics}
             saving={saving}
             error={error}
             autosave={autosave}
@@ -443,6 +445,7 @@ export function MenteeHistoryDialog({ mentee, open, onClose }: MenteeHistoryDial
 function SessionFormFields({
   form,
   topics,
+  currentTopic,
   saving,
   error,
   autosave,
@@ -453,6 +456,7 @@ function SessionFormFields({
 }: {
   form: SessionForm
   topics: MentoringTopic[]
+  currentTopic?: MentoringTopic | null
   saving: boolean
   error: string
   autosave: AutosaveState
@@ -505,9 +509,7 @@ function SessionFormFields({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none">Sem tema</SelectItem>
-              {topics.map((t) => (
-                <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
-              ))}
+              <TopicSelectItems topics={topics} current={currentTopic} />
             </SelectContent>
           </Select>
         </div>

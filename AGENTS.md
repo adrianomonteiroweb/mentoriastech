@@ -47,7 +47,8 @@ app/
       slots/route.ts          # GET/POST slots
       slots/[id]/route.ts     # PUT/DELETE slot
       topics/route.ts         # GET/POST topics
-      topics/[id]/route.ts    # PUT/DELETE topic
+      topics/[id]/route.ts    # PUT/DELETE topic (só admin)
+      topics/[id]/selection/route.ts # PUT mentor marca os temas que atende
       bookings/route.ts       # GET bookings com filtros
       bookings/[id]/route.ts  # PUT status (+ Google Calendar)
       jobs/[id]/route.ts      # PUT aprovar/rejeitar vaga
@@ -100,7 +101,7 @@ components/
     hr/                       # Componentes HR (job form)
 lib/
   utils.ts                    # cn() utility
-  booking/topic-catalog.ts    # Temas gratuitos, rotas da triagem e momentos (fonte única)
+  booking/topic-catalog.ts    # Carga inicial dos temas, rotas da triagem e momentos
   whatsapp.ts                 # Formatação de número WhatsApp
   google-calendar.ts          # Google Calendar API (OAuth2, criar/deletar evento)
   types/

@@ -1,4 +1,4 @@
-import type { FocusValue, StageValue } from "@/lib/booking/topic-catalog";
+import type { FocusValue, StageValue, TopicTrack } from "@/lib/booking/topic-catalog";
 import type { TopicMentorOption } from "@/lib/booking/topic-groups";
 
 // Estado unificado do stepper de booking
@@ -270,6 +270,8 @@ export interface TopicItem {
   name: string;
   category: "free" | "paid";
   description: string | null;
+  /** Gratuitas: frente de atuação */
+  track?: TopicTrack | null;
   /** For paid items: price in cents */
   amountCents?: number;
   /** For paid items: currency code (e.g. "BRL") */

@@ -2,7 +2,8 @@ import { NextResponse } from "next/server"
 import nodemailer from "nodemailer"
 import { z } from "zod"
 import { and, desc, eq, inArray, not } from "drizzle-orm"
-import { bookings, db, mentoringSlots, mentoringTopics, profiles } from "@/lib/db"
+import { bookings, db, mentoringSlots, profiles } from "@/lib/db"
+import { listTopicMentorIds } from "@/lib/db/topics"
 import { hasBookingConflict, normalizeBookingTime } from "@/lib/db/booking-conflicts"
 import { ensureMenteeProfile } from "@/lib/db/mentees"
 import { signBookingMaterialsToken } from "@/lib/auth/booking-materials-token"
@@ -59,18 +60,8 @@ async function findSlotMentorId(slotId: string | undefined) {
   return slot?.mentorId ?? null
 }
 
-async function findTopicMentorId(topicId: string | undefined) {
-  if (!isPersistedId(topicId)) return null
-  const [topic] = await db
-    .select({ mentorId: mentoringTopics.mentorId })
-    .from(mentoringTopics)
-    .where(eq(mentoringTopics.id, topicId!))
-    .limit(1)
-  return topic?.mentorId ?? null
-}
-
 /**
- * Resolve o mentor do agendamento e garante que slot e tema pertencem a ele.
+ * Resolve o mentor do agendamento e garante que o slot é dele e que ele atende o tema.
  * Ordem: mentorId enviado → mentor do slot → mentor do tema → mentor padrão.
  */
 async function resolveBookingMentor(data: {
@@ -78,18 +69,23 @@ async function resolveBookingMentor(data: {
   slotId?: string
   topicId?: string
 }): Promise<{ mentorId: string } | { error: string }> {
-  const [slotMentorId, topicMentorId] = await Promise.all([
+  const [slotMentorId, topicMentorIds] = await Promise.all([
     findSlotMentorId(data.slotId),
-    findTopicMentorId(data.topicId),
+    // null: tema de reserva do wizard, que não existe no banco.
+    isPersistedId(data.topicId) ? listTopicMentorIds(data.topicId!) : null,
   ])
 
+  if (topicMentorIds?.length === 0) {
+    return { error: "Este tema nao esta mais disponivel. Escolha outro." }
+  }
+
   const mentorId =
-    data.mentorId || slotMentorId || topicMentorId || (await getDefaultMentorId())
+    data.mentorId || slotMentorId || topicMentorIds?.[0] || (await getDefaultMentorId())
 
   if (slotMentorId && slotMentorId !== mentorId) {
     return { error: "Horario nao pertence ao mentor escolhido" }
   }
-  if (topicMentorId && topicMentorId !== mentorId) {
+  if (topicMentorIds && !topicMentorIds.includes(mentorId)) {
     return { error: "Tema nao pertence ao mentor escolhido" }
   }
 
@@ -232,6 +228,8 @@ export async function POST(request: Request) {
             and(
               eq(bookings.menteeId, mentee.id),
               eq(bookings.topicId, data.topicId!),
+              // O mesmo tema pode estar marcado com outro mentor.
+              eq(bookings.mentorId, mentorId),
               not(inArray(bookings.status, ["completed", "cancelled"])),
             ),
           )

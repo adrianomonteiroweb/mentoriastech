@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { TopicSelectItems } from "@/components/dashboard/admin/topic-select-items"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -1413,9 +1414,7 @@ export function MenteesTable({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Sem tema</SelectItem>
-                    {topics.map((t) => (
-                      <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
-                    ))}
+                    <TopicSelectItems topics={topics} />
                   </SelectContent>
                 </Select>
               </div>

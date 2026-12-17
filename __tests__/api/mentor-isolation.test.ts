@@ -81,6 +81,7 @@ vi.mock("@/lib/db", () => {
     },
     bookings: table("bookings"),
     profiles: table("profiles"),
+    mentorTopics: table("mentorTopics"),
     mentoringTopics: table("mentoringTopics"),
     mentoringSlots: table("mentoringSlots"),
     opportunities: table("opportunities"),
@@ -222,7 +223,7 @@ describe("PUT /api/admin/bookings/[id]", () => {
   it("rejeita tema de outro mentor", async () => {
     h.requireMentorAccess.mockResolvedValue(MENTOR_A)
     h.selectQueue.push([bookingOfA])
-    h.selectQueue.push([]) // isTopicOwnedBy: tema não é do mentor A
+    h.selectQueue.push([]) // isTopicOfferedBy: tema não é do mentor A
 
     const res = await bookingPUT(
       json("PUT", "http://localhost/api/admin/bookings/booking-a", {

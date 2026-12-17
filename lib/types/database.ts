@@ -151,7 +151,8 @@ export interface MentoringTopic {
   description: string | null
   is_active: boolean
   sort_order: number
-  mentor_id: string
+  track: "carreira" | "tecnico" | null
+  mentor_id: string | null
   created_at: string
 }
 

@@ -10,7 +10,7 @@ const h = vi.hoisted(() => {
   function selectChain() {
     const next = () => Promise.resolve(selectQueue.shift() ?? [])
     const b: Record<string, unknown> = {}
-    for (const m of ["from", "where", "groupBy"]) b[m] = () => b
+    for (const m of ["from", "innerJoin", "where", "groupBy"]) b[m] = () => b
     b.limit = () => next()
     b.then = (res: (v: unknown) => unknown, rej: (e: unknown) => unknown) => next().then(res, rej)
     return b
@@ -40,10 +40,12 @@ vi.mock("@/lib/db", () => {
       select: vi.fn(() => h.selectChain()),
       update: vi.fn((t: unknown) => h.writeChain("update", t)),
       insert: vi.fn((t: unknown) => h.writeChain("insert", t)),
+      delete: vi.fn((t: unknown) => h.writeChain("delete", t)),
     },
     bookings: table("bookings"),
     profiles: table("profiles"),
     userRoles: table("userRoles"),
+    mentorTopics: table("mentorTopics"),
     mentoringTopics: table("mentoringTopics"),
     mentoringSlots: table("mentoringSlots"),
     paidMentorships: table("paidMentorships"),
@@ -224,9 +226,12 @@ describe("PATCH /api/admin/mentors/[id]", () => {
       expect.objectContaining({ userId: "mentor-1", role: "mentee" }),
     )
     expect(tablesWritten("update.set")).toEqual(
-      expect.arrayContaining(["mentoringTopics", "mentoringSlots", "paidMentorships"]),
+      expect.arrayContaining(["mentoringSlots", "paidMentorships"]),
     )
-    for (const table of ["mentoringTopics", "mentoringSlots", "paidMentorships"]) {
+    // Sai só a seleção dele; o tema continua no catálogo para os outros mentores.
+    expect(tablesWritten("delete")).toContain("mentorTopics")
+    expect(tablesWritten("update.set")).not.toContain("mentoringTopics")
+    for (const table of ["mentoringSlots", "paidMentorships"]) {
       expect(valuesWritten("update.set", table)).toContainEqual(expect.objectContaining({ isActive: false }))
     }
   })

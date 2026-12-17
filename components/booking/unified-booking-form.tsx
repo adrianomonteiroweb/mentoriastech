@@ -17,6 +17,7 @@ import {
   getTopicsForFocus,
   TOPIC_CATALOG,
   type FocusValue,
+  type TopicTrack,
 } from "@/lib/booking/topic-catalog";
 import { BookingStepper } from "./booking-stepper";
 import { BookingSuccess } from "./booking-success";
@@ -61,6 +62,7 @@ interface ApiTopic {
   name: string;
   category: "free" | "paid";
   description: string | null;
+  track?: TopicTrack | null;
   mentor_id?: string | null;
   mentor_name?: string | null;
   mentor_avatar_url?: string | null;
@@ -72,7 +74,7 @@ const TOPIC_STEP = 1;
 interface UnifiedBookingFormProps {
   /** `?mentor=<id>`: mostra só os temas desse mentor */
   mentorFilterId?: string | null;
-  /** `?tema=<slug>`: abre o wizard com esse tema do catálogo já escolhido */
+  /** `?tema=<id ou slug>`: abre o wizard com esse tema já escolhido */
   topicSlug?: string | null;
 }
 
@@ -221,6 +223,7 @@ export function UnifiedBookingForm({
       name: group.name,
       category: "free" as const,
       description: group.description,
+      track: freeTopics.find((t) => t.id === group.options[0].topicId)?.track,
       mentorOptions: group.options,
     }));
     const paidItems: TopicItem[] = paidMentorships
@@ -385,7 +388,9 @@ export function UnifiedBookingForm({
     dispatch({ type: "SET_STATUS", status: "idle" });
     const topic = allTopics.find(
       (t) =>
-        t.category === "free" && findCatalogTopic(t.name)?.slug === topicSlug,
+        t.category === "free" &&
+        (findCatalogTopic(t.name)?.slug === topicSlug ||
+          t.mentorOptions?.some((option) => option.topicId === topicSlug)),
     );
     if (topic) handleSelectTopic(topic.id, topic.name, "free");
     dispatch({

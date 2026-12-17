@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { and, asc, eq, gte, inArray, lte } from "drizzle-orm"
-import { bookings, db, mentoringSlotExceptions, mentoringSlots, mentoringTopics, profiles } from "@/lib/db"
+import { bookings, db, mentoringSlotExceptions, mentoringSlots, profiles } from "@/lib/db"
+import { listOfferedTopics } from "@/lib/db/topics"
 import { expandRRuleDates } from "@/lib/rrule-utils"
 
 const DAY_NAMES = [
@@ -26,20 +27,13 @@ export async function GET(request: Request) {
     const slotFilters = [eq(mentoringSlots.isActive, true)]
     if (mentorId) slotFilters.push(eq(mentoringSlots.mentorId, mentorId))
 
-    const topicFilters = [eq(mentoringTopics.isActive, true)]
-    if (mentorId) topicFilters.push(eq(mentoringTopics.mentorId, mentorId))
-
     const [slots, topics] = await Promise.all([
       db
         .select()
         .from(mentoringSlots)
         .where(and(...slotFilters))
         .orderBy(asc(mentoringSlots.startTime)),
-      db
-        .select()
-        .from(mentoringTopics)
-        .where(and(...topicFilters))
-        .orderBy(asc(mentoringTopics.sortOrder)),
+      listOfferedTopics(mentorId),
     ])
 
     const SCHEDULE_WEEKS = 16

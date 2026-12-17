@@ -1,85 +1,74 @@
 import { NextResponse } from "next/server"
-import { and, eq } from "drizzle-orm"
-import { requireMentorAccess, getMentorId } from "@/lib/utils/auth"
-import { db, bookings, mentoringTopics } from "@/lib/db"
+import { and, eq, isNull } from "drizzle-orm"
+import { updateTopicSchema } from "@/lib/booking/topic-schema"
+import { db, mentorTopics, mentoringTopics } from "@/lib/db"
 import { toMentoringTopic } from "@/lib/db/mappers"
-import { z } from "zod"
+import { findTopicWithSameName } from "@/lib/db/topics"
+import { AuthError, requireRole } from "@/lib/utils/auth"
 
-const updateSchema = z.object({
-  name: z.string().min(2).optional(),
-  category: z.enum(["free", "paid"]).optional(),
-  description: z.string().optional(),
-  is_active: z.boolean().optional(),
-  sort_order: z.number().optional(),
-})
+type Context = { params: Promise<{ id: string }> }
 
-export async function PUT(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+function errorResponse(error: unknown) {
+  if (error instanceof AuthError) {
+    return NextResponse.json({ error: error.message }, { status: error.status })
+  }
+  console.error("[admin/topics/id] Error:", error)
+  return NextResponse.json({ error: "Erro interno" }, { status: 500 })
+}
+
+export async function PUT(request: Request, { params }: Context) {
   try {
-    const profile = await requireMentorAccess()
-    const mentorId = getMentorId(profile)
+    await requireRole("admin")
     const { id } = await params
-    const body = await request.json()
 
-    const parsed = updateSchema.safeParse(body)
+    const parsed = updateTopicSchema.safeParse(await request.json().catch(() => null))
     if (!parsed.success) {
-      return NextResponse.json({ error: "Dados invalidos" }, { status: 400 })
+      return NextResponse.json({ error: parsed.error.errors[0].message }, { status: 400 })
+    }
+    const { name, description, track, is_active } = parsed.data
+
+    if (name && (await findTopicWithSameName(name, id))) {
+      return NextResponse.json({ error: "Já existe um tema com este nome" }, { status: 409 })
     }
 
-    const updateData: Partial<typeof mentoringTopics.$inferInsert> = {}
-
-    if (parsed.data.name !== undefined) updateData.name = parsed.data.name
-    if (parsed.data.category !== undefined) updateData.category = parsed.data.category
-    if (parsed.data.description !== undefined) updateData.description = parsed.data.description
-    if (parsed.data.is_active !== undefined) updateData.isActive = parsed.data.is_active
-    if (parsed.data.sort_order !== undefined) updateData.sortOrder = parsed.data.sort_order
-
-    const ownershipFilter = profile.role === "admin"
-      ? eq(mentoringTopics.id, id)
-      : and(eq(mentoringTopics.id, id), eq(mentoringTopics.mentorId, mentorId))
-
-    const [data] = await db
+    const [updated] = await db
       .update(mentoringTopics)
-      .set(updateData)
-      .where(ownershipFilter)
+      .set({
+        ...(name !== undefined && { name }),
+        ...(description !== undefined && { description: description || null }),
+        ...(track !== undefined && { track }),
+        ...(is_active !== undefined && { isActive: is_active }),
+      })
+      .where(and(eq(mentoringTopics.id, id), isNull(mentoringTopics.archivedAt)))
       .returning()
-
-    if (!data) {
-      return NextResponse.json({ error: "Tema nao encontrado" }, { status: 404 })
+    if (!updated) {
+      return NextResponse.json({ error: "Tema não encontrado" }, { status: 404 })
     }
 
-    return NextResponse.json({ data: toMentoringTopic(data) })
+    return NextResponse.json({ data: toMentoringTopic(updated) })
   } catch (error) {
-    const status = (error as { status?: number }).status || 500
-    const message = (error as Error).message || "Erro interno"
-    return NextResponse.json({ error: message }, { status })
+    return errorResponse(error)
   }
 }
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+/** Remove do sistema, mas mantém o nome no histórico das mentorias já feitas. */
+export async function DELETE(_request: Request, { params }: Context) {
   try {
-    const profile = await requireMentorAccess()
-    const mentorId = getMentorId(profile)
+    await requireRole("admin")
     const { id } = await params
 
-    const ownershipFilter = profile.role === "admin"
-      ? eq(mentoringTopics.id, id)
-      : and(eq(mentoringTopics.id, id), eq(mentoringTopics.mentorId, mentorId))
-
-    // Zera topic_id nos bookings para evitar violação de FK
-    await db.update(bookings).set({ topicId: null }).where(eq(bookings.topicId, id))
-
-    await db.delete(mentoringTopics).where(ownershipFilter)
+    const [archived] = await db
+      .update(mentoringTopics)
+      .set({ isActive: false, archivedAt: new Date() })
+      .where(and(eq(mentoringTopics.id, id), isNull(mentoringTopics.archivedAt)))
+      .returning({ id: mentoringTopics.id })
+    if (!archived) {
+      return NextResponse.json({ error: "Tema não encontrado" }, { status: 404 })
+    }
+    await db.delete(mentorTopics).where(eq(mentorTopics.topicId, id))
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    const status = (error as { status?: number }).status || 500
-    const message = (error as Error).message || "Erro interno"
-    return NextResponse.json({ error: message }, { status })
+    return errorResponse(error)
   }
 }

@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => {
     const promise = Promise.resolve(rows)
     const builder: Record<string, unknown> = {
       from: () => builder,
+      innerJoin: () => builder,
       where: () => builder,
       orderBy: () => builder,
       then: promise.then.bind(promise),
@@ -21,7 +22,10 @@ const mocks = vi.hoisted(() => {
 vi.mock("@/lib/db", () => ({
   db: mocks.db,
   profiles: { id: "p.id", role: "p.role", fullName: "p.fullName", avatarUrl: "p.avatarUrl", bio: "p.bio", linkedinUrl: "p.linkedinUrl" },
-  mentoringTopics: { id: "t.id", name: "t.name", description: "t.description", mentorId: "t.mentorId", isActive: "t.isActive", sortOrder: "t.sortOrder" },
+  mentorTopics: {},
+  mentoringTopics: {},
+  mentoringSlots: {},
+  bookings: {},
   paidMentorships: { id: "pm.id", title: "pm.title", mentorId: "pm.mentorId", isActive: "pm.isActive", sortOrder: "pm.sortOrder" },
 }))
 
@@ -36,11 +40,14 @@ const profileRows = [
   { id: "m4", role: "mentee", fullName: "Mentorado", avatarUrl: null, bio: null, linkedinUrl: null, email: "y@private.com", whatsapp: "2" },
 ]
 const topicRows = [
-  { id: "t1", name: "Carreira", description: "Desc", mentorId: "m1" },
+  { id: "t1", name: "Carreira", description: "Desc", mentorId: "m1", track: "carreira" as const, sortOrder: 2 },
   { id: "t2", name: "Backend", description: null, mentorId: "m2" },
   { id: "t3", name: "Mentee topic", description: null, mentorId: "m4" },
 ]
 const paidRows = [{ id: "p1", title: "Mentoria intensiva", mentorId: "m1", mentorEmail: "ana@private.com" }]
+
+// listOfferedTopics devolve { topic, mentorId } por mentor que atende.
+const offeredRows = topicRows.map(({ mentorId, ...topic }) => ({ topic, mentorId }))
 
 describe("GET /api/mentors", () => {
   beforeEach(() => {
@@ -49,7 +56,7 @@ describe("GET /api/mentors", () => {
   })
 
   it("returns mentors with topics and paid mentorships, admin first", async () => {
-    mocks.queue.push(profileRows, topicRows, paidRows)
+    mocks.queue.push(profileRows, offeredRows, paidRows)
     const res = await GET()
     expect(res.status).toBe(200)
     const { mentors } = await res.json()
@@ -61,8 +68,11 @@ describe("GET /api/mentors", () => {
         avatar_url: "https://x/a.png",
         bio: "Tech lead",
         linkedin_url: "https://linkedin.com/in/ana",
-        topics: [{ id: "t1", name: "Carreira", description: "Desc" }],
+        topics: [{ id: "t1", name: "Carreira", description: "Desc", track: "carreira", sort_order: 2 }],
         paid: [{ id: "p1", title: "Mentoria intensiva" }],
+        instagram_url: null,
+        availableDays: [],
+        nextAvailableDate: null,
       },
       {
         id: "m2",
@@ -70,14 +80,17 @@ describe("GET /api/mentors", () => {
         avatar_url: null,
         bio: "Dev backend",
         linkedin_url: null,
-        topics: [{ id: "t2", name: "Backend", description: null }],
+        topics: [{ id: "t2", name: "Backend", description: null, track: null, sort_order: 0 }],
         paid: [],
+        instagram_url: null,
+        availableDays: [],
+        nextAvailableDate: null,
       },
     ])
   })
 
   it("never exposes email or whatsapp", async () => {
-    mocks.queue.push(profileRows, topicRows, paidRows)
+    mocks.queue.push(profileRows, offeredRows, paidRows)
     const res = await GET()
     const raw = await res.text()
     expect(raw).not.toMatch(/email/i)
@@ -116,7 +129,18 @@ describe("buildPublicMentors", () => {
     expect(result).toHaveLength(1)
     expect(result[0].paid).toEqual([{ id: "p9", title: "Paga" }])
     expect(Object.keys(result[0]).sort()).toEqual(
-      ["avatar_url", "bio", "id", "linkedin_url", "name", "paid", "topics"],
+      [
+        "availableDays",
+        "avatar_url",
+        "bio",
+        "id",
+        "instagram_url",
+        "linkedin_url",
+        "name",
+        "nextAvailableDate",
+        "paid",
+        "topics",
+      ],
     )
   })
 })

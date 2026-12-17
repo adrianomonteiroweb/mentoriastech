@@ -5,25 +5,39 @@ import { FAQ_ITEMS, FaqSection } from "@/components/landing/faq-section"
 import { TopicsSection } from "@/components/landing/topics-section"
 import type { PublicMentor } from "@/lib/db/public-mentors"
 
-const mentor = (...names: string[]) =>
-  ({ id: "m1", name: "Karla", topics: names.map((name) => ({ id: name, name })), paid: [] }) as unknown as PublicMentor
+const topic = (id: string, name: string, track: "carreira" | "tecnico" | null, sort_order = 0) => ({
+  id,
+  name,
+  description: null,
+  track,
+  sort_order,
+})
+const mentor = (...topics: PublicMentor["topics"]) =>
+  ({ id: "m1", name: "Karla", topics, paid: [] }) as unknown as PublicMentor
 
 describe("TopicsSection", () => {
   it("cada tema oferecido abre o wizard já no tema", () => {
+    const ia = topic("t-ia", "Desenvolvimento com IA", "tecnico")
     render(
       <TopicsSection
-        mentors={[mentor("Desenvolvimento com IA", "SOS: Sobrecarga e Organização", "Automações RPA")]}
+        // Dois mentores atendem o mesmo tema: ele aparece uma vez só.
+        mentors={[mentor(ia, topic("t-novo", "Liderança técnica", "carreira")), mentor(ia)]}
       />,
     )
     expect(screen.getByRole("link", { name: /Desenvolvimento com IA/ })).toHaveAttribute(
       "href",
       "/?tema=desenvolvimento-com-ia#booking",
     )
+    // Tema criado pelo admin, fora da carga inicial.
+    expect(screen.getByRole("link", { name: /Liderança técnica/ })).toHaveAttribute(
+      "href",
+      "/?tema=t-novo#booking",
+    )
     expect(screen.getAllByRole("listitem")).toHaveLength(2)
   })
 
-  it("some quando nenhum tema do catálogo está ativo", () => {
-    const { container } = render(<TopicsSection mentors={[mentor("Automações RPA")]} />)
+  it("some quando nenhum mentor tem tema marcado", () => {
+    const { container } = render(<TopicsSection mentors={[mentor()]} />)
     expect(container).toBeEmptyDOMElement()
   })
 })

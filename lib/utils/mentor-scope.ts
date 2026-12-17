@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm"
-import { bookings, db, mentoringSlots, mentoringTopics, opportunities } from "@/lib/db"
+import { bookings, db, mentoringSlots, mentorTopics, opportunities } from "@/lib/db"
 import { AuthError } from "@/lib/utils/auth"
 import type { Profile } from "@/lib/types/database"
 
@@ -42,9 +42,13 @@ export function canAccessBooking(profile: ScopedProfile, bookingMentorId: string
 export async function assertBookingAccess(
   profile: ScopedProfile,
   bookingId: string,
-): Promise<{ mentorId: string | null; menteeId: string | null }> {
+): Promise<{ mentorId: string | null; menteeId: string | null; topicId: string | null }> {
   const [row] = await db
-    .select({ mentorId: bookings.mentorId, menteeId: bookings.menteeId })
+    .select({
+      mentorId: bookings.mentorId,
+      menteeId: bookings.menteeId,
+      topicId: bookings.topicId,
+    })
     .from(bookings)
     .where(eq(bookings.id, bookingId))
     .limit(1)
@@ -88,11 +92,11 @@ export async function assertOpportunityAccess(
   return row
 }
 
-export async function isTopicOwnedBy(topicId: string, mentorId: string): Promise<boolean> {
+export async function isTopicOfferedBy(topicId: string, mentorId: string): Promise<boolean> {
   const [row] = await db
-    .select({ id: mentoringTopics.id })
-    .from(mentoringTopics)
-    .where(and(eq(mentoringTopics.id, topicId), eq(mentoringTopics.mentorId, mentorId)))
+    .select({ topicId: mentorTopics.topicId })
+    .from(mentorTopics)
+    .where(and(eq(mentorTopics.topicId, topicId), eq(mentorTopics.mentorId, mentorId)))
     .limit(1)
   return Boolean(row)
 }

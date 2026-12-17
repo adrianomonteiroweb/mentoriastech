@@ -7,7 +7,7 @@ import { bookingSelect } from "@/lib/db/booking-select"
 import { normalizeBookingTime } from "@/lib/db/booking-conflicts"
 import { toBooking } from "@/lib/db/mappers"
 import { requireMentorAccess } from "@/lib/utils/auth"
-import { assertBookingAccess, isTopicOwnedBy } from "@/lib/utils/mentor-scope"
+import { assertBookingAccess, isTopicOfferedBy } from "@/lib/utils/mentor-scope"
 
 const historyPayloadSchema = z.object({
   topic_id: z.string().uuid().or(z.literal("")),
@@ -42,7 +42,9 @@ export async function POST(request: Request) {
     const booking = await assertBookingAccess(admin, parsed.data.booking_id)
     if (
       parsed.data.payload.topic_id &&
-      (!booking.mentorId || !(await isTopicOwnedBy(parsed.data.payload.topic_id, booking.mentorId)))
+      // Manter o tema original é sempre permitido, mesmo que ele já tenha saído do ar.
+      parsed.data.payload.topic_id !== booking.topicId &&
+      (!booking.mentorId || !(await isTopicOfferedBy(parsed.data.payload.topic_id, booking.mentorId)))
     ) {
       return NextResponse.json({ error: "Tema invalido para este mentor" }, { status: 400 })
     }

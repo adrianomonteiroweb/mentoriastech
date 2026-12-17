@@ -7,6 +7,7 @@ import { drizzle } from "drizzle-orm/neon-http"
 import {
   profiles,
   mentoringSlots,
+  mentorTopics,
   mentoringTopics,
   contentCategories,
   contentItems,
@@ -58,16 +59,22 @@ async function main() {
   // -----------------------------------------------------------------------------
   // 3. Mentoring topics
   // -----------------------------------------------------------------------------
-  if (admin) {
-    await db.insert(mentoringTopics).values(
+  const insertedTopics = await db
+    .insert(mentoringTopics)
+    .values(
       TOPIC_CATALOG.map((topic, index) => ({
         name: topic.name,
         description: topic.description,
+        track: topic.track,
         category: "free" as const,
         sortOrder: index + 1,
-        mentorId: admin.id,
       })),
     )
+    .returning({ id: mentoringTopics.id })
+  if (admin) {
+    await db
+      .insert(mentorTopics)
+      .values(insertedTopics.map((topic) => ({ mentorId: admin.id, topicId: topic.id })))
   }
   console.log("✓ 8 mentoring topics")
 

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { TopicSelectItems } from "@/components/dashboard/admin/topic-select-items"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -379,11 +380,7 @@ export function CompleteBookingDialog({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">Sem tema</SelectItem>
-                      {topics.map((topic) => (
-                        <SelectItem key={topic.id} value={topic.id}>
-                          {topic.name}
-                        </SelectItem>
-                      ))}
+                      <TopicSelectItems topics={topics} />
                     </SelectContent>
                   </Select>
                 </div>

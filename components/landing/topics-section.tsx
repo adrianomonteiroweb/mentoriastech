@@ -3,7 +3,6 @@ import { ChevronRight } from "lucide-react";
 import { TopicIcon } from "@/components/booking/topic-icon";
 import {
   findCatalogTopic,
-  TOPIC_CATALOG,
   TRACK_LABELS,
   type TopicTrack,
 } from "@/lib/booking/topic-catalog";
@@ -13,15 +12,15 @@ const TRACKS: TopicTrack[] = ["carreira", "tecnico"];
 
 /** Temas gratuitos por frente de atuação. Cada card abre o wizard já no tema. */
 export function TopicsSection({ mentors }: { mentors: PublicMentor[] }) {
-  // Só aparece o que algum mentor oferece hoje: nenhum card leva a um beco sem saída.
-  const offered = new Set(
-    mentors.flatMap((mentor) =>
-      mentor.topics.map((topic) => findCatalogTopic(topic.name)?.slug),
-    ),
-  );
+  // O mesmo tema vem uma vez por mentor que o atende.
+  const offered = Array.from(
+    new Map(
+      mentors.flatMap((mentor) => mentor.topics).map((topic) => [topic.id, topic]),
+    ).values(),
+  ).sort((a, b) => a.sort_order - b.sort_order);
   const tracks = TRACKS.map((track) => ({
     track,
-    topics: TOPIC_CATALOG.filter((topic) => topic.track === track && offered.has(topic.slug)),
+    topics: offered.filter((topic) => topic.track === track),
   })).filter(({ topics }) => topics.length > 0);
 
   if (tracks.length === 0) return null;
@@ -51,9 +50,9 @@ export function TopicsSection({ mentors }: { mentors: PublicMentor[] }) {
             </h3>
             <ul className="divide-y divide-border">
               {topics.map((topic) => (
-                <li key={topic.slug}>
+                <li key={topic.id}>
                   <Link
-                    href={`/?tema=${topic.slug}#booking`}
+                    href={`/?tema=${findCatalogTopic(topic.name)?.slug ?? topic.id}#booking`}
                     className="group flex gap-3 rounded-lg py-4"
                   >
                     <TopicIcon name={topic.name} className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
@@ -61,9 +60,11 @@ export function TopicsSection({ mentors }: { mentors: PublicMentor[] }) {
                       <span className="block font-semibold leading-snug text-foreground group-hover:text-primary">
                         {topic.name}
                       </span>
-                      <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground sm:line-clamp-none">
-                        {topic.description}
-                      </span>
+                      {topic.description && (
+                        <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground sm:line-clamp-none">
+                          {topic.description}
+                        </span>
+                      )}
                     </span>
                     <ChevronRight
                       className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground"

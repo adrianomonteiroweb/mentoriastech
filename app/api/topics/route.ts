@@ -1,21 +1,15 @@
 import { NextResponse } from "next/server"
-import { and, asc, eq, inArray } from "drizzle-orm"
-import { db, mentoringTopics, profiles } from "@/lib/db"
+import { inArray } from "drizzle-orm"
+import { db, profiles } from "@/lib/db"
 import { toMentoringTopic } from "@/lib/db/mappers"
+import { listOfferedTopics } from "@/lib/db/topics"
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
     const mentorId = searchParams.get("mentorId")
 
-    const filters = [eq(mentoringTopics.isActive, true)]
-    if (mentorId) filters.push(eq(mentoringTopics.mentorId, mentorId))
-
-    const topics = await db
-      .select()
-      .from(mentoringTopics)
-      .where(and(...filters))
-      .orderBy(asc(mentoringTopics.sortOrder))
+    const topics = await listOfferedTopics(mentorId)
 
     const mentorIds = Array.from(new Set(topics.map((topic) => topic.mentorId)))
     // Só nome e foto do mentor — nunca email/whatsapp.

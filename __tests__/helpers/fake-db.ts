@@ -8,7 +8,7 @@ const dialect = new PgDialect()
 /**
  * Banco em memória para testar rotas com as condições reais do Drizzle: o WHERE é
  * convertido em SQL e avaliado, então esquecer um filtro de dono faz o teste falhar.
- * Cobre só o que estas rotas usam: igualdades com AND e "vazio ou nulo".
+ * Cobre só o que estas rotas usam: igualdades, IN e IS NULL ligados por AND.
  */
 function createFakeDb() {
   const tables = new Map<string, Row[]>()
@@ -30,6 +30,15 @@ function createFakeDb() {
         checks.push((row) => !row[keyByColumn.get(column)!])
         return ""
       })
+      .replace(/"\w+"\."(\w+)" in \(([^)]*)\)/g, (_match, column, list: string) => {
+        const allowed = Array.from(list.matchAll(/\$(\d+)/g), ([, n]) => query.params[Number(n) - 1])
+        checks.push((row) => allowed.includes(row[keyByColumn.get(column)!]))
+        return ""
+      })
+      .replace(/"\w+"\."(\w+)" is null/g, (_match, column) => {
+        checks.push((row) => row[keyByColumn.get(column)!] == null)
+        return ""
+      })
       .replace(/"\w+"\."(\w+)" = \$(\d+)/g, (_match, column, index) => {
         const expected = query.params[Number(index) - 1]
         checks.push((row) => row[keyByColumn.get(column)!] === expected)
@@ -46,6 +55,7 @@ function createFakeDb() {
       orderBy: () => builder,
       limit: (max: number) => thenable(() => run().slice(0, max)),
       returning: () => thenable(run),
+      onConflictDoNothing: () => builder,
       then: (resolve: (rows: Row[]) => unknown, reject?: (error: unknown) => unknown) =>
         Promise.resolve().then(run).then(resolve, reject),
     }
@@ -60,9 +70,18 @@ function createFakeDb() {
             const found = rowsOf(table).filter(matcher(table, where))
             // count() é a única agregação usada.
             if (fields && "total" in fields) return [{ total: found.length }]
+            if (fields && "last" in fields) {
+              return [{ last: Math.max(0, ...found.map((row) => Number(row.sortOrder))) }]
+            }
             if (!fields) return found.map((row) => ({ ...row }))
             return found.map((row) =>
-              Object.fromEntries(Object.keys(fields).map((key) => [key, row[key]])),
+              Object.fromEntries(
+                // A chave pode ter outro nome que a coluna: { name: profiles.fullName }.
+                Object.entries(fields).map(([key, column]) => [
+                  key,
+                  row[Object.entries(getTableColumns(table)).find(([, c]) => c === column)?.[0] ?? key],
+                ]),
+              ),
             )
           })
         return Object.assign(query(), { where: query })
@@ -74,6 +93,15 @@ function createFakeDb() {
           const row = { id: `new-${rowsOf(table).length + 1}`, createdAt: new Date(), ...value }
           rowsOf(table).push(row)
           return [row]
+        }),
+    }),
+    delete: (table: Table) => ({
+      where: (where: SQL) =>
+        thenable(() => {
+          const rows = rowsOf(table)
+          const removed = rows.filter(matcher(table, where))
+          tables.set(getTableName(table), rows.filter((row) => !removed.includes(row)))
+          return removed
         }),
     }),
     update: (table: Table) => ({

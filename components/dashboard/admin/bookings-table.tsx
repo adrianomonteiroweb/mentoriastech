@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { TopicSelectItems } from "@/components/dashboard/admin/topic-select-items"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -1012,11 +1013,7 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Sem tema</SelectItem>
-                    {topics.map((topic) => (
-                      <SelectItem key={topic.id} value={topic.id}>
-                        {topic.name}
-                      </SelectItem>
-                    ))}
+                    <TopicSelectItems topics={topics} current={editingBooking?.mentoring_topics} />
                   </SelectContent>
                 </Select>
               </div>

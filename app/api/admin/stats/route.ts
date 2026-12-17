@@ -10,6 +10,7 @@ import {
   db,
   jobActions,
   jobs,
+  mentorTopics,
   mentoringTopics,
   pageEvents,
   pageShares,
@@ -301,9 +302,10 @@ export async function GET(request: Request) {
         category: mentoringTopics.category,
         bookingCount: count(bookings.id),
       })
-      .from(mentoringTopics)
+      .from(mentorTopics)
+      .innerJoin(mentoringTopics, eq(mentorTopics.topicId, mentoringTopics.id))
       .leftJoin(bookings, and(eq(bookings.topicId, mentoringTopics.id), mentorFilter))
-      .where(and(eq(mentoringTopics.isActive, true), eq(mentoringTopics.mentorId, filterMentorId)))
+      .where(and(eq(mentoringTopics.isActive, true), eq(mentorTopics.mentorId, filterMentorId)))
       .groupBy(mentoringTopics.id, mentoringTopics.name, mentoringTopics.category)
       .orderBy(desc(count(bookings.id)))
 

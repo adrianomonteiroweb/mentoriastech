@@ -1,15 +1,16 @@
 import bcrypt from "bcryptjs"
-import { and, count, eq, inArray } from "drizzle-orm"
+import { count, eq, inArray } from "drizzle-orm"
 import { z } from "zod"
 import {
   bookings,
   db,
   mentoringSlots,
-  mentoringTopics,
+  mentorTopics,
   paidMentorships,
   profiles,
   userRoles,
 } from "@/lib/db"
+import { countActiveTopicsByMentor } from "@/lib/db/topics"
 import { AuthError } from "@/lib/utils/auth"
 
 // Gestão de contas de mentores feita pelo admin em /admin/mentors.
@@ -73,22 +74,17 @@ export async function listMentorAccounts(): Promise<MentorAccount[]> {
     .where(inArray(profiles.role, ["admin", "mentor"]))
 
   const ids = rows.map((r) => r.id)
-  const [topicCounts, bookingCounts] = ids.length
+  const [topicsBy, bookingCounts] = ids.length
     ? await Promise.all([
-        db
-          .select({ mentorId: mentoringTopics.mentorId, total: count() })
-          .from(mentoringTopics)
-          .where(and(inArray(mentoringTopics.mentorId, ids), eq(mentoringTopics.isActive, true)))
-          .groupBy(mentoringTopics.mentorId),
+        countActiveTopicsByMentor(),
         db
           .select({ mentorId: bookings.mentorId, total: count() })
           .from(bookings)
           .where(inArray(bookings.mentorId, ids))
           .groupBy(bookings.mentorId),
       ])
-    : [[], []]
+    : [new Map<string, number>(), []]
 
-  const topicsBy = new Map(topicCounts.map((t) => [t.mentorId, Number(t.total)]))
   const bookingsBy = new Map(bookingCounts.map((b) => [b.mentorId, Number(b.total)]))
 
   return rows.map((r) => ({
@@ -196,7 +192,8 @@ export async function updateMentorAccount(
 
   if (input.active === false && target.role === "mentor") {
     await setRole(targetId, "mentee", adminId)
-    await db.update(mentoringTopics).set({ isActive: false }).where(eq(mentoringTopics.mentorId, targetId))
+    // O tema é do catálogo e pode ter outros mentores: sai só a seleção dele.
+    await db.delete(mentorTopics).where(eq(mentorTopics.mentorId, targetId))
     await db.update(mentoringSlots).set({ isActive: false }).where(eq(mentoringSlots.mentorId, targetId))
     await db
       .update(paidMentorships)

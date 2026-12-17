@@ -283,6 +283,7 @@ export function toMentoringTopic(row: DbMentoringTopic): MentoringTopic {
     description: row.description,
     is_active: row.isActive,
     sort_order: row.sortOrder,
+    track: row.track,
     mentor_id: row.mentorId,
     created_at: toIso(row.createdAt) || "",
   }
