@@ -75,6 +75,9 @@ interface NewBookingToMentorParams {
   bookingType: string
   notes?: string
   sessionDate?: string
+  /** Respostas da triagem */
+  stage?: string
+  goal?: string
 }
 
 export function newBookingToMentorEmail(params: NewBookingToMentorParams) {
@@ -105,6 +108,13 @@ export function newBookingToMentorEmail(params: NewBookingToMentorParams) {
     { label: "Dia", value: safeDay },
     { label: "Horário", value: escapeHtml(formatTimeWithTimezone(params.sessionDate, params.time, params.whatsapp)) },
   ]
+
+  if (params.stage) {
+    rows.push({ label: "Momento atual", value: escapeHtml(params.stage) })
+  }
+  if (params.goal) {
+    rows.push({ label: "Objetivo", value: escapeHtml(params.goal) })
+  }
 
   if (params.notes) {
     rows.push({ label: "Observações", value: escapeHtml(params.notes) })

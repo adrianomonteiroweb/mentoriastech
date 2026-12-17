@@ -30,31 +30,27 @@ export function StepNavigation({
         <Button
           type="button"
           variant="ghost"
-          size="sm"
           onClick={onBack}
           disabled={loading}
-          className="gap-1.5"
+          className="min-h-12 gap-1.5 px-3"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Voltar
         </Button>
       )}
 
-      <div className="flex-1" />
-
       <Button
         type="button"
-        size="sm"
         onClick={onNext}
         disabled={!canGoNext || loading}
-        className="gap-1.5"
+        className="min-h-12 flex-1 gap-1.5 rounded-xl text-base font-semibold sm:ml-auto sm:flex-none sm:px-8"
       >
         {loading ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         ) : isLast ? (
-          <Send className="h-3.5 w-3.5" />
+          <Send className="h-4 w-4" aria-hidden="true" />
         ) : (
-          <ArrowRight className="h-3.5 w-3.5" />
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         )}
         {loading ? "Enviando..." : isLast ? submitLabel : (nextLabel || "Próximo")}
       </Button>

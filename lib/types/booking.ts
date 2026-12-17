@@ -1,3 +1,4 @@
+import type { FocusValue, StageValue } from "@/lib/booking/topic-catalog";
 import type { TopicMentorOption } from "@/lib/booking/topic-groups";
 
 // Estado unificado do stepper de booking
@@ -5,6 +6,10 @@ export interface UnifiedBookingState {
   step: number;
   direction: "forward" | "backward";
   mentoringType: "free" | "paid" | "private";
+  // Triagem
+  focus: FocusValue;
+  menteeStage: StageValue;
+  menteeGoal: string;
   topicId: string;
   topicName: string;
   mentorId: string;
@@ -38,6 +43,9 @@ export type BookingAction =
       type: "SET_MENTORING_TYPE";
       mentoringType: UnifiedBookingState["mentoringType"];
     }
+  | { type: "SET_FOCUS"; focus: FocusValue }
+  | { type: "SET_STAGE"; menteeStage: StageValue }
+  | { type: "SET_GOAL"; menteeGoal: string }
   | { type: "SET_TOPIC"; topicId: string; topicName: string }
   | { type: "SET_MENTOR"; mentorId: string; mentorName: string }
   | {
@@ -89,6 +97,9 @@ export const initialBookingState: UnifiedBookingState = {
   step: 0,
   direction: "forward",
   mentoringType: "free",
+  focus: "",
+  menteeStage: "",
+  menteeGoal: "",
   topicId: "",
   topicName: "",
   mentorId: "",
@@ -142,6 +153,22 @@ export function bookingReducer(
         customDate: "",
         customTime: "",
       };
+    case "SET_FOCUS":
+      // Outra rota mostra outros temas: a escolha anterior deixa de valer.
+      return {
+        ...state,
+        focus: action.focus,
+        mentoringType: "free",
+        topicId: "",
+        topicName: "",
+        mentorId: "",
+        mentorName: "",
+        ...EMPTY_SLOT,
+      };
+    case "SET_STAGE":
+      return { ...state, menteeStage: action.menteeStage };
+    case "SET_GOAL":
+      return { ...state, menteeGoal: action.menteeGoal };
     case "SET_TOPIC":
       // Trocar de tema invalida o mentor e o horário escolhidos antes.
       return {
@@ -260,53 +287,49 @@ export interface TopicItem {
 // Steps config — lista de chaves derivada do tipo e da necessidade de
 // escolher mentor (só quando o tema tem mais de um mentor).
 export type BookingStepKey =
+  | "focus"
   | "topic"
   | "mentor"
+  | "stage"
   | "datetime"
   | "contact"
   | "review"
   | "payment";
 
-export function getSteps(
-  mentoringType?: UnifiedBookingState["mentoringType"],
+export interface StepOptions {
+  mentoringType?: UnifiedBookingState["mentoringType"];
+  needsMentor?: boolean;
+}
+
+export function getSteps({
+  mentoringType = "free",
   needsMentor = false,
-): BookingStepKey[] {
-  const isPaid = mentoringType === "paid";
+}: StepOptions = {}): BookingStepKey[] {
+  if (mentoringType === "paid") {
+    return ["focus", "topic", "datetime", "contact", "payment"];
+  }
   return [
+    "focus",
     "topic",
-    ...(needsMentor && !isPaid ? (["mentor"] as const) : []),
+    ...(needsMentor ? (["mentor"] as const) : []),
+    "stage",
     "datetime",
     "contact",
-    isPaid ? "payment" : "review",
+    "review",
   ];
 }
 
 const STEP_LABEL_BY_KEY: Record<BookingStepKey, string> = {
+  focus: "Foco",
   topic: "Tema",
   mentor: "Mentor",
+  stage: "Seu momento",
   datetime: "Data e horário",
   contact: "Seus dados",
   review: "Confirmação",
   payment: "Pagamento",
 };
 
-export function getStepLabels(
-  mentoringType?: UnifiedBookingState["mentoringType"],
-  needsMentor = false,
-): string[] {
-  return getSteps(mentoringType, needsMentor).map((key) =>
-    key === "datetime" && mentoringType === "paid"
-      ? "Horário"
-      : STEP_LABEL_BY_KEY[key],
-  );
-}
-
-/** @deprecated Use getStepLabels(mentoringType) instead */
-export const STEP_LABELS: readonly string[] = getStepLabels("free");
-
-export function getTotalSteps(
-  mentoringType?: UnifiedBookingState["mentoringType"],
-  needsMentor = false,
-): number {
-  return getSteps(mentoringType, needsMentor).length;
+export function getStepLabels(options: StepOptions = {}): string[] {
+  return getSteps(options).map((key) => STEP_LABEL_BY_KEY[key]);
 }

@@ -9,6 +9,7 @@ import {
 import { hasBookingConflict, normalizeBookingTime } from "@/lib/db/booking-conflicts"
 import { toBooking } from "@/lib/db/mappers"
 import { normalizeMentorshipChecklistSnapshot } from "@/lib/mentorship-checklist"
+import { getSessionMinutes } from "@/lib/booking/session-duration"
 import { sendBookingStatusEmail } from "@/lib/booking-notifications"
 import {
   CALENDAR_NO_MENTOR_MESSAGE,
@@ -188,6 +189,7 @@ export async function PUT(
             date: nextSessionDate,
             time: nextStartTime.substring(0, 5),
             attendeeEmail: menteeEmail,
+            durationMinutes: getSessionMinutes(row.booking.bookingType),
           })
 
           if (event) {

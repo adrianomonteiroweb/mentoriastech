@@ -2,6 +2,7 @@
 
 import { CalendarCheck, Clock, ExternalLink, Video } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
+import { EloMascot } from "@/components/elo-mascot"
 import { StatusIndicator } from "./status-indicator"
 import type { BookingStatus } from "@/lib/types/database"
 
@@ -106,12 +107,12 @@ export function NoUpcomingSession() {
       </h2>
       <Card className="border-dashed">
         <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-          <CalendarCheck className="h-8 w-8 text-muted-foreground/50" aria-hidden="true" />
+          <EloMascot pose="vazio" height={120} />
           <p className="text-base text-muted-foreground">
             Nenhuma mentoria agendada no momento.
           </p>
           <a
-            href="/"
+            href="/#booking"
             className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 min-h-[48px] text-base font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
           >
             Agendar mentoria

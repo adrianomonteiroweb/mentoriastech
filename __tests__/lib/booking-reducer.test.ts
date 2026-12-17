@@ -4,8 +4,6 @@ import {
   initialBookingState,
   getSteps,
   getStepLabels,
-  getTotalSteps,
-  STEP_LABELS,
 } from "@/lib/types/booking";
 
 describe("bookingReducer", () => {
@@ -244,52 +242,75 @@ describe("bookingReducer", () => {
   });
 });
 
+describe("triagem", () => {
+  it("SET_FOCUS limpa tema, mentor e horário e volta ao fluxo gratuito", () => {
+    const state = bookingReducer(
+      {
+        ...initialBookingState,
+        mentoringType: "paid",
+        topicId: "t1",
+        topicName: "Tema",
+        mentorId: "m1",
+        slotId: "s1",
+        name: "Maria",
+      },
+      { type: "SET_FOCUS", focus: "carreira" },
+    );
+    expect(state).toMatchObject({
+      focus: "carreira",
+      mentoringType: "free",
+      topicId: "",
+      mentorId: "",
+      slotId: "",
+      name: "Maria",
+    });
+  });
+
+  it("guarda momento e objetivo mesmo quando o tema muda", () => {
+    let state = bookingReducer(initialBookingState, {
+      type: "SET_STAGE",
+      menteeStage: "transicao",
+    });
+    state = bookingReducer(state, { type: "SET_GOAL", menteeGoal: "Escolher um caminho" });
+    state = bookingReducer(state, { type: "SET_TOPIC", topicId: "t2", topicName: "Outro" });
+    expect(state.menteeStage).toBe("transicao");
+    expect(state.menteeGoal).toBe("Escolher um caminho");
+  });
+});
+
 describe("step config helpers", () => {
-  it("free flow without mentor choice has 4 steps", () => {
-    expect(getSteps("free")).toEqual(["topic", "datetime", "contact", "review"]);
-    expect(getTotalSteps("free")).toBe(4);
-    expect(getTotalSteps("private")).toBe(4);
+  it("free flow asks focus, topic and stage before the schedule", () => {
+    expect(getSteps()).toEqual(["focus", "topic", "stage", "datetime", "contact", "review"]);
   });
 
   it("free flow with more than one mentor adds the mentor step", () => {
-    expect(getSteps("free", true)).toEqual([
+    expect(getSteps({ needsMentor: true })).toEqual([
+      "focus",
       "topic",
       "mentor",
+      "stage",
       "datetime",
       "contact",
       "review",
     ]);
-    expect(getTotalSteps("free", true)).toBe(5);
-    expect(getStepLabels("free", true)).toEqual([
+    expect(getStepLabels({ needsMentor: true })).toEqual([
+      "Foco",
       "Tema",
       "Mentor",
+      "Seu momento",
       "Data e horário",
       "Seus dados",
       "Confirmação",
     ]);
   });
 
-  it("paid flow never has a mentor step", () => {
-    expect(getSteps("paid", true)).toEqual([
+  it("paid flow never has mentor or stage steps", () => {
+    expect(getSteps({ mentoringType: "paid", needsMentor: true })).toEqual([
+      "focus",
       "topic",
       "datetime",
       "contact",
       "payment",
     ]);
-    expect(getTotalSteps("paid")).toBe(4);
-  });
-
-  it("free flow should return free step labels", () => {
-    expect(getStepLabels("free")).toEqual(STEP_LABELS);
-    expect(getStepLabels("private")).toEqual(STEP_LABELS);
-  });
-
-  it("paid flow should return paid step labels", () => {
-    const paidLabels = getStepLabels("paid");
-    expect(paidLabels).toEqual(["Tema", "Horário", "Seus dados", "Pagamento"]);
-  });
-
-  it("STEP_LABELS (free) should end with Confirmação", () => {
-    expect(STEP_LABELS[STEP_LABELS.length - 1]).toBe("Confirmação");
   });
 });

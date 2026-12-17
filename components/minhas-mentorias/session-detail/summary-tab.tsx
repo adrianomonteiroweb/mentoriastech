@@ -1,4 +1,5 @@
 import { CalendarDays, Clock, Tag, Video, ExternalLink } from "lucide-react"
+import { BookingMaterials } from "./booking-materials"
 import { StatusIndicator } from "@/components/minhas-mentorias/status-indicator"
 import type { MenteeBookingItem } from "@/lib/db/mentee-bookings"
 import type { BookingStatus } from "@/lib/types/database"
@@ -81,6 +82,8 @@ export function SummaryTab({ booking }: SummaryTabProps) {
           <ExternalLink className="h-4 w-4" aria-hidden="true" />
         </a>
       )}
+
+      <BookingMaterials booking={booking} />
 
       {booking.mentorshipChecklist && booking.mentorshipChecklist.length > 0 && (
         <div className="flex flex-col gap-2">

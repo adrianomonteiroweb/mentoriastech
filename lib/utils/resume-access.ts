@@ -5,19 +5,21 @@ import { getPrivateFile } from "@/lib/utils/upload"
 const RESUME_DOWNLOAD_TTL_SECONDS = 5 * 60
 const RESUME_STORAGE_PREFIX = "private/resumes/"
 
+type ResumeScope = "self" | "admin" | "hr" | "mentor"
+
 interface SignedResumeInput {
   requestUrl: string
   profileId: string
   pathname: string
   signedBy: string
-  scope: "self" | "admin" | "hr"
+  scope: ResumeScope
 }
 
 interface VerifiedResumeDownload {
   profileId: string
   pathname: string
   signedBy: string
-  scope: "self" | "admin" | "hr"
+  scope: ResumeScope
 }
 
 function getSigningSecret() {
@@ -49,11 +51,18 @@ function buildPayload({
 }
 
 function isValidScope(scope: string): scope is VerifiedResumeDownload["scope"] {
-  return scope === "self" || scope === "admin" || scope === "hr"
+  return ["self", "admin", "hr", "mentor"].includes(scope)
 }
 
 export function isProtectedResumePath(value: string | null | undefined) {
   return Boolean(value && value.startsWith(RESUME_STORAGE_PREFIX))
+}
+
+/** Caminho do PDF do LinkedIn no blob, ou null quando ausente ou inválido. */
+export function usableLinkedinPdfPathname(url: string | null | undefined): string | null {
+  if (!url) return null
+  if (!url.startsWith("private/linkedin/")) return null
+  return url
 }
 
 export function isLegacyPublicResumeUrl(value: string | null | undefined) {
@@ -138,7 +147,7 @@ export function verifySignedResumeDownload(
   return { profileId, pathname, signedBy, scope }
 }
 
-export async function streamPrivateResume(pathname: string) {
+export async function streamPrivateResume(pathname: string, filename = "curriculo.pdf") {
   const result = await getPrivateFile(pathname)
 
   if (!result || result.statusCode === 304 || !result.stream) {
@@ -154,7 +163,7 @@ export async function streamPrivateResume(pathname: string) {
   return new Response(result.stream, {
     headers: {
       "Cache-Control": "no-store",
-      "Content-Disposition": 'attachment; filename="curriculo.pdf"',
+      "Content-Disposition": `attachment; filename="${filename}"`,
       "Content-Type": contentType,
       "X-Content-Type-Options": "nosniff",
     },

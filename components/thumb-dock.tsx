@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Briefcase, Globe } from "lucide-react";
+import { ArrowRight, Briefcase, LayoutGrid } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { trackPageEvent } from "@/lib/track-page";
@@ -12,8 +12,8 @@ import { trackPageEvent } from "@/lib/track-page";
  * o formulário. Oculto em telas grandes (lg:hidden), onde não há polegar.
  */
 const NAV = [
-  { label: "Vagas BR", href: "/jobs?scope=national", icon: Briefcase },
-  { label: "Vagas Global", href: "/jobs?scope=international", icon: Globe },
+  { label: "Vagas", href: "/jobs", icon: Briefcase },
+  { label: "Temas", href: "/#temas", icon: LayoutGrid },
 ];
 
 export function ThumbDock() {
@@ -51,8 +51,8 @@ export function ThumbDock() {
               onClick={() => trackPageEvent("click", "dock_nav")}
               className="flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
-              <item.icon className="h-5 w-5 shrink-0" />
-              <span className="text-[10px] font-medium leading-none">
+              <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="text-xs font-medium leading-none">
                 {item.label}
               </span>
             </Link>
@@ -62,8 +62,8 @@ export function ThumbDock() {
             onClick={() => trackPageEvent("click", "dock_cta")}
             className="flex min-h-12 flex-[2.2] items-center justify-center gap-1.5 rounded-xl bg-primary px-2.5 text-center text-sm font-semibold leading-tight text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
           >
-            Solicitar Mentoria
-            <ArrowRight className="h-4 w-4 shrink-0" />
+            Agendar mentoria
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </a>
         </nav>
       </div>

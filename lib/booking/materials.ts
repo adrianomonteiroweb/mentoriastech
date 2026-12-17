@@ -1,6 +1,6 @@
 import { and, count, eq, isNull, or } from "drizzle-orm"
 import { z } from "zod"
-import { db, opportunityResumes, profiles } from "@/lib/db"
+import { bookings, db, opportunityResumes, profiles } from "@/lib/db"
 import { MAX_MATERIALS_RESUME_SIZE } from "@/lib/booking/materials-rules"
 import { githubLinkSchema, linkedinLinkSchema, portfolioLinkSchema } from "@/lib/utils/links"
 import { addMenteeResume } from "@/lib/utils/mentee-resume"
@@ -36,13 +36,23 @@ function textField(formData: FormData, name: string) {
 }
 
 /**
- * Salva no perfil os materiais enviados logo após a solicitação, sem login.
+ * Salva os materiais enviados logo após a solicitação, sem login.
  *
- * O e-mail da solicitação não é verificado, então nada existente é sobrescrito:
- * links só preenchem campos vazios de mentorados e o currículo só vira padrão
- * quando não há outro. Retorna os links que não foram salvos por esse motivo.
+ * Na mentoria fica exatamente o que foi enviado para ela: é o que o mentor
+ * escolhido vê. Já no perfil nada existente é sobrescrito, porque o e-mail da
+ * solicitação não é verificado: links só preenchem campos vazios de mentorados e
+ * o currículo só vira padrão quando não há outro. Retorna os links que não foram
+ * para o perfil por esse motivo.
  */
-export async function saveProfileMaterials(profileId: string, formData: FormData) {
+export async function saveBookingMaterials({
+  profileId,
+  bookingId,
+  formData,
+}: {
+  profileId: string
+  bookingId: string | null
+  formData: FormData
+}) {
   const parsed = linksSchema.safeParse({
     linkedin: textField(formData, "linkedin"),
     github: textField(formData, "github"),
@@ -68,6 +78,17 @@ export async function saveProfileMaterials(profileId: string, formData: FormData
   if (!profile) throw new MaterialsError("Solicitação não encontrada.", 404)
   const isMentee = profile.role === "mentee"
 
+  if (bookingId) {
+    const [booking] = await db
+      .select({ id: bookings.id })
+      .from(bookings)
+      .where(and(eq(bookings.id, bookingId), eq(bookings.menteeId, profileId)))
+      .limit(1)
+    if (!booking) throw new MaterialsError("Solicitação não encontrada.", 404)
+  }
+
+  let resumeId: string | null = null
+
   // Currículo primeiro: se falhar, nada foi salvo e o reenvio é seguro.
   if (resume) {
     if (resume.size > MAX_MATERIALS_RESUME_SIZE) {
@@ -86,11 +107,26 @@ export async function saveProfileMaterials(profileId: string, formData: FormData
       )
     }
 
-    await addMenteeResume({
+    const saved = await addMenteeResume({
       file: resume,
       profileId,
       makeDefault: isMentee && total === 0 && !profile.resumeUrl,
     })
+    resumeId = saved.resume.id
+  }
+
+  if (bookingId) {
+    // Só os campos enviados: um segundo envio complementa o primeiro.
+    await db
+      .update(bookings)
+      .set({
+        ...(links.linkedin && { linkedinUrl: links.linkedin }),
+        ...(links.github && { githubUrl: links.github }),
+        ...(links.portfolio && { portfolioUrl: links.portfolio }),
+        ...(resumeId && { resumeId }),
+        updatedAt: new Date(),
+      })
+      .where(eq(bookings.id, bookingId))
   }
 
   const skippedLinks: string[] = []

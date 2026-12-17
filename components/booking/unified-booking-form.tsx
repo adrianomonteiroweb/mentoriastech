@@ -11,8 +11,17 @@ import {
   type TopicItem,
 } from "@/lib/types/booking";
 import { groupTopicsByName } from "@/lib/booking/topic-groups";
+import {
+  findCatalogTopic,
+  getSuggestedTopicSlug,
+  getTopicsForFocus,
+  TOPIC_CATALOG,
+  type FocusValue,
+} from "@/lib/booking/topic-catalog";
 import { BookingStepper } from "./booking-stepper";
 import { BookingSuccess } from "./booking-success";
+import { FocusStep } from "./steps/focus-step";
+import { StageStep } from "./steps/stage-step";
 import { TopicStep } from "./steps/topic-step";
 import { DateTimeStep } from "./steps/datetime-step";
 import { ContactStep } from "./steps/contact-step";
@@ -24,39 +33,12 @@ import { trackPageEvent } from "@/lib/track-page";
 
 // Fallback topics keep the form readable when topic loading fails.
 // Time slots must come from /api/schedule so occupied dates are never offered.
-const FALLBACK_TOPICS: TopicItem[] = [
-  {
-    id: "f1",
-    name: "Programação para outras profissões",
-    category: "free",
-    description: null,
-  },
-  {
-    id: "f2",
-    name: "Carreira em programação",
-    category: "free",
-    description: null,
-  },
-  {
-    id: "f3",
-    name: "Preparação para entrevistas",
-    category: "free",
-    description: null,
-  },
-  {
-    id: "f4",
-    name: "Busca de oportunidades",
-    category: "free",
-    description: null,
-  },
-  {
-    id: "f5",
-    name: "Desenvolvimento Web",
-    category: "free",
-    description: null,
-  },
-  { id: "f6", name: "Automações RPA", category: "free", description: null },
-];
+const FALLBACK_TOPICS: TopicItem[] = TOPIC_CATALOG.map((topic) => ({
+  id: `catalog-${topic.slug}`,
+  name: topic.name,
+  category: "free",
+  description: topic.description,
+}));
 
 // Tracking best-effort de mentorias pagas (visualização/clique).
 // Falhas nunca devem quebrar o fluxo de agendamento.
@@ -84,14 +66,19 @@ interface ApiTopic {
   mentor_avatar_url?: string | null;
 }
 
+// "Tema" é sempre a segunda etapa, nos fluxos gratuito e pago.
+const TOPIC_STEP = 1;
+
 interface UnifiedBookingFormProps {
-  defaultType?: string;
   /** `?mentor=<id>`: mostra só os temas desse mentor */
   mentorFilterId?: string | null;
+  /** `?tema=<slug>`: abre o wizard com esse tema do catálogo já escolhido */
+  topicSlug?: string | null;
 }
 
 export function UnifiedBookingForm({
   mentorFilterId = null,
+  topicSlug = null,
 }: UnifiedBookingFormProps = {}) {
   const [state, dispatch] = useReducer(bookingReducer, initialBookingState);
 
@@ -108,9 +95,13 @@ export function UnifiedBookingForm({
   const [dataLoading, setDataLoading] = useState(true);
   const [scheduleLoadError, setScheduleLoadError] = useState(false);
   const [materialsToken, setMaterialsToken] = useState<string>();
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  // "Ver todos os temas": ignora a rota da triagem.
+  const [showAllTopics, setShowAllTopics] = useState(false);
+  const appliedTopicSlug = useRef<string | null>(null);
   const viewedPaid = useRef<Set<string>>(new Set());
 
-  // Load schedule + topics + paid mentorships + auth
+  // Agenda, temas e mentorias pagas. Roda de novo em "Tentar novamente".
   useEffect(() => {
     const loadJson = async (url: string) => {
       const response = await fetch(url);
@@ -150,7 +141,9 @@ export function UnifiedBookingForm({
         }
       })
       .finally(() => setDataLoading(false));
+  }, [loadAttempt]);
 
+  useEffect(() => {
     fetch("/api/auth/me")
       .then((r) => r.json())
       .then(({ user }) => {
@@ -179,12 +172,13 @@ export function UnifiedBookingForm({
   }, [paidMentorships]);
 
   // Um novo `?mentor=` (ex.: clique em outro card da home) reaplica o filtro
-  // e volta o wizard ao início.
+  // e abre direto nos temas: quem escolheu o mentor não precisa da triagem.
   useEffect(() => {
     setActiveMentorFilter(mentorFilterId);
     if (mentorFilterId) {
-      dispatch({ type: "SET_TOPIC", topicId: "", topicName: "" });
-      dispatch({ type: "SET_STEP", step: 0, direction: "backward" });
+      dispatch({ type: "SET_FOCUS", focus: "" });
+      dispatch({ type: "SET_STATUS", status: "idle" });
+      dispatch({ type: "SET_STEP", step: TOPIC_STEP, direction: "forward" });
     }
   }, [mentorFilterId]);
 
@@ -256,14 +250,22 @@ export function UnifiedBookingForm({
   );
   const needsMentor = mentorOptions.length > 1;
 
-  // Count available free slots for scarcity cue
-  const availableFreeSlots = useMemo(
-    () => slots.filter((s) => s.isAvailable && s.slotType === "free").length,
-    [slots],
-  );
+  // A triagem reduz só as gratuitas; as pagas seguem em bloco próprio.
+  const { visibleTopics, hasHiddenTopics } = useMemo(() => {
+    const free = allTopics.filter((t) => t.category === "free");
+    const paid = allTopics.filter((t) => t.category === "paid");
+    const route = showAllTopics ? free : getTopicsForFocus(state.focus, free);
+    return {
+      visibleTopics: [...route, ...paid],
+      hasHiddenTopics: route.length < free.length,
+    };
+  }, [allTopics, showAllTopics, state.focus]);
 
-  const steps = getSteps(state.mentoringType, needsMentor);
-  const stepLabels = getStepLabels(state.mentoringType, needsMentor);
+  const steps = getSteps({ mentoringType: state.mentoringType, needsMentor });
+  const stepLabels = getStepLabels({
+    mentoringType: state.mentoringType,
+    needsMentor,
+  });
   const totalSteps = steps.length;
   const currentKey: BookingStepKey = steps[state.step] ?? steps[0];
   const stepIndex = (key: BookingStepKey) => steps.indexOf(key);
@@ -338,6 +340,68 @@ export function UnifiedBookingForm({
     [state.mentoringType, allTopics],
   );
 
+  const handleSelectFocus = useCallback(
+    (focus: FocusValue) => {
+      // Voltar e tocar na mesma resposta não descarta o tema já escolhido.
+      if (focus === state.focus) return;
+      setShowAllTopics(false);
+      dispatch({ type: "SET_FOCUS", focus });
+
+      const suggestedSlug = getSuggestedTopicSlug(focus);
+      const suggested =
+        suggestedSlug &&
+        allTopics.find(
+          (t) =>
+            t.category === "free" &&
+            findCatalogTopic(t.name)?.slug === suggestedSlug,
+        );
+      if (suggested) handleSelectTopic(suggested.id, suggested.name, "free");
+    },
+    [state.focus, allTopics, handleSelectTopic],
+  );
+
+  function handleSkipFocus() {
+    if (state.focus) dispatch({ type: "SET_FOCUS", focus: "" });
+    goToStep(TOPIC_STEP);
+  }
+
+  // `?tema=` (cards de temas da home): pré-seleciona o tema uma única vez e segue
+  // para a próxima pergunta. Tema fora do ar cai na lista completa.
+  useEffect(() => {
+    if (!topicSlug) {
+      appliedTopicSlug.current = null;
+      return;
+    }
+    if (
+      dataLoading ||
+      appliedTopicSlug.current === topicSlug ||
+      activeMentorFilter !== mentorFilterId
+    ) {
+      return;
+    }
+    appliedTopicSlug.current = topicSlug;
+
+    dispatch({ type: "SET_FOCUS", focus: "" });
+    dispatch({ type: "SET_STATUS", status: "idle" });
+    const topic = allTopics.find(
+      (t) =>
+        t.category === "free" && findCatalogTopic(t.name)?.slug === topicSlug,
+    );
+    if (topic) handleSelectTopic(topic.id, topic.name, "free");
+    dispatch({
+      type: "SET_STEP",
+      step: topic ? TOPIC_STEP + 1 : TOPIC_STEP,
+      direction: "forward",
+    });
+  }, [
+    topicSlug,
+    dataLoading,
+    allTopics,
+    activeMentorFilter,
+    mentorFilterId,
+    handleSelectTopic,
+  ]);
+
   async function handleSubmit() {
     dispatch({ type: "SET_STATUS", status: "loading" });
 
@@ -373,6 +437,14 @@ export function UnifiedBookingForm({
 
       if (state.mentorId) {
         body.mentorId = state.mentorId;
+      }
+
+      if (state.menteeStage) {
+        body.menteeStage = state.menteeStage;
+      }
+
+      if (state.menteeGoal.trim()) {
+        body.menteeGoal = state.menteeGoal.trim();
       }
 
       if (!state.isReturningMentee && state.originCategory) {
@@ -412,8 +484,19 @@ export function UnifiedBookingForm({
     return (
       <BookingSuccess
         email={state.email}
+        summary={`${state.topicName}${
+          state.sessionDate
+            ? `, ${state.sessionDate.slice(8, 10)}/${state.sessionDate.slice(5, 7)} às ${state.startTime}`
+            : ""
+        }`}
         materialsToken={materialsToken}
-        onReset={() => dispatch({ type: "RESET" })}
+        onReset={() => {
+          // O horário recém-reservado não pode ser oferecido de novo.
+          setDataLoading(true);
+          setLoadAttempt((attempt) => attempt + 1);
+          setShowAllTopics(false);
+          dispatch({ type: "RESET" });
+        }}
       />
     );
   }
@@ -478,15 +561,39 @@ export function UnifiedBookingForm({
     />
   );
 
-  // Free: Tema → (Mentor) → Data e horário → Seus dados → Confirmação
-  // Paid: Tema → Horário → Seus dados → Pagamento
+  // Gratuita: Foco → Tema → (Mentor) → Seu momento → Data e horário → Seus dados → Confirmação
+  // Paga: Foco → Tema → Data e horário → Seus dados → Pagamento
   function renderStep() {
     switch (currentKey) {
+      case "focus":
+        return (
+          <FocusStep
+            selected={state.focus}
+            onSelect={handleSelectFocus}
+            onSkip={handleSkipFocus}
+            onNext={goNext}
+          />
+        );
+      case "stage":
+        return (
+          <StageStep
+            stage={state.menteeStage}
+            goal={state.menteeGoal}
+            onChangeStage={(menteeStage) =>
+              dispatch({ type: "SET_STAGE", menteeStage })
+            }
+            onChangeGoal={(menteeGoal) =>
+              dispatch({ type: "SET_GOAL", menteeGoal })
+            }
+            onNext={goNext}
+            onBack={goBack}
+          />
+        );
       case "topic":
         return (
           <div className="flex flex-col gap-3">
             {mentorFilter && (
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-primary/5 px-3 text-sm">
                 <span className="text-muted-foreground">
                   Temas de{" "}
                   <span className="font-medium text-foreground">
@@ -499,20 +606,23 @@ export function UnifiedBookingForm({
                     setActiveMentorFilter(null);
                     dispatch({ type: "SET_TOPIC", topicId: "", topicName: "" });
                   }}
-                  className="font-medium text-primary hover:underline"
+                  className="min-h-11 shrink-0 font-medium text-primary hover:underline"
                 >
                   Ver todos os mentores
                 </button>
               </div>
             )}
             <TopicStep
-              topics={allTopics}
+              topics={visibleTopics}
               selectedTopicId={state.topicId}
               loading={dataLoading}
-              availableFreeSlots={availableFreeSlots}
+              suggestedSlug={getSuggestedTopicSlug(state.focus)}
+              onShowAll={
+                hasHiddenTopics ? () => setShowAllTopics(true) : undefined
+              }
               onSelect={handleSelectTopic}
               onNext={goNext}
-              onBack={() => {}}
+              onBack={goBack}
             />
           </div>
         );
@@ -535,6 +645,10 @@ export function UnifiedBookingForm({
             slots={visibleSlots}
             slotsLoading={dataLoading}
             slotsError={scheduleLoadError}
+            onRetry={() => {
+              setDataLoading(true);
+              setLoadAttempt((attempt) => attempt + 1);
+            }}
             selectedSlotId={state.slotId}
             selectedSessionDate={state.sessionDate}
             onSelectSlot={(id, date, time, day) =>
@@ -561,6 +675,7 @@ export function UnifiedBookingForm({
             stepIndexes={{
               topic: stepIndex("topic"),
               mentor: needsMentor ? stepIndex("mentor") : undefined,
+              stage: stepIndex("stage"),
               datetime: stepIndex("datetime"),
               contact: stepIndex("contact"),
             }}

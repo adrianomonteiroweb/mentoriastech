@@ -4,7 +4,12 @@ import { useSearchParams } from "next/navigation";
 import { UnifiedBookingForm } from "@/components/booking/unified-booking-form";
 
 export function MentorshipRequestTabs() {
-  // `?mentor=<id>` (cards de mentores da home) pré-filtra os temas do wizard.
-  const mentorId = useSearchParams()?.get("mentor") || null;
-  return <UnifiedBookingForm mentorFilterId={mentorId} />;
+  const params = useSearchParams();
+  // `?mentor=<id>` e `?tema=<slug>` vêm dos cards de mentores e de temas da home.
+  return (
+    <UnifiedBookingForm
+      mentorFilterId={params?.get("mentor") || null}
+      topicSlug={params?.get("tema") || null}
+    />
+  );
 }

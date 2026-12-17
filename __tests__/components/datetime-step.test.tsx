@@ -18,7 +18,6 @@ const mockPaidSlots: ScheduleSlot[] = [
 
 describe("DateTimeStep — free slots", () => {
   const defaultProps = {
-    mentoringType: "free" as const,
     slots: mockFreeSlots,
     slotsLoading: false,
     selectedSlotId: "",
@@ -30,7 +29,7 @@ describe("DateTimeStep — free slots", () => {
   it("should render available free slots only", () => {
     render(<DateTimeStep {...defaultProps} />)
 
-    expect(screen.getByText("Sexta-feira")).toBeInTheDocument()
+    expect(screen.getByText("Sexta")).toBeInTheDocument()
     expect(screen.getByText("Sábado")).toBeInTheDocument()
     // The unavailable slot at 14:00 should not show
     expect(screen.queryByText("14:00")).not.toBeInTheDocument()
@@ -38,10 +37,10 @@ describe("DateTimeStep — free slots", () => {
     expect(screen.getByText("09:00")).toBeInTheDocument()
   })
 
-  it("should show scarcity badge when 2 or fewer slots", () => {
+  it("should tell how many slots are left when there are 2 or fewer", () => {
     render(<DateTimeStep {...defaultProps} />)
 
-    expect(screen.getByText("Últimos horários!")).toBeInTheDocument()
+    expect(screen.getByText("Restam 2 horários disponíveis.")).toBeInTheDocument()
   })
 
   it("should show loading state", () => {
@@ -63,7 +62,7 @@ describe("DateTimeStep — free slots", () => {
     const user = userEvent.setup()
     render(<DateTimeStep {...defaultProps} onSelectSlot={onSelectSlot} />)
 
-    await user.click(screen.getByText("Sexta-feira"))
+    await user.click(screen.getByRole("radio", { name: /Sexta, 10\/04, às 20:00/ }))
     expect(onSelectSlot).toHaveBeenCalledWith(
       "11111111-1111-4111-8111-111111111111",
       "2026-04-10",
@@ -87,16 +86,52 @@ describe("DateTimeStep — free slots", () => {
     expect(navBtn?.closest("button")).not.toBeDisabled()
   })
 
-  it("should show 'Próximo' badge on first slot", () => {
+  it("should highlight only the earliest slot", () => {
     render(<DateTimeStep {...defaultProps} />)
-    // There should be at least 2 "Próximo" texts: badge + button
-    expect(screen.getAllByText("Próximo").length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByText("mais próximo")).toHaveLength(1)
+    expect(screen.getByRole("radio", { name: /mais próximo/ })).toHaveTextContent("20:00")
+  })
+
+  it("should show the first days and reveal the others on demand", async () => {
+    const user = userEvent.setup()
+    const slots = Array.from({ length: 7 }, (_, index) => ({
+      ...mockFreeSlots[0],
+      id: `s-${index}`,
+      date: `2026-04-${10 + index}`,
+    }))
+    render(<DateTimeStep {...defaultProps} slots={slots} />)
+
+    expect(screen.getAllByRole("radio")).toHaveLength(5)
+    await user.click(screen.getByRole("button", { name: "Ver mais datas" }))
+    expect(screen.getAllByRole("radio")).toHaveLength(7)
+    expect(screen.queryByRole("button", { name: "Ver mais datas" })).not.toBeInTheDocument()
+  })
+
+  it("should mark only the chosen date when the same slot repeats weekly", () => {
+    const slots = ["2026-04-10", "2026-04-17"].map((date) => ({ ...mockFreeSlots[0], id: date, date }))
+    render(
+      <DateTimeStep
+        {...defaultProps}
+        slots={slots}
+        selectedSlotId={slots[0].slotId}
+        selectedSessionDate="2026-04-17"
+      />,
+    )
+    expect(screen.getByRole("radio", { checked: true })).toHaveAccessibleName(/17\/04/)
+  })
+
+  it("should offer a retry when the schedule fails to load", async () => {
+    const onRetry = vi.fn()
+    const user = userEvent.setup()
+    render(<DateTimeStep {...defaultProps} slots={[]} slotsError onRetry={onRetry} />)
+
+    await user.click(screen.getByRole("button", { name: "Tentar novamente" }))
+    expect(onRetry).toHaveBeenCalledOnce()
   })
 })
 
 describe("DateTimeStep — paid slots", () => {
   const defaultProps = {
-    mentoringType: "paid" as const,
     slots: [...mockFreeSlots, ...mockPaidSlots],
     slotsLoading: false,
     selectedSlotId: "",
@@ -109,11 +144,11 @@ describe("DateTimeStep — paid slots", () => {
     // O wizard já filtra por tipo/mentor; o step só descarta indisponíveis.
     render(<DateTimeStep {...defaultProps} slots={mockPaidSlots} />)
 
-    expect(screen.getByText("Segunda-feira")).toBeInTheDocument()
-    expect(screen.getByText("Quarta-feira")).toBeInTheDocument()
+    expect(screen.getByText("Segunda")).toBeInTheDocument()
+    expect(screen.getByText("Quarta")).toBeInTheDocument()
     // Unavailable paid slot should not show
     // Free slots should not show
-    expect(screen.queryByText("Sexta-feira")).not.toBeInTheDocument()
+    expect(screen.queryByText("Sexta")).not.toBeInTheDocument()
     expect(screen.queryByText("Sábado")).not.toBeInTheDocument()
   })
 

@@ -13,6 +13,7 @@ import {
   jobs,
   siteSettings,
 } from "../lib/db/schema"
+import { TOPIC_CATALOG } from "../lib/booking/topic-catalog"
 
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL is not set")
@@ -57,19 +58,18 @@ async function main() {
   // -----------------------------------------------------------------------------
   // 3. Mentoring topics
   // -----------------------------------------------------------------------------
-  await db.insert(mentoringTopics).values([
-    { name: "Programação para outras profissões", category: "free", sortOrder: 1 },
-    { name: "Carreira em programação", category: "free", sortOrder: 2 },
-    { name: "Preparação para entrevistas", category: "free", sortOrder: 3 },
-    { name: "Busca de oportunidades", category: "free", sortOrder: 4 },
-    { name: "Desenvolvimento Web", category: "free", sortOrder: 5 },
-    { name: "Automações RPA", category: "free", sortOrder: 6 },
-    { name: "Acompanhamento de processo seletivo", category: "paid", sortOrder: 7 },
-    { name: "Projetos pessoais", category: "paid", sortOrder: 8 },
-    { name: "Aulas de RPA", category: "paid", sortOrder: 9 },
-    { name: "Aulas de Next.js", category: "paid", sortOrder: 10 },
-  ])
-  console.log("✓ 10 mentoring topics")
+  if (admin) {
+    await db.insert(mentoringTopics).values(
+      TOPIC_CATALOG.map((topic, index) => ({
+        name: topic.name,
+        description: topic.description,
+        category: "free" as const,
+        sortOrder: index + 1,
+        mentorId: admin.id,
+      })),
+    )
+  }
+  console.log("✓ 8 mentoring topics")
 
   // -----------------------------------------------------------------------------
   // 4. Content categories + items

@@ -1,15 +1,23 @@
 "use client";
 
+import { useState } from "react";
+import { Loader2 } from "lucide-react";
 import type { ScheduleSlot } from "@/lib/types/booking";
-import { Badge } from "@/components/ui/badge";
-import { CalendarDays, Clock, Loader2, AlertTriangle } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { formatDayOfWeek } from "@/lib/booking/mentor-schedule";
+import { EloMascot } from "@/components/elo-mascot";
+import { Button } from "@/components/ui/button";
+import { Choice, ChoiceGroup } from "../choice-group";
+import { StepHeading } from "../step-heading";
 import { StepNavigation } from "../step-navigation";
+
+/** Dias por vez: poucas opções na tela, com o resto a um toque. */
+const DAYS_PER_PAGE = 5;
 
 interface DateTimeStepProps {
   slots: ScheduleSlot[];
   slotsLoading: boolean;
   slotsError?: boolean;
+  onRetry?: () => void;
   selectedSlotId: string;
   selectedSessionDate?: string;
   onSelectSlot: (
@@ -22,119 +30,134 @@ interface DateTimeStepProps {
   onBack: () => void;
 }
 
+function groupByDate(slots: ScheduleSlot[]) {
+  const days = new Map<string, ScheduleSlot[]>();
+  for (const slot of slots) {
+    const list = days.get(slot.date);
+    if (list) list.push(slot);
+    else days.set(slot.date, [slot]);
+  }
+  return Array.from(days, ([date, daySlots]) => {
+    const [, month, day] = date.split("-");
+    const weekday = formatDayOfWeek(new Date(`${date}T12:00:00`).getDay(), "long");
+    return { date, weekday, dateLabel: `${day}/${month}`, slots: daySlots };
+  });
+}
+
 export function DateTimeStep({
   slots,
   slotsLoading,
   slotsError = false,
+  onRetry,
   selectedSlotId,
   selectedSessionDate = "",
   onSelectSlot,
   onNext,
   onBack,
 }: DateTimeStepProps) {
-  const availableSlots = slots.filter((s) => s.isAvailable);
-  const availableCount = availableSlots.length;
+  // Sem slotId persistido não há como reservar, então o horário nem é oferecido.
+  const available = slots.filter((slot) => slot.isAvailable && slot.slotId);
+  const days = groupByDate(available);
+  const selectedDay = days.findIndex((day) => day.date === selectedSessionDate);
+  const [visibleDays, setVisibleDays] = useState(() => Math.max(DAYS_PER_PAGE, selectedDay + 1));
 
   if (slotsLoading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" />
+      <div
+        className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"
+        role="status"
+      >
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         Carregando horários...
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          Escolha um horário disponível:
-        </p>
-        {availableCount > 0 && availableCount <= 2 && (
-          <Badge
-            variant="secondary"
-            className="gap-1 text-amber-700 dark:text-amber-500 border-amber-500/30 bg-amber-500/10"
-          >
-            <AlertTriangle className="h-3 w-3" />
-            Últimos horários!
-          </Badge>
-        )}
-        {availableCount > 2 && (
-          <span className="text-xs text-muted-foreground">
-            {availableCount} horários disponíveis
-          </span>
-        )}
-      </div>
+    <div className="flex flex-col gap-5">
+      <StepHeading
+        title="Quando fica melhor para você?"
+        description={available.length > 0 ? "Horários de Brasília." : undefined}
+      />
 
-      {availableCount === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-6 text-center">
-          <CalendarDays className="h-8 w-8 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">
+      {available.length === 0 ? (
+        <div className="flex flex-col items-center gap-4 py-4 text-center" role="status">
+          <EloMascot pose={slotsError ? "erro" : "vazio"} height={120} />
+          <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
             {slotsError
               ? "Não foi possível carregar os horários agora. Tente novamente em instantes."
-              : "Todos os horários disponíveis já foram preenchidos. Volte em breve!"}
+              : "Todos os horários disponíveis já foram preenchidos. Novos horários são liberados no início de cada mês."}
           </p>
+          {slotsError && onRetry && (
+            <Button type="button" variant="outline" className="min-h-11" onClick={onRetry}>
+              Tentar novamente
+            </Button>
+          )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-2 max-h-[360px] overflow-y-auto pr-1">
-          {availableSlots.map((slot, index) => {
-            const persistedSlotId = slot.slotId;
-            const isPersistable = Boolean(persistedSlotId);
-            // Slots recorrentes compartilham o mesmo slotId em datas diferentes;
-            // a ocorrencia so e identificada de forma unica por slotId + data.
-            const isSelected =
-              selectedSlotId === persistedSlotId &&
-              selectedSessionDate === slot.date;
-            const dateFormatted = slot.date
-              .split("-")
-              .reverse()
-              .slice(0, 2)
-              .join("/");
-            return (
-              <button
-                key={slot.id}
-                type="button"
-                disabled={!isPersistable}
-                onClick={() =>
-                  onSelectSlot(
-                    persistedSlotId,
-                    slot.date,
-                    slot.startTime,
-                    slot.dayName,
-                  )
-                }
-                className={cn(
-                  "flex items-center gap-3 rounded-lg border px-4 py-3 text-left text-sm transition-all duration-200",
-                  isSelected
-                    ? "border-primary bg-primary/10 text-primary ring-1 ring-primary/20"
-                    : "border-border bg-card hover:border-muted-foreground/30",
-                  index === 0 &&
-                    selectedSlotId === "" &&
-                    "border-primary/30 bg-primary/5",
-                  !isPersistable && "opacity-50 cursor-not-allowed",
-                )}
-              >
-                <CalendarDays className="h-4 w-4 shrink-0" />
-                <span className="font-medium">{slot.dayName}</span>
-                <span className="text-xs text-muted-foreground">
-                  {dateFormatted}
-                </span>
-                {index === 0 && selectedSlotId === "" && (
-                  <Badge
-                    variant="secondary"
-                    className="text-[10px] px-1.5 py-0 ml-1"
-                  >
-                    Próximo
-                  </Badge>
-                )}
-                <span className="ml-auto flex items-center gap-1 text-xs">
-                  <Clock className="h-3 w-3" />
-                  {slot.startTime}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <>
+          {available.length <= 2 && (
+            <p className="text-sm font-medium text-foreground">
+              {available.length === 1
+                ? "Resta 1 horário disponível."
+                : `Restam ${available.length} horários disponíveis.`}
+            </p>
+          )}
+          <ChoiceGroup label="Horários disponíveis" className="flex flex-col divide-y divide-border">
+            {days.slice(0, visibleDays).map((day) => (
+              <div key={day.date} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
+                <p className="w-24 shrink-0 leading-tight">
+                  <span className="block font-medium text-foreground">{day.weekday}</span>
+                  <span className="text-sm text-muted-foreground">{day.dateLabel}</span>
+                </p>
+                <div className="flex flex-1 flex-wrap gap-2">
+                  {day.slots.map((slot) => {
+                    // O mesmo slot se repete em várias datas: só slotId + data
+                    // identificam a ocorrência.
+                    const isSelected =
+                      selectedSlotId === slot.slotId && selectedSessionDate === slot.date;
+                    const isEarliest = slot === available[0];
+                    return (
+                      <Choice
+                        key={slot.id}
+                        bare
+                        selected={isSelected}
+                        tabbable={selectedSlotId ? isSelected : isEarliest}
+                        aria-label={`${day.weekday}, ${day.dateLabel}, às ${slot.startTime}${isEarliest ? ", mais próximo" : ""}`}
+                        onSelect={() =>
+                          onSelectSlot(slot.slotId, slot.date, slot.startTime, slot.dayName)
+                        }
+                        className={`min-h-12 min-w-20 rounded-xl border px-4 text-center font-medium ${
+                          isSelected
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-card text-foreground hover:border-primary/50"
+                        }`}
+                      >
+                        <span className="block leading-tight">{slot.startTime}</span>
+                        {isEarliest && (
+                          <span
+                            className={`block text-[11px] font-normal leading-tight ${isSelected ? "" : "text-muted-foreground"}`}
+                          >
+                            mais próximo
+                          </span>
+                        )}
+                      </Choice>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </ChoiceGroup>
+          {days.length > visibleDays && (
+            <button
+              type="button"
+              onClick={() => setVisibleDays((count) => count + DAYS_PER_PAGE)}
+              className="min-h-11 self-center rounded-lg px-3 text-sm font-medium text-primary hover:underline"
+            >
+              Ver mais datas
+            </button>
+          )}
+        </>
       )}
 
       <StepNavigation

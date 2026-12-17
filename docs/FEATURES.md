@@ -8,31 +8,38 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 
 ## Funcionalidades Implementadas
 
-### Landing Page (Linktree)
+### Landing Page
 
 - **Status**: Implementado
-- Pagina principal com perfil, links sociais e formulario de agendamento
-- Links para LinkedIn, WhatsApp e Instagram
-- Design responsivo com tema escuro
+- Ordem: hero, temas, agendamento (`#booking`), mentores, FAQ, mais na plataforma
+- Temas (`#temas`): so aparecem os do catalogo que algum mentor oferece no banco. Cada card abre o wizard no tema (`/?tema=<slug>#booking`); cada mentor, filtrado por ele (`/?mentor=<id>#booking`)
+- FAQ com dados estruturados `FAQPage`
+- Mascote Elo-26: componente `components/elo-mascot.tsx`, imagens em `public/images/elo/` geradas por `scripts/build-elo-mascot.cjs`
 
 ### Agendamento de Mentoria Gratuita
 
 - **Status**: Implementado
-- Formulario com nome, email, WhatsApp, tema e horario
-- Slots e topics carregados do banco de dados (com fallback hardcoded)
-- Envio de email de notificacao para o mentor via SMTP (Nodemailer)
-- Persistencia no banco de dados Supabase com FKs (slot_id, topic_id, session_date)
-- Tela de confirmacao apos envio, com envio opcional de materiais de preparacao (ate 24h antes, prazo orientativo)
+- Wizard: Foco → Tema → Mentor (so se o tema tiver mais de um) → Seu momento → Data e horario → Seus dados → Confirmacao
+- Foco reduz os temas a rota escolhida; "travado" pre-seleciona o SOS. Sempre ha "Ver todos os temas"
+- Textos e rotas em `lib/booking/topic-catalog.ts`. O vinculo com `mentoring_topics` e pelo nome: renomear um tema no painel o tira das rotas e da home, mas ele continua em "Ver todos os temas"
+- Momento e objetivo ficam em `bookings.mentee_stage` e `bookings.mentee_goal` e vao no e-mail ao mentor
+- Gratuitas duram 30 min no Google Calendar (`lib/booking/session-duration.ts`); pagas, 60
+- Mentorias pagas aparecem no mesmo wizard, abaixo das gratuitas, sem a etapa de momento
 
 ### Envio de Materiais de Preparacao
 
 - **Status**: Implementado (exibido apos a solicitacao de mentoria gratuita)
 - Curriculo (PDF, ate 4 MB) e links de LinkedIn, GitHub e portfolio, todos opcionais
-- Vinculado ao perfil do e-mail informado, nao a mentoria: aparece em Minhas Mentorias e em Admin → Mentorados
-- `POST /api/booking/materials`, autorizado por token de 2h recebido em `POST /api/booking`
-- Como o e-mail nao e verificado nesse momento, nada e sobrescrito: links so preenchem campos vazios e o curriculo so vira padrao se nao houver outro
-- Admin → Mentorados → Detalhes lista todos os curriculos do mentorado, com o padrao primeiro
-- Depois, o mentorado envia ou altera tudo em Minhas Mentorias
+- Ficam ligados a mentoria (`bookings.linkedin_url`, `github_url`, `portfolio_url`, `resume_id`) e completam o perfil
+- `POST /api/booking/materials`, autorizado por token de 2h recebido em `POST /api/booking`, valido so para aquela mentoria e perfil
+- Como o e-mail nao e verificado nesse momento, nada do perfil e sobrescrito: links so preenchem campos vazios e o curriculo so vira padrao se nao houver outro. O mentor recebe o que foi enviado em qualquer caso
+- Mentor (mesmo sem ser admin): Admin → Agendamentos → Detalhes, bloco "Preparacao". Acessa todos os curriculos, links e o PDF do LinkedIn de quem tem ou teve mentoria com ele; os demais respondem 404. Downloads sao auditados
+- Mentorado: Minhas Mentorias → detalhe da mentoria, "O que voce enviou". Depois, envia ou altera tudo por la
+
+### PWA
+
+- `public/sw.js` guarda so paginas publicas. Areas com login nunca entram no cache
+- Sem conexao e sem copia salva, mostra `public/offline.html`
 
 ### Acesso a Minhas Mentorias
 
@@ -249,12 +256,18 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 
 ### Gratuitos
 
-1. Programacao para outras profissoes
-2. Carreira em programacao
-3. Preparacao para entrevistas
-4. Busca de oportunidades
-5. Desenvolvimento Web
-6. Automacoes RPA
+| Frente   | Tema                                     |
+| -------- | ---------------------------------------- |
+| Carreira | Transicao de Carreira e Direcionamento   |
+| Carreira | Curriculo, LinkedIn e Portfolio          |
+| Carreira | Preparacao para Processos Seletivos      |
+| Carreira | SOS: Sobrecarga e Organizacao            |
+| Tecnico  | Programacao do Zero e Fundamentos        |
+| Tecnico  | Desenvolvimento Web na Pratica           |
+| Tecnico  | Desenvolvimento com IA                   |
+| Tecnico  | Ingles para Times Tech (Iniciante)       |
+
+Para gravar no banco: `pnpm db:apply:topics --karla=<email> --adriano=<email>` (simula; `--apply` grava). Temas antigos sao desativados, nao apagados.
 
 ### Pagos
 
@@ -306,7 +319,6 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 | Arquivo                                     | Escopo                                                                              | Testes  |
 | ------------------------------------------- | ----------------------------------------------------------------------------------- | ------- |
 | **Componentes**                             |                                                                                     |         |
-| `components/type-step.test.tsx`             | Selecao de tipo de mentoria (free/paid/private)                                     | 6       |
 | `components/topic-step.test.tsx`            | Filtragem e selecao de temas                                                        | 9       |
 | `components/datetime-step.test.tsx`         | Slots free/paid, disponibilidade, scarcity badge                                    | 10      |
 | `components/contact-step.test.tsx`          | Campos obrigatorios, banner autenticado, notes paid-only                            | 13      |
@@ -315,17 +327,24 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 | `components/booking-success.test.tsx`       | Mensagem free vs paid, reset                                                        | 6       |
 | `components/booking-stepper.test.tsx`       | Barra de progresso, step indicators                                                 | 5       |
 | `components/step-navigation.test.tsx`       | Botoes Voltar/Proximo, estados disabled                                             | 8       |
+| `components/landing.test.tsx`               | Cards de temas e FAQ da home                                                        | 4       |
+| `components/booking-materials-views.test.tsx` | Materiais na visao do mentor e do mentorado                                       | 4       |
 | **API Routes**                              |                                                                                     |         |
 | `api/booking.test.ts`                       | POST /api/booking: validacao, Supabase insert, email SMTP                           | 13      |
 | `api/payment-create-intent.test.ts`         | POST /api/payment/create-intent: validacao Zod, Stripe PaymentIntent                | 9       |
 | `api/payment-webhook.test.ts`               | POST /api/payment/webhook: assinatura, booking+payment insert, email [PAGO]         | 11      |
 | `api/admin-bookings.test.ts`                | PUT /api/admin/bookings/[id]: auth, status flow, Google Calendar, emails por status | 18      |
 | `api/admin-calendar.test.ts`                | Calendar auth (OAuth consent/tokens), criar evento, validacao                       | 14      |
+| `api/booking-materials.test.ts`             | Envio de curriculo e links: token, dono da mentoria, validacoes, perfil protegido   | 12      |
+| `api/mentor-materials-access.test.ts`       | Mentor nao admin baixa materiais so dos seus mentorados                             | 7       |
+| `api/mentee-materials.test.ts`              | Mentorado baixa so o proprio curriculo                                              | 3       |
 | **Integracao**                              |                                                                                     |         |
 | `integration/unified-booking-form.test.tsx` | Fluxo completo: free (5 steps) e paid (6 steps), fallback, erro                     | 8       |
 | `integration/booking-lifecycle.test.ts`     | Ciclo de vida completo: free e paid (booking → confirm → schedule → complete)       | 8       |
+| `integration/booking-with-materials.test.tsx` | Triagem, solicitacao e envio de curriculo, LinkedIn e GitHub                      | 6       |
 | **Lib**                                     |                                                                                     |         |
 | `lib/booking-reducer.test.ts`               | Reducer: todas as actions, step config, reset                                       | 19      |
+| `lib/topic-catalog.test.ts`                 | Rotas da triagem e vinculo com os temas do banco                                    | 7       |
 | `lib/rrule-utils.test.ts`                   | RRule: construcao e expansao de datas recorrentes                                   | 15      |
 | `lib/email-templates.test.ts`               | Todos os templates: mentor, confirmed, payment, scheduled, completed, cancelled     | 33      |
 | `lib/google-calendar.test.ts`               | OAuth, createCalendarEvent (attendees, timezone, Meet), deleteCalendarEvent         | 22      |
@@ -349,11 +368,12 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 ### Fluxo de Agendamento Gratuito (Testado)
 
 ```
-Passo 1: Tipo → Seleciona "Mentoria Gratuita"
-Passo 2: Tema → Seleciona topic (category: free), auto-avanca
-Passo 3: Data e horario → Seleciona slot disponivel (slotType: free)
-Passo 4: Seus dados → Preenche nome, email, WhatsApp
-Passo 5: Confirmacao → Revisao + QR PIX doacao + "Solicitar mentoria"
+Passo 1: Foco → Seleciona a rota (ou "Ja sei o tema")
+Passo 2: Tema → Seleciona o tema, que ja define o mentor
+Passo 3: Seu momento → Seleciona o momento e, se quiser, escreve o objetivo
+Passo 4: Data e horario → Seleciona slot disponivel do mentor
+Passo 5: Seus dados → Preenche nome, email, WhatsApp e origem
+Passo 6: Confirmacao → Revisao + "Solicitar mentoria"
          → POST /api/booking (guest_name, guest_email, booking_type: free)
          → Email SMTP para mentor
          → Tela de sucesso + envio opcional de materiais

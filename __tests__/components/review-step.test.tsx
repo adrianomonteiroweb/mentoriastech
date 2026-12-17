@@ -4,11 +4,15 @@ import userEvent from "@testing-library/user-event"
 import { ReviewStep } from "@/components/booking/steps/review-step"
 import { initialBookingState } from "@/lib/types/booking"
 
+const stepIndexes = { topic: 1, stage: 2, datetime: 3, contact: 4 }
+
 describe("ReviewStep — free booking", () => {
   const freeState = {
     ...initialBookingState,
     mentoringType: "free" as const,
     topicName: "Carreira em programação",
+    menteeStage: "transicao" as const,
+    menteeGoal: "Escolher um caminho",
     sessionDate: "2026-04-10",
     startTime: "20:00",
     dayName: "Sexta-feira",
@@ -23,13 +27,15 @@ describe("ReviewStep — free booking", () => {
         state={freeState}
         onGoToStep={vi.fn()}
         onSubmit={vi.fn()}
+        stepIndexes={stepIndexes}
       />,
     )
 
     expect(screen.getByText("Carreira em programação")).toBeInTheDocument()
-    expect(screen.getByText(/Sexta-feira.*10\/04\/2026/)).toBeInTheDocument()
-    expect(screen.getByText("20:00")).toBeInTheDocument()
+    expect(screen.getByText("Sexta-feira, 10/04/2026 às 20:00")).toBeInTheDocument()
     expect(screen.getByText("Maria Teste")).toBeInTheDocument()
+    expect(screen.getByText("Em transição ou estudando")).toBeInTheDocument()
+    expect(screen.getByText("Escolher um caminho")).toBeInTheDocument()
   })
 
   it("should show 'Solicitar mentoria' as submit button", () => {
@@ -38,6 +44,7 @@ describe("ReviewStep — free booking", () => {
         state={freeState}
         onGoToStep={vi.fn()}
         onSubmit={vi.fn()}
+        stepIndexes={stepIndexes}
       />,
     )
 
@@ -52,6 +59,7 @@ describe("ReviewStep — free booking", () => {
         state={freeState}
         onGoToStep={vi.fn()}
         onSubmit={onSubmit}
+        stepIndexes={stepIndexes}
       />,
     )
 
@@ -67,13 +75,16 @@ describe("ReviewStep — free booking", () => {
         state={freeState}
         onGoToStep={onGoToStep}
         onSubmit={vi.fn()}
+        stepIndexes={stepIndexes}
       />,
     )
 
-    const editButtons = screen.getAllByText("Alterar")
-    // First "Alterar" is for Tipo (step 0)
-    await user.click(editButtons[0])
-    expect(onGoToStep).toHaveBeenCalledWith(0)
+    await user.click(screen.getByRole("button", { name: "Alterar tema" }))
+    expect(onGoToStep).toHaveBeenLastCalledWith(1)
+    await user.click(screen.getByRole("button", { name: "Alterar seu momento" }))
+    expect(onGoToStep).toHaveBeenLastCalledWith(2)
+    await user.click(screen.getByRole("button", { name: "Alterar contato" }))
+    expect(onGoToStep).toHaveBeenLastCalledWith(4)
   })
 
   it("should show error message when status is error", () => {
@@ -87,6 +98,7 @@ describe("ReviewStep — free booking", () => {
         state={errorState}
         onGoToStep={vi.fn()}
         onSubmit={vi.fn()}
+        stepIndexes={stepIndexes}
       />,
     )
 
@@ -113,6 +125,7 @@ describe("ReviewStep — paid booking", () => {
         state={paidState}
         onGoToStep={vi.fn()}
         onSubmit={vi.fn()}
+        stepIndexes={stepIndexes}
       />,
     )
 
@@ -127,6 +140,7 @@ describe("ReviewStep — paid booking", () => {
         state={paidState}
         onGoToStep={vi.fn()}
         onSubmit={onSubmit}
+        stepIndexes={stepIndexes}
       />,
     )
 
@@ -141,6 +155,7 @@ describe("ReviewStep — paid booking", () => {
         state={stateWithNotes}
         onGoToStep={vi.fn()}
         onSubmit={vi.fn()}
+        stepIndexes={stepIndexes}
       />,
     )
 

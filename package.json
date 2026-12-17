@@ -19,6 +19,8 @@
     "db:backfill:job-taxonomy": "tsx scripts/backfill-job-taxonomy.ts",
     "db:apply:job-areas": "tsx scripts/apply-migration-job-areas.ts",
     "db:backfill:job-areas": "tsx scripts/backfill-job-areas.ts",
+    "db:apply:booking-triage": "tsx scripts/apply-booking-triage-materials.ts",
+    "db:apply:topics": "tsx scripts/apply-topics-2026.ts",
     "db:stage:from-prod": "tsx scripts/create-stage-db.ts",
     "postinstall": "node scripts/copy-monaco.mjs"
   },

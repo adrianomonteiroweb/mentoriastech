@@ -2,8 +2,9 @@ import { desc, eq } from "drizzle-orm"
 import { NextResponse } from "next/server"
 import { db, opportunityResumes, profiles } from "@/lib/db"
 import { AuthError, requireRole } from "@/lib/utils/auth"
+import { assertMenteeAccess } from "@/lib/utils/mentor-scope"
 import { usableResumePathname } from "@/lib/utils/mentee-resume"
-import { safeProfileResumeHref } from "@/lib/utils/resume-access"
+import { safeProfileResumeHref, usableLinkedinPdfPathname } from "@/lib/utils/resume-access"
 
 /** Lista todos os currículos do mentorado: o padrão do perfil primeiro. */
 export async function GET(
@@ -12,11 +13,12 @@ export async function GET(
 ) {
   try {
     // Mesma permissão do download em ../resume.
-    await requireRole("admin", "hr")
+    const actor = await requireRole("admin", "hr", "mentor")
     const { id } = await params
+    if (actor.role === "mentor") await assertMenteeAccess(actor, id)
 
     const [mentee] = await db
-      .select({ role: profiles.role, resumeUrl: profiles.resumeUrl })
+      .select({ role: profiles.role, resumeUrl: profiles.resumeUrl, linkedinPdfUrl: profiles.linkedinPdfUrl })
       .from(profiles)
       .where(eq(profiles.id, id))
       .limit(1)
@@ -37,6 +39,7 @@ export async function GET(
       .filter((row) => row !== currentRow && usableResumePathname(row.fileUrl))
       .map((row) => ({
         id: row.id,
+        resume_id: row.id,
         label: row.label,
         is_default: false,
         created_at: row.createdAt.toISOString(),
@@ -47,6 +50,7 @@ export async function GET(
       ? [
           {
             id: "current",
+            resume_id: currentRow?.id ?? null,
             label: currentRow?.label || "Currículo",
             is_default: true,
             created_at: currentRow?.createdAt.toISOString() ?? null,
@@ -56,7 +60,13 @@ export async function GET(
         ]
       : others
 
-    return NextResponse.json({ data })
+    // O PDF do LinkedIn segue a regra da rota de download: RH não tem acesso.
+    const linkedinPdfHref =
+      actor.role !== "hr" && usableLinkedinPdfPathname(mentee.linkedinPdfUrl)
+        ? `/api/admin/mentees/${id}/linkedin-pdf`
+        : null
+
+    return NextResponse.json({ data, linkedin_pdf_url: linkedinPdfHref })
   } catch (error) {
     if (error instanceof AuthError) {
       return NextResponse.json({ error: error.message }, { status: error.status })

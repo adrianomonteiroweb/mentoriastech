@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { EloMascot } from "@/components/elo-mascot"
 import { SiteLogo } from "@/components/site-logo"
 
 export default function NotFound() {
@@ -6,6 +7,7 @@ export default function NotFound() {
     <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
       <div className="flex max-w-md flex-col items-center gap-6 text-center">
         <SiteLogo size="md" />
+        <EloMascot pose="lupa" height={180} priority />
 
         <div className="space-y-2">
           <h1 className="text-4xl font-bold tracking-tight">404</h1>

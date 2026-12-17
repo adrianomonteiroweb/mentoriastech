@@ -6,11 +6,11 @@ import { expandRRuleDates } from "@/lib/rrule-utils"
 const DAY_NAMES = [
   "Domingo",
   "Segunda-feira",
-  "Terca-feira",
+  "Terça-feira",
   "Quarta-feira",
   "Quinta-feira",
   "Sexta-feira",
-  "Sabado",
+  "Sábado",
 ]
 
 function normalizeTime(time: string | null | undefined) {

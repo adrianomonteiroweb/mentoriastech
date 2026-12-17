@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react"
 import { CheckCircle2, Loader2, Upload } from "lucide-react"
+import { EloMascot } from "@/components/elo-mascot"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -16,7 +17,7 @@ const LINK_FIELDS = [
 const EMPTY_LINKS = { linkedin: "", github: "", portfolio: "" }
 
 interface MaterialsFormProps {
-  /** Token recebido ao concluir a solicitação; identifica o perfil do e-mail. */
+  /** Token recebido ao concluir a solicitação; identifica a mentoria e o perfil. */
   token: string
 }
 
@@ -79,20 +80,23 @@ export function MaterialsForm({ token }: MaterialsFormProps) {
     return (
       <div
         role="status"
-        className="flex w-full flex-col items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 p-4 text-center"
+        className="flex w-full flex-col items-center gap-2 rounded-2xl bg-primary/5 p-5 text-center"
       >
         <CheckCircle2 className="h-6 w-6 text-primary" aria-hidden="true" />
         <p className="text-sm font-medium text-foreground">Materiais recebidos, obrigado!</p>
+        <p className="text-sm text-muted-foreground">
+          Seu mentor já pode vê-los. Eles também ficam em Minhas Mentorias.
+        </p>
         {skippedLinks.length > 0 && (
           <p className="text-xs text-muted-foreground">
-            Já havia outro link cadastrado para {skippedLinks.join(", ")}, e ele foi
-            mantido. Para alterar, acesse Minhas Mentorias.
+            Seu perfil já tinha outro link de {skippedLinks.join(", ")}, que foi mantido. O
+            mentor recebeu o novo. Para trocar no perfil, acesse Minhas Mentorias.
           </p>
         )}
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="text-sm font-medium text-primary hover:underline"
+          className="min-h-11 px-3 text-sm font-medium text-primary hover:underline"
         >
           Enviar outro material
         </button>
@@ -103,25 +107,20 @@ export function MaterialsForm({ token }: MaterialsFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex w-full flex-col gap-4 rounded-lg border border-border bg-secondary/40 p-4 text-left"
+      aria-labelledby="materials-title"
+      className="flex w-full flex-col gap-4 rounded-2xl bg-secondary/50 p-4 text-left sm:p-5"
     >
-      <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-        <h4 className="text-base font-semibold text-foreground">
-          Prepare-se para a nossa conversa
-        </h4>
-        <p>
-          Para que nossa conversa seja leve, produtiva e realmente ajude no seu
-          momento, seguem alguns combinados simples de preparação.
-        </p>
-        <p>
-          <span className="font-medium text-foreground">
-            Envio de materiais (até 24h antes):
-          </span>{" "}
-          me mande por aqui seu Currículo (PDF), link do LinkedIn, GitHub e
-          Portfólio — apenas o que você já tiver pronto, sem pressão! Se ainda
-          não tiver algum deles, não tem problema algum, a gente estrutura
-          juntos.
-        </p>
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <h4 id="materials-title" className="font-semibold text-foreground">
+            Ajude o mentor a se preparar
+          </h4>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+            Envie o que já tiver, até 24h antes. Tudo é opcional: o que faltar, vocês
+            constroem juntos.
+          </p>
+        </div>
+        <EloMascot pose="prancheta" height={88} />
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -133,7 +132,7 @@ export function MaterialsForm({ token }: MaterialsFormProps) {
           accept="application/pdf,.pdf"
           disabled={status === "loading"}
           onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
-          className="h-11 cursor-pointer"
+          className="h-12 cursor-pointer rounded-xl bg-background pt-2.5"
         />
       </div>
 
@@ -150,7 +149,7 @@ export function MaterialsForm({ token }: MaterialsFormProps) {
             value={links[name]}
             disabled={status === "loading"}
             onChange={(e) => setLinks((prev) => ({ ...prev, [name]: e.target.value }))}
-            className="h-11"
+            className="h-12 rounded-xl bg-background text-base"
           />
         </div>
       ))}
@@ -161,7 +160,7 @@ export function MaterialsForm({ token }: MaterialsFormProps) {
         </p>
       )}
 
-      <Button type="submit" disabled={!hasMaterial || status === "loading"} className="min-h-11">
+      <Button type="submit" disabled={!hasMaterial || status === "loading"} className="min-h-12 rounded-xl text-base font-semibold">
         {status === "loading" ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         ) : (

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sem conexão | MentoriasTech</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #f8fafc; --text: #0f172a; --muted: #475569; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #0d1117; --text: #f1f5f9; --muted: #a3b1c6; }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100vh; min-height: 100dvh; padding: 24px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 12px; text-align: center; background: var(--bg); color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6;
+      }
+      h1 { margin: 12px 0 0; font-size: 1.5rem; }
+      p { margin: 0; max-width: 34ch; color: var(--muted); }
+      button {
+        min-height: 48px; margin-top: 12px; padding: 0 24px; border: 0; border-radius: 16px;
+        background: #2563eb; color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+      }
+      button:focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <img src="/images/elo/erro.webp" alt="" width="97" height="180" />
+    <h1>Você está sem conexão</h1>
+    <p>Confira sua internet e tente de novo. Nada do que você já enviou foi perdido.</p>
+    <button type="button" onclick="location.reload()">Tentar novamente</button>
+  </body>
+</html>

@@ -80,9 +80,37 @@ describe("TopicStep", () => {
     );
   });
 
-  it("should not show Voltar on the first step", () => {
-    render(<TopicStep {...defaultProps} />);
-    expect(screen.queryByText("Voltar")).not.toBeInTheDocument();
+  it("should go back to the focus question", async () => {
+    const onBack = vi.fn();
+    const user = userEvent.setup();
+    render(<TopicStep {...defaultProps} onBack={onBack} />);
+    await user.click(screen.getByRole("button", { name: /Voltar/ }));
+    expect(onBack).toHaveBeenCalledOnce();
+  });
+
+  it("should offer all topics only when the list is reduced", async () => {
+    const onShowAll = vi.fn();
+    const user = userEvent.setup();
+    const { rerender } = render(<TopicStep {...defaultProps} />);
+    expect(screen.queryByRole("button", { name: "Ver todos os temas" })).not.toBeInTheDocument();
+
+    rerender(<TopicStep {...defaultProps} onShowAll={onShowAll} />);
+    await user.click(screen.getByRole("button", { name: "Ver todos os temas" }));
+    expect(onShowAll).toHaveBeenCalledOnce();
+  });
+
+  it("should mark the suggested topic", () => {
+    render(
+      <TopicStep
+        {...defaultProps}
+        topics={[
+          { id: "sos", name: "SOS: Sobrecarga e Organização", category: "free", description: null },
+          ...mockTopics,
+        ]}
+        suggestedSlug="sos-sobrecarga"
+      />,
+    );
+    expect(screen.getAllByText("Sugestão para você")).toHaveLength(1);
   });
 
   it("should show the mentors that offer a grouped topic", () => {

@@ -1,21 +1,48 @@
-import { PlatformLinks } from "@/components/platform-links";
-import { HeroSection } from "@/components/hero-section";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
-import { ThumbDock } from "@/components/thumb-dock";
-import { MentorshipRequestTabs } from "@/components/booking/mentorship-request-tabs";
-import { FreeSlotsNotice } from "@/components/booking/free-slots-notice";
-import { PageViewTracker } from "@/components/page-view-tracker";
-import { FormacaoDevBanner } from "@/components/formacao/formacao-dev-banner";
-import { isFormacaoPreviewEnabled } from "@/lib/formacao/preview";
-import { CalendarDays } from "lucide-react";
 import { Suspense } from "react";
+import { MentorshipRequestTabs } from "@/components/booking/mentorship-request-tabs";
+import { FormacaoDevBanner } from "@/components/formacao/formacao-dev-banner";
+import { HeroSection } from "@/components/hero-section";
+import { FaqSection } from "@/components/landing/faq-section";
+import { TopicsSection } from "@/components/landing/topics-section";
 import { MentorsSection } from "@/components/mentors/mentors-section";
+import { PageViewTracker } from "@/components/page-view-tracker";
+import { PlatformLinks } from "@/components/platform-links";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { ThumbDock } from "@/components/thumb-dock";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { PublicMentor } from "@/lib/db/public-mentors";
+import { isFormacaoPreviewEnabled } from "@/lib/formacao/preview";
 
-// Lista de mentores vem do banco; revalida a cada 5 minutos.
+// Mentores e temas vêm do banco; revalida a cada 5 minutos.
 export const revalidate = 300;
 
-export default function Page() {
+async function loadMentors(): Promise<PublicMentor[]> {
+  try {
+    const { listPublicMentors } = await import("@/lib/db/public-mentors");
+    return await listPublicMentors();
+  } catch (error) {
+    // Banco fora do ar não derruba a home: temas e mentores simplesmente somem.
+    console.error("[home] Falha ao carregar mentores:", error);
+    return [];
+  }
+}
+
+function BookingSkeleton() {
+  return (
+    <div className="flex flex-col gap-3" role="status" aria-label="Carregando agendamento">
+      <Skeleton className="h-1.5 w-full" />
+      <Skeleton className="mb-2 mt-4 h-7 w-3/4" />
+      <Skeleton className="h-20 w-full rounded-2xl" />
+      <Skeleton className="h-20 w-full rounded-2xl" />
+      <Skeleton className="h-20 w-full rounded-2xl" />
+    </div>
+  );
+}
+
+export default async function Page() {
+  const mentors = await loadMentors();
+
   return (
     <>
       <PageViewTracker path="/" />
@@ -26,42 +53,29 @@ export default function Page() {
 
         <HeroSection />
 
-        <MentorsSection />
-
-        <PlatformLinks />
+        <TopicsSection mentors={mentors} />
 
         <section
           id="booking"
-          aria-label="Solicitar mentoria"
-          className="mx-auto w-full max-w-xl scroll-mt-20 px-4 py-6 sm:px-6"
+          aria-labelledby="booking-title"
+          className="mx-auto w-full max-w-xl scroll-mt-20 px-4 py-8 sm:px-6"
         >
-          <div className="mb-5 flex items-center gap-2">
-            <div className="h-px flex-1 bg-border" />
-            <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              <CalendarDays className="h-3.5 w-3.5" />
-              Mentoria personalizada
-            </span>
-            <div className="h-px flex-1 bg-border" />
-          </div>
-
-          <div className="rounded-2xl border border-primary/20 bg-card p-5 shadow-xl shadow-black/10 sm:p-6">
-            <div className="mb-4 flex flex-col gap-1.5 text-center">
-              <h2 className="text-lg font-semibold text-foreground">
-                Solicite uma conversa de mentoria
-              </h2>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Escolha um tema, o mentor e o horário. A conversa já começa
-                com contexto.
-              </p>
-            </div>
-            <div className="mb-5">
-              <FreeSlotsNotice />
-            </div>
-            <Suspense fallback={null}>
+          <h2 id="booking-title" className="text-2xl font-bold tracking-tight text-foreground">
+            Agende sua mentoria
+          </h2>
+          <p className="mb-5 mt-1 text-muted-foreground">Leva cerca de 2 minutos.</p>
+          <div className="rounded-3xl border border-border bg-card p-4 sm:p-6">
+            <Suspense fallback={<BookingSkeleton />}>
               <MentorshipRequestTabs />
             </Suspense>
           </div>
         </section>
+
+        <MentorsSection mentors={mentors} />
+
+        <FaqSection />
+
+        <PlatformLinks />
       </main>
 
       <SiteFooter />

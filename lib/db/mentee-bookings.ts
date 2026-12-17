@@ -17,10 +17,27 @@ export interface MenteeBookingItem {
   guestName: string | null
   googleMeetUrl: string | null
   mentorshipChecklist: { id: string; label: string; checked: boolean }[] | null
+  /** Triagem e materiais enviados na solicitação */
+  menteeStage: string | null
+  menteeGoal: string | null
+  linkedinUrl: string | null
+  githubUrl: string | null
+  portfolioUrl: string | null
+  resumeId: string | null
   createdAt: Date
   taskCount: number
   taskCompletedCount: number
   attachmentCount: number
+}
+
+// Via to_jsonb p/ não quebrar caso a migração de triagem ainda não tenha rodado.
+const preparationSelect = {
+  menteeStage: sql<string | null>`to_jsonb(bookings) ->> 'mentee_stage'`,
+  menteeGoal: sql<string | null>`to_jsonb(bookings) ->> 'mentee_goal'`,
+  linkedinUrl: sql<string | null>`to_jsonb(bookings) ->> 'linkedin_url'`,
+  githubUrl: sql<string | null>`to_jsonb(bookings) ->> 'github_url'`,
+  portfolioUrl: sql<string | null>`to_jsonb(bookings) ->> 'portfolio_url'`,
+  resumeId: sql<string | null>`to_jsonb(bookings) ->> 'resume_id'`,
 }
 
 export async function getMenteeBookingsByEmail(
@@ -46,6 +63,7 @@ export async function getMenteeBookingsByEmail(
       guestName: bookings.guestName,
       googleMeetUrl: bookings.googleMeetUrl,
       mentorshipChecklist: bookings.mentorshipChecklist,
+      ...preparationSelect,
       createdAt: bookings.createdAt,
       taskCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id}), 0)`,
       taskCompletedCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id} AND bt.completed = true), 0)`,
@@ -98,6 +116,7 @@ export async function getAllMenteeBookingsByEmail(
       guestName: bookings.guestName,
       googleMeetUrl: bookings.googleMeetUrl,
       mentorshipChecklist: bookings.mentorshipChecklist,
+      ...preparationSelect,
       createdAt: bookings.createdAt,
       taskCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id}), 0)`,
       taskCompletedCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id} AND bt.completed = true), 0)`,
@@ -144,6 +163,7 @@ export async function getMenteeBookingByIdForEmail(
       guestName: bookings.guestName,
       googleMeetUrl: bookings.googleMeetUrl,
       mentorshipChecklist: bookings.mentorshipChecklist,
+      ...preparationSelect,
       createdAt: bookings.createdAt,
       taskCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id}), 0)`,
       taskCompletedCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id} AND bt.completed = true), 0)`,

@@ -1,0 +1,108 @@
+import { getTableColumns, getTableName, type SQL, type Table } from "drizzle-orm"
+import { PgDialect } from "drizzle-orm/pg-core"
+
+type Row = Record<string, unknown>
+
+const dialect = new PgDialect()
+
+/**
+ * Banco em memória para testar rotas com as condições reais do Drizzle: o WHERE é
+ * convertido em SQL e avaliado, então esquecer um filtro de dono faz o teste falhar.
+ * Cobre só o que estas rotas usam: igualdades com AND e "vazio ou nulo".
+ */
+function createFakeDb() {
+  const tables = new Map<string, Row[]>()
+  const rowsOf = (table: Table) => {
+    const name = getTableName(table)
+    if (!tables.has(name)) tables.set(name, [])
+    return tables.get(name)!
+  }
+
+  function matcher(table: Table, where: SQL | undefined) {
+    if (!where) return () => true
+    const query = dialect.sqlToQuery(where)
+    const keyByColumn = new Map(
+      Object.entries(getTableColumns(table)).map(([key, column]) => [column.name, key]),
+    )
+    const checks: ((row: Row) => boolean)[] = []
+    const rest = query.sql
+      .replace(/\("\w+"\."(\w+)" is null or "\w+"\."\1" = \$\d+\)/g, (_match, column) => {
+        checks.push((row) => !row[keyByColumn.get(column)!])
+        return ""
+      })
+      .replace(/"\w+"\."(\w+)" = \$(\d+)/g, (_match, column, index) => {
+        const expected = query.params[Number(index) - 1]
+        checks.push((row) => row[keyByColumn.get(column)!] === expected)
+        return ""
+      })
+    if (rest.replace(/[()\s]|and/g, "") !== "") {
+      throw new Error(`WHERE não suportado pelo fake: ${query.sql}`)
+    }
+    return (row: Row) => checks.every((check) => check(row))
+  }
+
+  function thenable(run: () => Row[]) {
+    const builder = {
+      orderBy: () => builder,
+      limit: (max: number) => thenable(() => run().slice(0, max)),
+      returning: () => thenable(run),
+      then: (resolve: (rows: Row[]) => unknown, reject?: (error: unknown) => unknown) =>
+        Promise.resolve().then(run).then(resolve, reject),
+    }
+    return builder
+  }
+
+  const db = {
+    select: (fields?: Row) => ({
+      from: (table: Table) => {
+        const query = (where?: SQL) =>
+          thenable(() => {
+            const found = rowsOf(table).filter(matcher(table, where))
+            // count() é a única agregação usada.
+            if (fields && "total" in fields) return [{ total: found.length }]
+            if (!fields) return found.map((row) => ({ ...row }))
+            return found.map((row) =>
+              Object.fromEntries(Object.keys(fields).map((key) => [key, row[key]])),
+            )
+          })
+        return Object.assign(query(), { where: query })
+      },
+    }),
+    insert: (table: Table) => ({
+      values: (value: Row) =>
+        thenable(() => {
+          const row = { id: `new-${rowsOf(table).length + 1}`, createdAt: new Date(), ...value }
+          rowsOf(table).push(row)
+          return [row]
+        }),
+    }),
+    update: (table: Table) => ({
+      set: (patch: Row) => ({
+        where: (where: SQL) =>
+          thenable(() => {
+            const found = rowsOf(table).filter(matcher(table, where))
+            for (const row of found) Object.assign(row, patch)
+            return found
+          }),
+      }),
+    }),
+  }
+
+  return {
+    db,
+    reset: () => tables.clear(),
+    seed: (table: Table, rows: Row[]) => rowsOf(table).push(...rows),
+    rows: (table: Table) => rowsOf(table),
+  }
+}
+
+/** Instância do arquivo de teste (cada arquivo do Vitest tem a sua). */
+export const fake = createFakeDb()
+
+/** PDF mínimo: a validação do upload confere a assinatura do arquivo. */
+export function pdfFile(name = "curriculo.pdf", size?: number) {
+  const header = "%PDF-1.4\n"
+  return new File([header + " ".repeat(Math.max(0, (size ?? 0) - header.length))], name, {
+    type: "application/pdf",
+  })
+}

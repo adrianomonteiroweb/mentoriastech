@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from "vitest"
 
 const MENTOR_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
@@ -11,7 +12,7 @@ const TOPIC_B = "44444444-4444-4444-8444-444444444444"
 const mocks = vi.hoisted(() => {
   const slotMentors: Record<string, string> = {}
   const topicMentors: Record<string, string> = {}
-  const insertValues = vi.fn().mockResolvedValue(undefined)
+  const insertValues = vi.fn(() => ({ returning: async () => [{ id: "booking-1" }] }))
   const sendMail = vi.fn().mockResolvedValue({ messageId: "test-id" })
 
   type Cond = { col?: string; val?: unknown }
@@ -82,6 +83,7 @@ vi.mock("@/lib/utils/auth", () => ({
 }))
 
 import { POST } from "@/app/api/booking/route"
+import { verifyBookingMaterialsToken } from "@/lib/auth/booking-materials-token"
 import { hasBookingConflict } from "@/lib/db/booking-conflicts"
 
 function makeRequest(body: Record<string, unknown>) {
@@ -109,6 +111,7 @@ describe("POST /api/booking", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {})
     Object.assign(mocks.slotMentors, { [SLOT_A]: MENTOR_A, [SLOT_B]: MENTOR_B })
     Object.assign(mocks.topicMentors, { [TOPIC_A]: MENTOR_A, [TOPIC_B]: MENTOR_B })
+    process.env.AUTH_SECRET = "test-secret-with-enough-length-32"
     process.env.SMTP_HOST = "smtp.test.com"
     process.env.SMTP_PORT = "587"
     process.env.SMTP_USER = "user@test.com"
@@ -160,7 +163,13 @@ describe("POST /api/booking", () => {
       }),
     )
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ success: true })
+    const { success, materialsToken } = await res.json()
+    expect(success).toBe(true)
+    // O token autoriza o envio de materiais só desta mentoria e deste perfil.
+    expect(await verifyBookingMaterialsToken(materialsToken)).toEqual({
+      profileId: "mentee-1",
+      bookingId: "booking-1",
+    })
     expect(hasBookingConflict).toHaveBeenCalledWith(
       expect.objectContaining({ mentorId: MENTOR_B, sessionDate: "2026-04-10" }),
     )
@@ -177,6 +186,28 @@ describe("POST /api/booking", () => {
         status: "pending",
       }),
     )
+  })
+
+  it("saves stage and goal and sends them to the mentor", async () => {
+    const res = await POST(
+      makeRequest({ ...validBody, menteeStage: "buscando", menteeGoal: "Treinar entrevista" }),
+    )
+    expect(res.status).toBe(200)
+    expect(mocks.insertValues).toHaveBeenCalledWith(
+      expect.objectContaining({ menteeStage: "buscando", menteeGoal: "Treinar entrevista" }),
+    )
+    const html = mocks.sendMail.mock.calls[0][0].html
+    expect(html).toContain("Buscando oportunidade")
+    expect(html).toContain("Treinar entrevista")
+  })
+
+  it.each([
+    ["an unknown stage", { menteeStage: "senior" }],
+    ["a goal over 200 characters", { menteeGoal: "a".repeat(201) }],
+  ])("returns 400 for %s", async (_case, extra) => {
+    const res = await POST(makeRequest({ ...validBody, ...extra }))
+    expect(res.status).toBe(400)
+    expect(mocks.insertValues).not.toHaveBeenCalled()
   })
 
   it("derives the mentor from the slot when mentorId is missing", async () => {

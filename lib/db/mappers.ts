@@ -42,7 +42,20 @@ import type {
 } from "@/lib/types/database"
 import { normalizeSelectionProcessChecklist } from "@/lib/selection-process-checklist"
 
-type BookingMapperRow = Omit<DbBooking, "mentorshipChecklist" | "createdAt" | "updatedAt"> & {
+type BookingPreparationKey =
+  | "menteeStage"
+  | "menteeGoal"
+  | "linkedinUrl"
+  | "githubUrl"
+  | "portfolioUrl"
+  | "resumeId"
+
+type BookingMapperRow = Omit<
+  DbBooking,
+  "mentorshipChecklist" | "createdAt" | "updatedAt" | BookingPreparationKey
+> & {
+  [key in BookingPreparationKey]?: string | null
+} & {
   mentorshipChecklist?: Booking["mentorship_checklist"] | null
   createdAt: Date | string
   updatedAt: Date | string
@@ -251,6 +264,12 @@ export function toBooking(row: BookingMapperRow): Booking {
     mentorship_checklist: (row.mentorshipChecklist as Booking["mentorship_checklist"]) ?? null,
     origin_category: row.originCategory,
     origin_description: row.originDescription,
+    mentee_stage: row.menteeStage ?? null,
+    mentee_goal: row.menteeGoal ?? null,
+    linkedin_url: row.linkedinUrl ?? null,
+    github_url: row.githubUrl ?? null,
+    portfolio_url: row.portfolioUrl ?? null,
+    resume_id: row.resumeId ?? null,
     created_at: toIso(row.createdAt) || "",
     updated_at: toIso(row.updatedAt) || "",
   }

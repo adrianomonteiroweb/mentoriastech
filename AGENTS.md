@@ -23,7 +23,7 @@ pnpm lint         # Linting
 
 ```
 app/
-  page.tsx                    # Landing page (linktree + booking)
+  page.tsx                    # Landing page (hero, temas, booking, mentores, FAQ)
   layout.tsx                  # Root layout (fonts, metadata)
   globals.css                 # Estilos globais
   schedule/page.tsx           # Agenda semanal pública
@@ -84,8 +84,9 @@ app/
       jobs/new/page.tsx       # Nova vaga
       mentees/page.tsx        # Buscar mentorados
 components/
-  booking-form.tsx            # Formulário de agendamento
-  mentoring-info.tsx          # Info do programa de mentoria
+  booking/                    # Wizard de mentoria (unified-booking-form + steps/) e materiais
+  elo-mascot.tsx              # Mascote Elo-26 (poses em public/images/elo)
+  landing/                    # Seções da home (temas, FAQ)
   profile-header.tsx          # Avatar e bio
   social-links.tsx            # Links sociais
   pix-qrcode.tsx              # QR Code PIX para doações
@@ -99,6 +100,7 @@ components/
     hr/                       # Componentes HR (job form)
 lib/
   utils.ts                    # cn() utility
+  booking/topic-catalog.ts    # Temas gratuitos, rotas da triagem e momentos (fonte única)
   whatsapp.ts                 # Formatação de número WhatsApp
   google-calendar.ts          # Google Calendar API (OAuth2, criar/deletar evento)
   types/

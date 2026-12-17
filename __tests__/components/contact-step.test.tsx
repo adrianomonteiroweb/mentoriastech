@@ -99,6 +99,7 @@ describe("ContactStep", () => {
         name="Maria Teste"
         email="maria@test.com"
         whatsapp="85999990000"
+        originCategory="linkedin"
       />,
     )
 
@@ -107,6 +108,25 @@ describe("ContactStep", () => {
       (el) => el.closest("button[type='button']")?.classList.contains("gap-1.5"),
     )
     expect(navBtn?.closest("button")).not.toBeDisabled()
+  })
+
+  it("should explain an invalid e-mail next to the field", async () => {
+    const user = userEvent.setup()
+    render(<ContactStep {...defaultProps} email="maria@" />)
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    await user.click(screen.getByLabelText("E-mail"))
+    await user.tab()
+    expect(screen.getByRole("alert")).toHaveTextContent(/Confira o e-mail/)
+    expect(screen.getByLabelText("E-mail")).toHaveAttribute("aria-invalid", "true")
+  })
+
+  it("should ask for origin details only after an origin that needs them", () => {
+    const { rerender } = render(<ContactStep {...defaultProps} />)
+    expect(screen.queryByLabelText(/Quem indicou/)).not.toBeInTheDocument()
+
+    rerender(<ContactStep {...defaultProps} originCategory="indicacao" />)
+    expect(screen.getByLabelText(/Quem indicou/)).toBeInTheDocument()
   })
 
   it("should call onBack when clicking Voltar", async () => {

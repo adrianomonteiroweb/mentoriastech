@@ -6,6 +6,7 @@ import { bookings, db, mentoringSlots, mentoringTopics, profiles } from "@/lib/d
 import { hasBookingConflict, normalizeBookingTime } from "@/lib/db/booking-conflicts"
 import { ensureMenteeProfile } from "@/lib/db/mentees"
 import { signBookingMaterialsToken } from "@/lib/auth/booking-materials-token"
+import { MENTEE_GOAL_MAX_LENGTH, STAGE_VALUES, getStageLabel } from "@/lib/booking/topic-catalog"
 import { newBookingToMentorEmail } from "@/lib/email-templates"
 import { getDefaultMentorId } from "@/lib/utils/auth"
 import { optionalWhatsAppSchema } from "@/lib/whatsapp-schema"
@@ -26,6 +27,9 @@ const schema = z.object({
   originCategory: z.enum(["linkedin", "google", "ia", "palestra", "indicacao", "instagram", "evento"]).optional(),
   originDescription: z.string().max(500).optional(),
   mentorId: z.string().uuid().optional(),
+  // Triagem do wizard
+  menteeStage: z.enum(STAGE_VALUES).optional(),
+  menteeGoal: z.string().trim().max(MENTEE_GOAL_MAX_LENGTH, "Resuma seu objetivo em ate 200 caracteres").optional(),
 })
 
 const ORIGIN_LABELS = {
@@ -145,6 +149,7 @@ export async function POST(request: Request) {
         ? `Origem: ${ORIGIN_LABELS[data.originCategory]}${originDescription ? ` - ${originDescription}` : ""}`
         : null
     let menteeProfileId: string
+    let bookingId: string | undefined
     let notificationName = providedName || data.email
     let notificationWhatsapp: string | undefined = providedWhatsapp || undefined
 
@@ -250,6 +255,9 @@ export async function POST(request: Request) {
       notificationName = guestName || data.email
       notificationWhatsapp = guestWhatsapp || undefined
 
+      if (data.menteeStage) bookingData.menteeStage = data.menteeStage
+      if (data.menteeGoal) bookingData.menteeGoal = data.menteeGoal
+
       if (data.originCategory) {
         bookingData.originCategory = data.originCategory
         bookingData.originDescription = originDescription
@@ -271,7 +279,11 @@ export async function POST(request: Request) {
         bookingData.startTime = normalizeBookingTime(data.time)
       }
 
-      await db.insert(bookings).values(bookingData)
+      const [created] = await db
+        .insert(bookings)
+        .values(bookingData)
+        .returning({ id: bookings.id })
+      bookingId = created.id
     } catch (dbError) {
       console.error("[booking] Insert error:", dbError)
       return NextResponse.json(
@@ -314,6 +326,8 @@ export async function POST(request: Request) {
           bookingType: "free",
           notes: originNotes || undefined,
           sessionDate: data.sessionDate,
+          stage: getStageLabel(data.menteeStage) || undefined,
+          goal: data.menteeGoal || undefined,
         })
 
         await transporter.sendMail({
@@ -332,7 +346,7 @@ export async function POST(request: Request) {
 
     let materialsToken: string | undefined
     try {
-      materialsToken = await signBookingMaterialsToken(menteeProfileId)
+      materialsToken = await signBookingMaterialsToken(menteeProfileId, bookingId)
     } catch (tokenError) {
       console.error("[booking] Materials token error (non-blocking):", tokenError)
     }

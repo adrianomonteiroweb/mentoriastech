@@ -35,7 +35,7 @@ const {
   mockGetDefaultMentorId: vi.fn().mockResolvedValue("mentor-1"),
   mockEnsureMenteeProfile: vi.fn().mockResolvedValue({ id: "mentee-1" }),
   mockHasBookingConflict: vi.fn().mockResolvedValue(false),
-  mockInsertValues: vi.fn().mockResolvedValue(undefined),
+  mockInsertValues: vi.fn(),
   mockLimit: vi.fn(),
   mockReturning: vi.fn(),
   mockSendMailBooking: vi.fn().mockResolvedValue({ messageId: "booking-email" }),
@@ -200,7 +200,7 @@ describe("Free Booking Lifecycle", () => {
     mockGetDefaultMentorId.mockResolvedValue("mentor-1")
     mockEnsureMenteeProfile.mockResolvedValue({ id: "mentee-1" })
     mockHasBookingConflict.mockResolvedValue(false)
-    mockInsertValues.mockResolvedValue(undefined)
+    mockInsertValues.mockReturnValue({ returning: async () => [{ id: "booking-lifecycle-1" }] })
     mockLimit.mockResolvedValue([{ ...freeLoadRow }])
     mockReturning.mockResolvedValue([{ ...freeUpdatedRow }])
     mockCreateCalendarEvent.mockResolvedValue({ eventId: "gcal-lifecycle-event", meetLink: null })

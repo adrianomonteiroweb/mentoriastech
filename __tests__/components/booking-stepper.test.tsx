@@ -4,52 +4,56 @@ import { BookingStepper } from "@/components/booking/booking-stepper"
 import { getStepLabels } from "@/lib/types/booking"
 
 describe("BookingStepper", () => {
-  it("should render progress and label for the 4-step free flow", () => {
+  it("should render progress and label for the free flow", () => {
     render(
-      <BookingStepper steps={getStepLabels("free")} currentStep={0} direction="forward">
+      <BookingStepper steps={getStepLabels()} currentStep={0} direction="forward">
         <div>Step content</div>
       </BookingStepper>,
     )
 
-    expect(screen.getByText("Passo 1 de 4")).toBeInTheDocument()
-    expect(screen.getByText("Tema")).toBeInTheDocument()
+    expect(screen.getByText("Passo 1 de 6")).toBeInTheDocument()
+    expect(screen.getByText("Foco")).toBeInTheDocument()
     expect(screen.getByText("Step content")).toBeInTheDocument()
   })
 
-  it("should render 5 steps when the topic needs a mentor choice", () => {
+  it("should add a step when the topic needs a mentor choice", () => {
     render(
-      <BookingStepper steps={getStepLabels("free", true)} currentStep={1} direction="forward">
+      <BookingStepper steps={getStepLabels({ needsMentor: true })} currentStep={2} direction="forward">
         <div>Mentor content</div>
       </BookingStepper>,
     )
 
-    expect(screen.getByText("Passo 2 de 5")).toBeInTheDocument()
+    expect(screen.getByText("Passo 3 de 7")).toBeInTheDocument()
     expect(screen.getByText("Mentor")).toBeInTheDocument()
     expect(screen.getByText("Mentor content")).toBeInTheDocument()
   })
 
   it("should render the paid flow labels", () => {
     render(
-      <BookingStepper steps={getStepLabels("paid")} currentStep={3} direction="forward">
+      <BookingStepper steps={getStepLabels({ mentoringType: "paid" })} currentStep={4} direction="forward">
         <div>Payment</div>
       </BookingStepper>,
     )
 
-    expect(screen.getByText("Passo 4 de 4")).toBeInTheDocument()
+    expect(screen.getByText("Passo 5 de 5")).toBeInTheDocument()
     expect(screen.getByText("Pagamento")).toBeInTheDocument()
   })
 
-  it("should render numbered step indicators", () => {
-    render(
-      <BookingStepper steps={getStepLabels("free", true)} currentStep={2} direction="forward">
-        <div>Content</div>
+  it("should move focus to the new question when the step changes", () => {
+    const { rerender } = render(
+      <BookingStepper steps={["A", "B"]} currentStep={0} direction="forward">
+        <h3 data-step-heading tabIndex={-1}>Pergunta A</h3>
       </BookingStepper>,
     )
+    // Na primeira carga não rouba o foco da página.
+    expect(document.body).toHaveFocus()
 
-    // Steps já concluídos viram check; os próximos mostram o número
-    expect(screen.getByText("3")).toBeInTheDocument()
-    expect(screen.getByText("4")).toBeInTheDocument()
-    expect(screen.getByText("5")).toBeInTheDocument()
+    rerender(
+      <BookingStepper steps={["A", "B"]} currentStep={1} direction="forward">
+        <h3 data-step-heading tabIndex={-1}>Pergunta B</h3>
+      </BookingStepper>,
+    )
+    expect(screen.getByText("Pergunta B")).toHaveFocus()
   })
 
   it("should render children", () => {

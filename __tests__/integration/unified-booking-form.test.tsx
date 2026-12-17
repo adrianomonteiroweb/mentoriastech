@@ -86,8 +86,18 @@ async function clickNext(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: /Próximo/ }))
 }
 
+/** Pula a triagem e abre a lista completa de temas. */
+async function openAllTopics(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: /Já sei o tema/ }))
+}
+
+async function answerStage(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("radio", { name: "Em transição ou estudando" }))
+  await clickNext(user)
+}
+
 async function fillReturningContact(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole("button", { name: "Ja fui mentorado" }))
+  await user.click(screen.getByRole("radio", { name: "Já fui mentorado" }))
   await user.type(document.getElementById("booking-email") as HTMLInputElement, "maria@test.com")
   await clickNext(user)
 }
@@ -108,23 +118,26 @@ describe("UnifiedBookingForm — mentor selection", () => {
   })
 
   it("shows one item per topic name even with several mentors", async () => {
+    const user = userEvent.setup()
     render(<UnifiedBookingForm />)
+    await openAllTopics(user)
 
     await waitFor(() => {
       expect(screen.getByRole("radio", { name: /Carreira em programação/ })).toBeInTheDocument()
     })
     expect(screen.getAllByRole("radio", { name: /Carreira em/i })).toHaveLength(1)
     expect(screen.getByText("2 mentores")).toBeInTheDocument()
-    expect(screen.getByText("Passo 1 de 4")).toBeInTheDocument()
+    expect(screen.getByText("Passo 2 de 6")).toBeInTheDocument()
   })
 
   it("adds the mentor step when the topic has more than one mentor", async () => {
     const user = userEvent.setup()
     render(<UnifiedBookingForm />)
+    await openAllTopics(user)
 
     await user.click(await screen.findByRole("radio", { name: /Carreira em programação/ }))
 
-    expect(await screen.findByText("Passo 2 de 5")).toBeInTheDocument()
+    expect(await screen.findByText("Passo 3 de 7")).toBeInTheDocument()
     expect(screen.getByRole("radio", { name: "Ana Souza" })).toBeInTheDocument()
     expect(screen.getByRole("radio", { name: "Bruno Lima" })).toBeInTheDocument()
   })
@@ -132,19 +145,22 @@ describe("UnifiedBookingForm — mentor selection", () => {
   it("shows only the chosen mentor's slots and submits mentorId + that mentor's topicId", async () => {
     const user = userEvent.setup()
     render(<UnifiedBookingForm />)
+    await openAllTopics(user)
 
     await user.click(await screen.findByRole("radio", { name: /Carreira em programação/ }))
     await user.click(await screen.findByRole("radio", { name: "Bruno Lima" }))
 
-    expect(await screen.findByText("Passo 3 de 5")).toBeInTheDocument()
-    expect(screen.getByText("Sábado")).toBeInTheDocument()
-    expect(screen.queryByText("Sexta-feira")).not.toBeInTheDocument()
+    await answerStage(user)
 
-    await user.click(screen.getByText("Sábado"))
+    expect(await screen.findByText("Passo 5 de 7")).toBeInTheDocument()
+    expect(screen.getByText("Sábado")).toBeInTheDocument()
+    expect(screen.queryByText("Sexta")).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole("radio", { name: /Sábado/ }))
     await clickNext(user)
     await fillReturningContact(user)
 
-    expect(screen.getByText("Passo 5 de 5")).toBeInTheDocument()
+    expect(screen.getByText("Passo 7 de 7")).toBeInTheDocument()
     expect(screen.getByText("Bruno Lima")).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: /Solicitar mentoria/ }))
 
@@ -157,6 +173,8 @@ describe("UnifiedBookingForm — mentor selection", () => {
           sessionDate: "2026-04-11",
           time: "09:00",
           topic: "Carreira em programação",
+          day: "Sábado",
+          menteeStage: "transicao",
         }),
       )
     })
@@ -165,15 +183,17 @@ describe("UnifiedBookingForm — mentor selection", () => {
   it("skips the mentor step when the topic has a single mentor", async () => {
     const user = userEvent.setup()
     render(<UnifiedBookingForm />)
+    await openAllTopics(user)
 
     await user.click(await screen.findByRole("radio", { name: /Desenvolvimento Web/ }))
 
-    expect(await screen.findByText("Passo 2 de 4")).toBeInTheDocument()
+    expect(await screen.findByText("Passo 3 de 6")).toBeInTheDocument()
+    await answerStage(user)
     expect(screen.queryByRole("radio", { name: "Ana Souza" })).not.toBeInTheDocument()
-    expect(screen.getByText("Sexta-feira")).toBeInTheDocument()
+    expect(screen.getByText("Sexta")).toBeInTheDocument()
     expect(screen.queryByText("Sábado")).not.toBeInTheDocument()
 
-    await user.click(screen.getByText("Sexta-feira"))
+    await user.click(screen.getByRole("radio", { name: /Sexta/ }))
     await clickNext(user)
     await fillReturningContact(user)
     await user.click(screen.getByRole("button", { name: /Solicitar mentoria/ }))
@@ -194,9 +214,11 @@ describe("UnifiedBookingForm — mentor selection", () => {
     bookingResponse = { status: 400, body: { error: "Horario nao pertence ao mentor escolhido" } }
     const user = userEvent.setup()
     render(<UnifiedBookingForm />)
+    await openAllTopics(user)
 
     await user.click(await screen.findByRole("radio", { name: /Desenvolvimento Web/ }))
-    await user.click(await screen.findByText("Sexta-feira"))
+    await answerStage(user)
+    await user.click(await screen.findByRole("radio", { name: /Sexta/ }))
     await clickNext(user)
     await fillReturningContact(user)
     await user.click(screen.getByRole("button", { name: /Solicitar mentoria/ }))
@@ -216,8 +238,7 @@ describe("UnifiedBookingForm — mentor selection", () => {
 
     // Com o filtro, o tema tem um único mentor: sem etapa de mentor
     await user.click(screen.getByRole("radio", { name: /Carreira em Programacao/ }))
-    expect(await screen.findByText("Passo 2 de 4")).toBeInTheDocument()
-    expect(screen.getByText("Sábado")).toBeInTheDocument()
+    expect(await screen.findByText("Passo 3 de 6")).toBeInTheDocument()
 
     // Limpar o filtro volta a mostrar todos os temas
     await user.click(screen.getByRole("button", { name: /Voltar/ }))
@@ -236,13 +257,14 @@ describe("UnifiedBookingForm — paid flow", () => {
   it("uses the paid mentorship's mentor for slots without a mentor step", async () => {
     const user = userEvent.setup()
     render(<UnifiedBookingForm />)
+    await openAllTopics(user)
 
     await user.click(await screen.findByRole("radio", { name: /Mentoria intensiva/ }))
 
-    expect(await screen.findByText("Passo 2 de 4")).toBeInTheDocument()
-    expect(screen.getByText("Horário")).toBeInTheDocument()
-    expect(screen.getByText("Segunda-feira")).toBeInTheDocument()
-    expect(screen.queryByText("Sexta-feira")).not.toBeInTheDocument()
+    expect(await screen.findByText("Passo 3 de 5")).toBeInTheDocument()
+    expect(screen.getByText("Data e horário")).toBeInTheDocument()
+    expect(screen.getByText("Segunda")).toBeInTheDocument()
+    expect(screen.queryByText("Sexta")).not.toBeInTheDocument()
   })
 })
 
@@ -254,10 +276,12 @@ describe("UnifiedBookingForm — fallback data", () => {
   })
 
   it("uses fallback topics when the topics API fails", async () => {
+    const user = userEvent.setup()
     render(<UnifiedBookingForm />)
+    await openAllTopics(user)
 
     const list = await screen.findByRole("radiogroup", { name: /Temas de mentoria/ })
-    expect(within(list).getByRole("radio", { name: /Carreira em programação/ })).toBeInTheDocument()
-    expect(within(list).getByRole("radio", { name: /Automações RPA/ })).toBeInTheDocument()
+    expect(within(list).getByRole("radio", { name: /Transição de Carreira/ })).toBeInTheDocument()
+    expect(within(list).getAllByRole("radio", { name: /gratuita/ })).toHaveLength(8)
   })
 })

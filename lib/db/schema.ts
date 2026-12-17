@@ -253,6 +253,19 @@ export const bookings = pgTable("bookings", {
     enum: ["linkedin", "google", "ia", "palestra", "indicacao", "instagram", "evento"],
   }),
   originDescription: text("origin_description"),
+  // Triagem do wizard (lib/booking/topic-catalog.ts) e materiais enviados para
+  // esta mentoria. Aplicadas por drizzle/manual/booking_triage_materials.sql.
+  menteeStage: text("mentee_stage", {
+    enum: ["iniciante", "transicao", "buscando", "atuando"],
+  }),
+  menteeGoal: text("mentee_goal"),
+  linkedinUrl: text("linkedin_url"),
+  githubUrl: text("github_url"),
+  portfolioUrl: text("portfolio_url"),
+  resumeId: uuid("resume_id").references(
+    (): AnyPgColumn => opportunityResumes.id,
+    { onDelete: "set null" },
+  ),
   // Vincula o agendamento a uma fase de trilha (quando criado a partir de uma inscrição).
   trackEnrollmentPhaseId: uuid("track_enrollment_phase_id").references(
     (): AnyPgColumn => trackEnrollmentPhases.id,

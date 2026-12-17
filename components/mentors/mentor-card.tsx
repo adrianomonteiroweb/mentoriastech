@@ -6,7 +6,6 @@ import { CalendarDays, Instagram, Linkedin } from "lucide-react";
 import type { PublicMentor } from "@/lib/db/public-mentors";
 import { getFirstName, getInitials } from "@/lib/booking/mentor-display";
 import {
-  formatDayOfWeek,
   formatDaysList,
   formatNextDate,
 } from "@/lib/booking/mentor-schedule";
@@ -18,27 +17,21 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
-const MAX_TOPIC_CHIPS = 3;
-
 function TopicChips({
   topics,
   paid,
-  limit,
 }: {
   topics: PublicMentor["topics"];
   paid: PublicMentor["paid"];
-  limit?: number;
 }) {
   const chips = [
     ...topics.map((t) => ({ key: `t-${t.id}`, label: t.name, isPaid: false })),
     ...paid.map((p) => ({ key: `p-${p.id}`, label: p.title, isPaid: true })),
   ];
-  const visible = limit ? chips.slice(0, limit) : chips;
-  const hiddenCount = limit ? chips.length - visible.length : 0;
 
   return (
     <ul className="flex flex-wrap gap-1.5">
-      {visible.map((chip) => (
+      {chips.map((chip) => (
         <li
           key={chip.key}
           className={
@@ -48,27 +41,6 @@ function TopicChips({
           }
         >
           {chip.label}
-        </li>
-      ))}
-      {hiddenCount > 0 && (
-        <li className="rounded-full border border-border px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-          +{hiddenCount}
-        </li>
-      )}
-    </ul>
-  );
-}
-
-function DayChips({ days }: { days: number[] }) {
-  if (days.length === 0) return null;
-  return (
-    <ul className="flex flex-wrap gap-1" aria-label="Dias de atendimento">
-      {days.map((day) => (
-        <li
-          key={day}
-          className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary"
-        >
-          {formatDayOfWeek(day, "short")}
         </li>
       ))}
     </ul>
@@ -91,8 +63,8 @@ function NextDateBadge({
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400">
-      <CalendarDays className="h-3 w-3 shrink-0" aria-hidden="true" />
+    <span className="inline-flex items-center gap-1.5 text-sm text-foreground">
+      <CalendarDays className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
       <span>
         <span className="text-muted-foreground">Data mais próxima: </span>
         <span className="font-semibold">{formatNextDate(date, "short")}</span>
@@ -107,96 +79,81 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
 
   return (
     <>
-      <li className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
-        {/* Header: avatar + nome + linkedin + próxima data */}
-        <div className="flex items-start gap-3">
-          <Avatar className="h-12 w-12 shrink-0 border border-border">
+      <li className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+        <div className="flex items-center gap-3">
+          <Avatar className="h-14 w-14 shrink-0">
             {mentor.avatar_url && (
               <AvatarImage
                 src={mentor.avatar_url}
                 alt={`Foto de ${mentor.name}`}
               />
             )}
-            <AvatarFallback className="bg-primary/15 text-sm font-semibold text-primary">
+            <AvatarFallback className="bg-primary/15 font-semibold text-primary">
               {getInitials(mentor.name)}
             </AvatarFallback>
           </Avatar>
-
           <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="truncate font-semibold text-card-foreground">
-                {mentor.name}
-              </h3>
-              <div className="flex shrink-0 items-center gap-2">
-                {mentor.linkedin_url && (
-                  <a
-                    href={mentor.linkedin_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`LinkedIn de ${mentor.name}`}
-                    className="text-muted-foreground hover:text-primary"
-                  >
-                    <Linkedin className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                )}
-                {mentor.instagram_url && (
-                  <a
-                    href={mentor.instagram_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Instagram de ${mentor.name}`}
-                    className="text-muted-foreground hover:text-pink-500"
-                  >
-                    <Instagram className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            </div>
-            {mentor.nextAvailableDate && (
-              <NextDateBadge date={mentor.nextAvailableDate} />
+            <h3 className="font-semibold leading-snug text-card-foreground">
+              {mentor.name}
+            </h3>
+            {mentor.availableDays.length > 0 && (
+              <p className="text-sm text-muted-foreground">
+                {formatDaysList(mentor.availableDays, "long")}
+              </p>
+            )}
+          </div>
+          <div className="-mr-2 flex shrink-0">
+            {mentor.linkedin_url && (
+              <a
+                href={mentor.linkedin_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`LinkedIn de ${mentor.name}`}
+                className="flex h-11 w-9 items-center justify-center text-muted-foreground hover:text-primary"
+              >
+                <Linkedin className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
+            {mentor.instagram_url && (
+              <a
+                href={mentor.instagram_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Instagram de ${mentor.name}`}
+                className="flex h-11 w-9 items-center justify-center text-muted-foreground hover:text-primary"
+              >
+                <Instagram className="h-4 w-4" aria-hidden="true" />
+              </a>
             )}
           </div>
         </div>
 
-        {/* Dias da semana */}
-        {mentor.availableDays.length > 0 && (
-          <DayChips days={mentor.availableDays} />
-        )}
-
-        {/* Bio truncada */}
         {mentor.bio && (
-          <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+          <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
             {mentor.bio}
           </p>
         )}
 
-        {/* Chips de temas */}
-        {(mentor.topics.length > 0 || mentor.paid.length > 0) && (
-          <TopicChips
-            topics={mentor.topics}
-            paid={mentor.paid}
-            limit={MAX_TOPIC_CHIPS}
-          />
+        {mentor.nextAvailableDate && (
+          <NextDateBadge date={mentor.nextAvailableDate} />
         )}
 
-        {/* Ações */}
         <div className="mt-auto flex gap-2">
+          <Link
+            href={`/?mentor=${mentor.id}#booking`}
+            aria-label={`Agendar mentoria com ${mentor.name}`}
+            className="flex min-h-11 flex-1 items-center justify-center rounded-xl bg-primary/10 px-3 text-sm font-semibold text-accent-foreground transition-colors hover:bg-primary/20"
+          >
+            Agendar
+          </Link>
           <button
             type="button"
             onClick={() => setOpen(true)}
             aria-label={`Ver detalhes de ${mentor.name}`}
-            className="flex flex-1 min-h-10 items-center justify-center rounded-xl border border-border px-3 text-sm font-medium text-card-foreground transition-colors hover:border-primary/40 hover:bg-primary/5"
+            className="flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
             Ver detalhes
           </button>
-          <Link
-            href={`/?mentor=${mentor.id}#booking`}
-            aria-label={`Agendar mentoria com ${mentor.name}`}
-            className="flex flex-1 min-h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-            Agendar
-          </Link>
         </div>
       </li>
 

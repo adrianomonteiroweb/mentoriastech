@@ -13,6 +13,7 @@ import {
   toProfile,
 } from "@/lib/db/mappers"
 import { normalizeMentorshipChecklistSnapshot } from "@/lib/mentorship-checklist"
+import { getSessionMinutes } from "@/lib/booking/session-duration"
 import { sendBookingStatusEmail } from "@/lib/booking-notifications"
 import {
   CALENDAR_NOT_CONNECTED_MESSAGE,
@@ -289,6 +290,7 @@ export async function POST(request: Request) {
           date: data.sessionDate,
           time: data.startTime.substring(0, 5),
           attendeeEmail: menteeEmail,
+          durationMinutes: getSessionMinutes(parsed.data.booking_type),
         })
 
         if (event) {

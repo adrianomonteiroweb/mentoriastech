@@ -216,6 +216,12 @@ export interface Booking {
   mentorship_checklist: MentorshipChecklistSnapshotItem[] | null
   origin_category: OriginCategory | null
   origin_description: string | null
+  mentee_stage: string | null
+  mentee_goal: string | null
+  linkedin_url: string | null
+  github_url: string | null
+  portfolio_url: string | null
+  resume_id: string | null
   created_at: string
   updated_at: string
 }

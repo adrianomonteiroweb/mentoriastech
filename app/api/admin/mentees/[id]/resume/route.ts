@@ -40,7 +40,9 @@ export async function GET(
   }
 
   try {
-    const actor = await requireRole("admin", "hr")
+    const actor = await requireRole("admin", "hr", "mentor")
+    // Mentor baixa os currículos apenas de quem tem (ou teve) mentoria com ele.
+    if (actor.role === "mentor") await assertMenteeAccess(actor, id)
 
     const [mentee] = await db
       .select()
@@ -90,7 +92,7 @@ export async function GET(
       profileId: id,
       pathname,
       signedBy: actor.id,
-      scope: actor.role === "hr" ? "hr" : "admin",
+      scope: actor.role === "hr" || actor.role === "mentor" ? actor.role : "admin",
     })
 
     await logAuditEvent({

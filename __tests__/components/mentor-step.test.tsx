@@ -40,12 +40,23 @@ describe("MentorStep", () => {
 
   it("selects a mentor and advances", () => {
     const props = renderStep()
-    fireEvent.click(screen.getByRole("radio", { name: "Bruno Lima" }))
+    // detail: 1 = clique de ponteiro; pelo teclado (detail 0) não avança sozinho.
+    fireEvent.click(screen.getByRole("radio", { name: "Bruno Lima" }), { detail: 1 })
     expect(props.onSelect).toHaveBeenCalledWith("B", "Bruno Lima")
     act(() => {
       vi.runAllTimers()
     })
     expect(props.onNext).toHaveBeenCalled()
+  })
+
+  it("does not advance when the choice comes from the keyboard", () => {
+    const props = renderStep()
+    fireEvent.keyDown(screen.getByRole("radio", { name: "Ana Souza" }), { key: "ArrowDown" })
+    expect(props.onSelect).toHaveBeenCalledWith("B", "Bruno Lima")
+    act(() => {
+      vi.runAllTimers()
+    })
+    expect(props.onNext).not.toHaveBeenCalled()
   })
 
   it("marks the selected mentor and enables Próximo", () => {

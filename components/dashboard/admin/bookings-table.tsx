@@ -45,6 +45,7 @@ import { Check, ClipboardCheck, Copy, ExternalLink, Loader2, MessageCircle, Mess
 import { formatWhatsAppNumber } from "@/lib/whatsapp"
 import type { BookingWithRelations, BookingStatus, MentoringTopic, OriginCategory } from "@/lib/types/database"
 import { CompleteBookingDialog } from "@/components/dashboard/admin/complete-booking-dialog"
+import { BookingPreparation } from "@/components/dashboard/admin/booking-preparation"
 import { useMentorFilter } from "@/components/dashboard/admin/mentor-filter"
 
 interface BookingsTableProps {
@@ -870,6 +871,8 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                     )}
                   </div>
                 </div>
+
+                <BookingPreparation booking={selectedBooking} />
 
                 <div className="grid gap-2">
                   {selectedBooking.status === "pending" && selectedBooking.booking_type === "paid" && (

@@ -5,6 +5,7 @@ import { db, profiles } from "@/lib/db"
 import { logAuditEvent } from "@/lib/audit"
 import { requireMenteeAccess } from "@/lib/utils/mentee-access"
 import { githubLinkSchema, linkedinLinkSchema, portfolioLinkSchema } from "@/lib/utils/links"
+import { usableLinkedinPdfPathname } from "@/lib/utils/resume-access"
 import { deleteFile, uploadPrivateLinkedinPdf, UploadError } from "@/lib/utils/upload"
 import {
   ensureProfileForMenteeEmail,
@@ -19,12 +20,6 @@ const updateSchema = z.object({
   github_url: githubLinkSchema.optional(),
   portfolio_url: portfolioLinkSchema.optional(),
 })
-
-function usableLinkedinPdfPathname(url: string | null | undefined): string | null {
-  if (!url) return null
-  if (!url.startsWith("private/linkedin/")) return null
-  return url
-}
 
 export async function GET() {
   try {

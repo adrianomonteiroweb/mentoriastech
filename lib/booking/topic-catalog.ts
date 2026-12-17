@@ -1,0 +1,170 @@
+import { normalizeTopicName } from "@/lib/booking/topic-groups"
+
+/**
+ * Vitrine oficial de mentorias gratuitas: 8 temas, 4 por frente de atuação.
+ *
+ * Fonte única dos textos usados na landing, no wizard, no seed e no script que
+ * grava os temas no banco (scripts/apply-topics-2026.ts). O vínculo com as linhas
+ * de `mentoring_topics` é pelo nome normalizado, então renomear um tema no painel
+ * o tira das rotas da triagem (ele continua em "Ver todos os temas").
+ */
+
+export type TopicTrack = "carreira" | "tecnico"
+
+export interface CatalogTopic {
+  slug: string
+  name: string
+  description: string
+  track: TopicTrack
+}
+
+export const TOPIC_CATALOG: readonly CatalogTopic[] = [
+  {
+    slug: "transicao-de-carreira",
+    name: "Transição de Carreira e Direcionamento",
+    description:
+      "Se você está vindo de outra área ou quer entender qual caminho faz sentido em tech, vamos olhar para a sua história, mapear possibilidades e montar um plano de estudos possível para a sua realidade.",
+    track: "carreira",
+  },
+  {
+    slug: "curriculo-linkedin-portfolio",
+    name: "Currículo, LinkedIn e Portfólio",
+    description:
+      "Vamos deixar seu currículo mais claro e preparado para filtros ATS, ajustar seu LinkedIn para comunicar o que você sabe fazer e organizar seus projetos no GitHub com propósito.",
+    track: "carreira",
+  },
+  {
+    slug: "processos-seletivos",
+    name: "Preparação para Processos Seletivos",
+    description:
+      "Um espaço seguro para treinar entrevistas comportamentais e de fit cultural, entender como falar com recrutadores e ganhar confiança sobre como funciona a rotina em times ágeis.",
+    track: "carreira",
+  },
+  {
+    slug: "sos-sobrecarga",
+    name: "SOS: Sobrecarga e Organização",
+    description:
+      "Quando tudo parece urgente, confuso ou pesado demais, a gente respira, coloca as ideias na mesa e separa o que importa agora do que pode esperar.",
+    track: "carreira",
+  },
+  {
+    slug: "programacao-do-zero",
+    name: "Programação do Zero e Fundamentos",
+    description:
+      "Se você está dando os primeiros passos, travou nas dúvidas de algum curso ou quer usar lógica e programação na sua área atual, vamos construir uma base simples e consistente.",
+    track: "tecnico",
+  },
+  {
+    slug: "desenvolvimento-web",
+    name: "Desenvolvimento Web na Prática",
+    description:
+      "Para tirar dúvidas reais de front-end, back-end ou estrutura de aplicações web e destravar aquilo que está segurando o seu avanço no código.",
+    track: "tecnico",
+  },
+  {
+    slug: "desenvolvimento-com-ia",
+    name: "Desenvolvimento com IA",
+    description:
+      "Veja como usar ferramentas de IA (como Claude e Codex) de forma prática para acelerar leitura de código, prototipagem e produtividade sem perder o controle do que você está construindo.",
+    track: "tecnico",
+  },
+  {
+    slug: "ingles-tech",
+    name: "Inglês para Times Tech (Iniciante)",
+    description:
+      "Pratique sem medo o vocabulário essencial, simule uma daily e dê os primeiros passos para se comunicar melhor no dia a dia de tecnologia.",
+    track: "tecnico",
+  },
+]
+
+export const TRACK_LABELS: Record<TopicTrack, { title: string; description: string }> = {
+  carreira: {
+    title: "Carreira e posicionamento",
+    description: "Transição, currículo, entrevistas e organização",
+  },
+  tecnico: {
+    title: "Técnico e prático",
+    description: "Programação, web, IA no código e inglês tech",
+  },
+}
+
+/** Pergunta 1 da triagem. */
+export const FOCUS_OPTIONS = [
+  {
+    value: "carreira",
+    title: "Carreira, currículo e entrevistas",
+    description: "Estou migrando de área ou buscando clareza profissional.",
+  },
+  {
+    value: "tecnico",
+    title: "Programação, web, IA ou inglês tech",
+    description: "Quero aprender, tirar dúvidas de código ou praticar.",
+  },
+  {
+    value: "travado",
+    title: "Não sei por onde começar",
+    description: "Estou travado, sobrecarregado ou perdido.",
+  },
+] as const
+
+export type FocusValue = "" | (typeof FOCUS_OPTIONS)[number]["value"]
+
+/** Pergunta 3 da triagem. Os valores são gravados em bookings.mentee_stage. */
+export const STAGE_OPTIONS = [
+  { value: "iniciante", label: "Iniciante absoluto" },
+  { value: "transicao", label: "Em transição ou estudando" },
+  { value: "buscando", label: "Buscando oportunidade ou em processo seletivo" },
+  { value: "atuando", label: "Já atuo na área e quero evoluir em um ponto específico" },
+] as const
+
+export type StageValue = "" | (typeof STAGE_OPTIONS)[number]["value"]
+
+export const STAGE_VALUES = ["iniciante", "transicao", "buscando", "atuando"] as const
+
+export const MENTEE_GOAL_MAX_LENGTH = 200
+
+export function getStageLabel(value: string | null | undefined): string | null {
+  return STAGE_OPTIONS.find((option) => option.value === value)?.label ?? null
+}
+
+/** Quem chega perdido vê o SOS primeiro e uma porta de entrada de cada frente. */
+const LOST_SLUGS = ["sos-sobrecarga", "transicao-de-carreira", "programacao-do-zero"]
+
+const CATALOG_BY_KEY = new Map(
+  TOPIC_CATALOG.map((topic) => [normalizeTopicName(topic.name), topic]),
+)
+
+export function findCatalogTopic(name: string): CatalogTopic | null {
+  return CATALOG_BY_KEY.get(normalizeTopicName(name)) ?? null
+}
+
+export function findCatalogTopicBySlug(slug: string | null | undefined): CatalogTopic | null {
+  return TOPIC_CATALOG.find((topic) => topic.slug === slug) ?? null
+}
+
+/**
+ * Temas da rota escolhida na pergunta 1, na ordem do catálogo. Sem nenhum tema do
+ * catálogo disponível (ex.: banco ainda com os temas antigos), devolve todos para
+ * o visitante nunca ficar sem opção.
+ */
+export function getTopicsForFocus<T extends { name: string }>(
+  focus: FocusValue,
+  topics: T[],
+): T[] {
+  if (!focus) return topics
+
+  const slugs =
+    focus === "travado"
+      ? LOST_SLUGS
+      : TOPIC_CATALOG.filter((topic) => topic.track === focus).map((topic) => topic.slug)
+
+  const matches = slugs.flatMap((slug) =>
+    topics.filter((topic) => findCatalogTopic(topic.name)?.slug === slug),
+  )
+  return matches.length > 0 ? matches : topics
+}
+
+/** Tema pré-marcado como sugestão. Só há sugestão para quem chega perdido. */
+export function getSuggestedTopicSlug(focus: FocusValue): string | null {
+  return focus === "travado" ? LOST_SLUGS[0] : null
+}

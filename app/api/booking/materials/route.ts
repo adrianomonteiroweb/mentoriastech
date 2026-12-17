@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { logAuditEvent } from "@/lib/audit"
 import { verifyBookingMaterialsToken } from "@/lib/auth/booking-materials-token"
-import { MaterialsError, saveProfileMaterials } from "@/lib/booking/materials"
+import { MaterialsError, saveBookingMaterials } from "@/lib/booking/materials"
 import { UploadError } from "@/lib/utils/upload"
 
 export const runtime = "nodejs"
@@ -9,14 +9,16 @@ export const runtime = "nodejs"
 /** Envio de materiais pelo visitante, com o token recebido em POST /api/booking. */
 export async function POST(request: Request) {
   const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || ""
-  const profileId = await verifyBookingMaterialsToken(token)
+  const claims = await verifyBookingMaterialsToken(token)
 
-  if (!profileId) {
+  if (!claims) {
     return NextResponse.json(
       { error: "O prazo para enviar por esta tela expirou. Envie por Minhas Mentorias." },
       { status: 401 },
     )
   }
+
+  const { profileId, bookingId } = claims
 
   let formData: FormData
   try {
@@ -26,14 +28,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { skippedLinks } = await saveProfileMaterials(profileId, formData)
+    const { skippedLinks } = await saveBookingMaterials({ profileId, bookingId, formData })
 
     await logAuditEvent({
       targetUserId: profileId,
       action: "booking_materials_uploaded",
       route: new URL(request.url).pathname,
       request,
-      metadata: { skippedLinks },
+      metadata: { bookingId, skippedLinks },
     })
 
     return NextResponse.json({ success: true, skippedLinks }, { status: 201 })

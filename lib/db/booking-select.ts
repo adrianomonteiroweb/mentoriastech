@@ -45,6 +45,25 @@ export const bookingSelect = {
   originDescription: sql<Booking["origin_description"]>`
     to_jsonb(bookings) ->> 'origin_description'
   `,
+  // Triagem e materiais: via to_jsonb pelo mesmo motivo das colunas de IA.
+  menteeStage: sql<Booking["mentee_stage"]>`
+    to_jsonb(bookings) ->> 'mentee_stage'
+  `,
+  menteeGoal: sql<Booking["mentee_goal"]>`
+    to_jsonb(bookings) ->> 'mentee_goal'
+  `,
+  linkedinUrl: sql<Booking["linkedin_url"]>`
+    to_jsonb(bookings) ->> 'linkedin_url'
+  `,
+  githubUrl: sql<Booking["github_url"]>`
+    to_jsonb(bookings) ->> 'github_url'
+  `,
+  portfolioUrl: sql<Booking["portfolio_url"]>`
+    to_jsonb(bookings) ->> 'portfolio_url'
+  `,
+  resumeId: sql<Booking["resume_id"]>`
+    to_jsonb(bookings) ->> 'resume_id'
+  `,
   createdAt: bookings.createdAt,
   updatedAt: bookings.updatedAt,
 }
