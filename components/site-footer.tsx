@@ -7,7 +7,7 @@ import { SocialLinks } from "@/components/social-links";
 export function SiteFooter() {
   return (
     <footer className="mt-6 border-t border-border">
-      <div className="mx-auto max-w-3xl px-4 pb-28 pt-8 sm:px-6 lg:pb-8">
+      <div className="mx-auto max-w-5xl px-4 pb-28 pt-8 sm:px-6 lg:pb-8">
         <div className="flex flex-col items-center gap-5 rounded-3xl border border-border bg-card p-6 text-center">
           <SiteLogo size="md" />
           <p className="max-w-sm text-pretty text-sm leading-relaxed text-muted-foreground">

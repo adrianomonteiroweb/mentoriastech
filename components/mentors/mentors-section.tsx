@@ -8,7 +8,7 @@ export function MentorsSection({ mentors }: { mentors: PublicMentor[] }) {
     <section
       id="mentores"
       aria-labelledby="mentores-title"
-      className="mx-auto w-full max-w-3xl scroll-mt-20 px-4 py-8 sm:px-6"
+      className="mx-auto w-full max-w-5xl scroll-mt-20 px-4 py-8 sm:px-6"
     >
       <h2 id="mentores-title" className="text-2xl font-bold tracking-tight text-foreground">
         Quem vai conversar com você

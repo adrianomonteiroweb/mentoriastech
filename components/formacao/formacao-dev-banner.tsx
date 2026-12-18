@@ -8,7 +8,7 @@ import { ArrowUpRight, FlaskConical, Orbit } from "lucide-react";
  */
 export function FormacaoDevBanner() {
   return (
-    <div className="mx-auto w-full max-w-xl px-4 pt-4 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl px-4 pt-4 sm:px-6">
       <Link
         href="/formacao"
         className="group flex items-center gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10"

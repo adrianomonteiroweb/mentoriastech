@@ -58,7 +58,7 @@ export default async function Page() {
         <section
           id="booking"
           aria-labelledby="booking-title"
-          className="mx-auto w-full max-w-xl scroll-mt-20 px-4 py-8 sm:px-6"
+          className="mx-auto w-full max-w-5xl scroll-mt-20 px-4 py-8 sm:px-6"
         >
           <h2 id="booking-title" className="text-2xl font-bold tracking-tight text-foreground">
             Agende sua mentoria

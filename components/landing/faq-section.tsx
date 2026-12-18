@@ -44,7 +44,7 @@ export function FaqSection() {
     <section
       id="duvidas"
       aria-labelledby="faq-title"
-      className="mx-auto w-full max-w-3xl scroll-mt-20 px-4 py-8 sm:px-6"
+      className="mx-auto w-full max-w-5xl scroll-mt-20 px-4 py-8 sm:px-6"
     >
       <script
         type="application/ld+json"

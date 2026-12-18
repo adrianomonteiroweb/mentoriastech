@@ -52,7 +52,7 @@ export function PlatformLinks() {
   return (
     <section
       aria-label="Atalhos da plataforma"
-      className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6"
+      className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6"
     >
       <h2 className="mb-3 text-lg font-semibold text-foreground">
         Mais na plataforma
