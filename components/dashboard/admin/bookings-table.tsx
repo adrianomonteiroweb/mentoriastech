@@ -199,6 +199,7 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
   const [selectedBooking, setSelectedBooking] = useState<BookingWithRelations | null>(null)
   const [copiedBookingId, setCopiedBookingId] = useState<string | null>(null)
   const [copiedConfirmationId, setCopiedConfirmationId] = useState<string | null>(null)
+  const [copiedMeetId, setCopiedMeetId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [pendingAction, setPendingAction] = useState<{ id: string; action: string } | null>(null)
   const [deletingBooking, setDeletingBooking] = useState<BookingWithRelations | null>(null)
@@ -416,6 +417,18 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
     }
   }
 
+  async function copyMeetLink(booking: BookingWithRelations) {
+    if (!booking.google_meet_url) return
+    try {
+      await copyText(booking.google_meet_url)
+      setCopiedMeetId(booking.id)
+      window.setTimeout(() => setCopiedMeetId((current) => (current === booking.id ? null : current)), 1500)
+      toast.success("Link do Meet copiado")
+    } catch {
+      toast.error("Não foi possível copiar o link do Meet.")
+    }
+  }
+
   async function copyConfirmation(booking: BookingWithRelations) {
     const msg = buildConfirmationMessage(booking, getName, getTopic)
     try {
@@ -567,10 +580,9 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
               <TableHead className="hidden lg:table-cell">Email</TableHead>
               <TableHead className="hidden xl:table-cell">WhatsApp</TableHead>
               <TableHead className="hidden lg:table-cell">Tema</TableHead>
-              <TableHead className="hidden xl:table-cell">Tipo</TableHead>
               <TableHead className="hidden 2xl:table-cell">Origem</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="hidden xl:table-cell">Solicitado em</TableHead>
+              <TableHead className="hidden lg:table-cell">Solicitado em</TableHead>
               <TableHead className="hidden lg:table-cell">Data/Hora</TableHead>
               <TableHead className="sticky right-0 z-10 bg-background text-right shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.4)]">Ações</TableHead>
             </TableRow>
@@ -655,18 +667,13 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                       })()}
                     </TableCell>
                     <TableCell className="hidden lg:table-cell text-xs">{getTopic(b)}</TableCell>
-                    <TableCell className="hidden xl:table-cell">
-                      <Badge variant="outline" className="text-xs capitalize">
-                        {b.booking_type}
-                      </Badge>
-                    </TableCell>
                     <TableCell className="hidden 2xl:table-cell text-xs">{getOrigin(b)}</TableCell>
                     <TableCell>
                       <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[b.status]}`}>
                         {STATUS_LABELS[b.status]}
                       </span>
                     </TableCell>
-                    <TableCell className="hidden xl:table-cell text-xs">
+                    <TableCell className="hidden lg:table-cell text-xs">
                       <span className="whitespace-nowrap">{formatRequestedAt(b.created_at)}</span>
                     </TableCell>
                     <TableCell className="hidden lg:table-cell text-xs">
@@ -733,6 +740,17 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                               <ExternalLink className="h-3 w-3 xl:mr-1" />
                               <span className="hidden xl:inline">Meet</span>
                             </a>
+                          </Button>
+                        )}
+                        {b.status === "scheduled" && b.google_meet_url && (
+                          <Button size="sm" variant="ghost" className="text-xs h-7" title="Copiar link do Meet"
+                            onClick={() => copyMeetLink(b)}>
+                            {copiedMeetId === b.id ? (
+                              <Check className="h-3 w-3 xl:mr-1 text-green-500" />
+                            ) : (
+                              <Copy className="h-3 w-3 xl:mr-1" />
+                            )}
+                            <span className="hidden xl:inline">{copiedMeetId === b.id ? "Copiado!" : "Copiar link"}</span>
                           </Button>
                         )}
                         {b.mentee_id && (
