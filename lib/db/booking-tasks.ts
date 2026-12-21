@@ -1,11 +1,19 @@
-import { asc, desc, eq } from "drizzle-orm"
-import { db, bookingTasks, bookingTaskItems } from "@/lib/db"
+import { and, asc, eq, inArray } from "drizzle-orm"
+import { db, bookingTasks, bookingTaskItems, type BookingTask } from "@/lib/db"
 
-export async function getTasksByBookingId(bookingId: string) {
+type TaskAssignee = BookingTask["assignee"]
+
+/** Com `assignee`, só as tarefas dessa pessoa (o mentorado nunca vê as do mentor). */
+export async function getTasksByBookingId(bookingId: string, assignee?: TaskAssignee) {
   const tasks = await db
     .select()
     .from(bookingTasks)
-    .where(eq(bookingTasks.bookingId, bookingId))
+    .where(
+      and(
+        eq(bookingTasks.bookingId, bookingId),
+        assignee ? eq(bookingTasks.assignee, assignee) : undefined,
+      ),
+    )
     .orderBy(asc(bookingTasks.sortOrder), asc(bookingTasks.createdAt))
 
   const taskIds = tasks.map((t) => t.id)
@@ -14,11 +22,11 @@ export async function getTasksByBookingId(bookingId: string) {
   const allItems = await db
     .select()
     .from(bookingTaskItems)
+    .where(inArray(bookingTaskItems.taskId, taskIds))
     .orderBy(asc(bookingTaskItems.createdAt))
 
   const itemsByTask = new Map<string, typeof allItems>()
   for (const item of allItems) {
-    if (!taskIds.includes(item.taskId)) continue
     const list = itemsByTask.get(item.taskId) || []
     list.push(item)
     itemsByTask.set(item.taskId, list)
@@ -35,6 +43,7 @@ export async function createTask(data: {
   menteeId: string
   title: string
   sortOrder?: number
+  assignee?: TaskAssignee
 }) {
   const [row] = await db
     .insert(bookingTasks)
@@ -45,7 +54,12 @@ export async function createTask(data: {
 
 export async function updateTask(
   taskId: string,
-  data: { title?: string; completed?: boolean; sortOrder?: number },
+  data: {
+    title?: string
+    completed?: boolean
+    sortOrder?: number
+    assignee?: TaskAssignee
+  },
 ) {
   const [row] = await db
     .update(bookingTasks)

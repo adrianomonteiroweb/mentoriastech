@@ -79,6 +79,7 @@ export type BookingAction =
       status: UnifiedBookingState["status"];
       errorMsg?: string;
     }
+  | { type: "RESTORE"; state: UnifiedBookingState }
   | { type: "RESET" };
 
 export const ORIGIN_OPTIONS = [
@@ -243,6 +244,15 @@ export function bookingReducer(
         status: action.status,
         errorMsg: action.errorMsg || "",
       };
+    case "RESTORE":
+      return {
+        ...action.state,
+        isAuthenticated: state.isAuthenticated,
+        menteeId: state.menteeId,
+        direction: "forward",
+        status: "idle",
+        errorMsg: "",
+      };
     case "RESET":
       return initialBookingState;
     default:
@@ -295,6 +305,7 @@ export type BookingStepKey =
   | "stage"
   | "datetime"
   | "contact"
+  | "materials"
   | "review"
   | "payment";
 
@@ -317,6 +328,7 @@ export function getSteps({
     "stage",
     "datetime",
     "contact",
+    "materials",
     "review",
   ];
 }
@@ -328,6 +340,7 @@ const STEP_LABEL_BY_KEY: Record<BookingStepKey, string> = {
   stage: "Seu momento",
   datetime: "Data e horário",
   contact: "Seus dados",
+  materials: "Materiais",
   review: "Confirmação",
   payment: "Pagamento",
 };

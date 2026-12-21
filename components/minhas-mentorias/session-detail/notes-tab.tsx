@@ -1,8 +1,8 @@
 import { GraduationCap, Sparkles } from "lucide-react"
-import type { MenteeBookingItem } from "@/lib/db/mentee-bookings"
+import type { MenteeBookingDetail } from "@/lib/db/mentee-bookings"
 
 interface NotesTabProps {
-  booking: MenteeBookingItem
+  booking: MenteeBookingDetail
 }
 
 const AI_SUMMARY_SECTIONS: { key: string; label: string }[] = [
@@ -45,7 +45,7 @@ function NoteSection({ title, content }: { title: string; content: string | null
 export function NotesTab({ booking }: NotesTabProps) {
   const aiSummary = parseAiSummary(booking.aiSummary)
   const hasAny = Boolean(
-    booking.topicsDiscussed || booking.menteeStrengths || booking.menteeGrowthAreas || booking.adminNotes || booking.notes || aiSummary.length
+    booking.topicsDiscussed || booking.menteeStrengths || booking.menteeGrowthAreas || booking.adminNotes || booking.notes || aiSummary.length || booking.mentorNotes.length
   )
 
   if (!hasAny) {
@@ -86,6 +86,10 @@ export function NotesTab({ booking }: NotesTabProps) {
           </p>
         </div>
       )}
+
+      {booking.mentorNotes.map((note) => (
+        <NoteSection key={note.id} title={note.tagLabel} content={note.content} />
+      ))}
 
       <NoteSection title="Tópicos Discutidos" content={booking.topicsDiscussed} />
       <NoteSection title="Pontos Fortes Identificados" content={booking.menteeStrengths} />

@@ -27,6 +27,7 @@ export async function GET() {
     .where(
       and(
         eq(bookingTasks.completed, false),
+        eq(bookingTasks.assignee, "mentee"),
         or(
           eq(bookings.guestEmail, normalized),
           eq(profiles.email, normalized),

@@ -37,15 +37,26 @@ vi.mock("drizzle-orm/pg-core", () => ({
     new Proxy({}, { get: (_t, p) => `${name}.${String(p)}` }),
 }))
 
-vi.mock("@/lib/db/booking-conflicts", () => ({
-  hasBookingConflict: vi.fn(),
-  normalizeBookingTime: (t: string) => t,
+const { mockSaveDraft } = vi.hoisted(() => ({ mockSaveDraft: vi.fn() }))
+vi.mock("@/lib/booking/drafts", () => ({
+  BookingRequestError: class extends Error {
+    constructor(
+      message: string,
+      readonly status: number,
+      readonly code?: string,
+    ) {
+      super(message)
+    }
+  },
+  saveBookingDraft: mockSaveDraft,
+  getMissingMaterials: () => ["currículo", "LinkedIn"],
 }))
-vi.mock("@/lib/db/mentees", () => ({ ensureMenteeProfile: vi.fn() }))
-vi.mock("@/lib/email-templates", () => ({ newBookingToMentorEmail: vi.fn() }))
-vi.mock("@/lib/utils/auth", () => ({ getDefaultMentorId: vi.fn() }))
+vi.mock("@/lib/utils/public-post", async (original) => ({
+  ...(await original<object>()),
+  enforcePublicPostRateLimit: vi.fn(),
+}))
 
-import { GET } from "@/app/api/public/bookings/route"
+import { GET, POST } from "@/app/api/public/bookings/route"
 
 const MENTOR_ID = "22222222-2222-4222-8222-222222222222"
 
@@ -100,5 +111,49 @@ describe("GET /api/public/bookings", () => {
     const { body } = await callGet()
 
     expect(Object.keys(body.data[0].mentor).sort()).toEqual(["id", "name"])
+  })
+})
+
+describe("POST /api/public/bookings", () => {
+  const post = () =>
+    POST(
+      new Request("http://localhost/api/public/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Ana",
+          email: "ana@test.com",
+          whatsapp: "85999990000",
+          day: "Sexta-feira",
+          time: "20:00",
+          topic: "Carreira",
+          origin_category: "linkedin",
+        }),
+      }),
+    )
+
+  it("cria só um rascunho, com o link para enviar currículo e LinkedIn", async () => {
+    const holdUntil = new Date("2026-12-21T20:00:00Z")
+    mockSaveDraft.mockResolvedValue({ id: "draft-1", holdUntil })
+
+    const res = await post()
+
+    expect(res.status).toBe(201)
+    expect(await res.json()).toMatchObject({
+      status: "draft",
+      missing: ["currículo", "LinkedIn"],
+      hold_until: holdUntil.toISOString(),
+      continue_url: expect.stringContaining("/minhas-mentorias/solicitacao/draft-1"),
+    })
+  })
+
+  it("respeita o limite de solicitações", async () => {
+    const { BookingRequestError } = await import("@/lib/booking/drafts")
+    mockSaveDraft.mockRejectedValue(new BookingRequestError("Limite atingido", 403, "limit"))
+
+    const res = await post()
+
+    expect(res.status).toBe(403)
+    expect(await res.json()).toEqual({ error: "Limite atingido", code: "limit" })
   })
 })

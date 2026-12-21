@@ -21,7 +21,7 @@ export async function PUT(request: Request, context: RouteContext) {
   }
 
   const task = await getTaskById(taskId)
-  if (!task || task.bookingId !== bookingId) {
+  if (!task || task.bookingId !== bookingId || task.assignee !== "mentee") {
     return NextResponse.json({ error: "Tarefa nao encontrada" }, { status: 404 })
   }
 

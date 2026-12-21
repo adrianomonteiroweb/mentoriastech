@@ -12,6 +12,7 @@ interface StepNavigationProps {
   loading?: boolean
   submitLabel?: string
   nextLabel?: string
+  loadingLabel?: string
 }
 
 export function StepNavigation({
@@ -23,6 +24,7 @@ export function StepNavigation({
   loading = false,
   submitLabel = "Confirmar",
   nextLabel,
+  loadingLabel = "Enviando...",
 }: StepNavigationProps) {
   return (
     <div className="flex items-center gap-3 pt-2">
@@ -52,7 +54,7 @@ export function StepNavigation({
         ) : (
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         )}
-        {loading ? "Enviando..." : isLast ? submitLabel : (nextLabel || "Próximo")}
+        {loading ? loadingLabel : isLast ? submitLabel : (nextLabel || "Próximo")}
       </Button>
     </div>
   )

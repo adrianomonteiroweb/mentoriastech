@@ -20,7 +20,7 @@ export async function GET(_request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Mentoria nao encontrada" }, { status: 404 })
   }
 
-  const tasks = await getTasksByBookingId(bookingId)
+  const tasks = await getTasksByBookingId(bookingId, "mentee")
 
   return NextResponse.json({ data: tasks })
 }

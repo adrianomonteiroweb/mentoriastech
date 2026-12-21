@@ -10,7 +10,7 @@ import {
   type ScheduleSlot,
   type TopicItem,
 } from "@/lib/types/booking";
-import { groupTopicsByName } from "@/lib/booking/topic-groups";
+import { groupTopicsByName, normalizeTopicName } from "@/lib/booking/topic-groups";
 import {
   findCatalogTopic,
   getSuggestedTopicSlug,
@@ -19,17 +19,32 @@ import {
   type FocusValue,
   type TopicTrack,
 } from "@/lib/booking/topic-catalog";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { BookingStepper } from "./booking-stepper";
+import { BookingSaved } from "./booking-saved";
 import { BookingSuccess } from "./booking-success";
+import { StepHeading } from "./step-heading";
 import { FocusStep } from "./steps/focus-step";
 import { StageStep } from "./steps/stage-step";
 import { TopicStep } from "./steps/topic-step";
 import { DateTimeStep } from "./steps/datetime-step";
 import { ContactStep } from "./steps/contact-step";
 import { ReviewStep } from "./steps/review-step";
+import { MaterialsStep } from "./steps/materials-step";
 import { PaidPaymentStep } from "./steps/paid-payment-step";
 import { MentorStep } from "./steps/mentor-step";
 import type { PublicPaidMentorship } from "@/lib/types/database";
+import type { BookingAnswers } from "@/lib/booking/answers-schema";
+import type { BookingDraftDetails } from "@/lib/booking/drafts";
+import {
+  clearLocalBookingDraft,
+  EMPTY_MATERIALS,
+  loadLocalBookingDraft,
+  saveLocalBookingDraft,
+  type LocalBookingDraft,
+  type MaterialsState,
+} from "@/lib/offline/booking-draft-store";
 import { trackPageEvent } from "@/lib/track-page";
 
 // Fallback topics keep the form readable when topic loading fails.
@@ -71,16 +86,81 @@ interface ApiTopic {
 // "Tema" é sempre a segunda etapa, nos fluxos gratuito e pago.
 const TOPIC_STEP = 1;
 
+/** Rascunho salvo no servidor, aberto por Minhas Mentorias. */
+export interface InitialBookingDraft {
+  token: string;
+  answers: BookingAnswers;
+  details: BookingDraftDetails;
+}
+
+type RestorableDraft = Omit<LocalBookingDraft, "savedAt">;
+
+function toRestorableDraft({
+  token,
+  answers,
+  details,
+}: InitialBookingDraft): RestorableDraft {
+  return {
+    token,
+    holdUntil: details.holdUntil,
+    stepKey: "materials",
+    materials: { ...EMPTY_MATERIALS, ...details.materials },
+    state: {
+      ...initialBookingState,
+      topicId: answers.topicId ?? "",
+      topicName: answers.topic,
+      mentorId: answers.mentorId ?? "",
+      slotId: answers.slotId ?? "",
+      sessionDate: answers.sessionDate ?? "",
+      startTime: answers.time,
+      dayName: answers.day,
+      menteeStage: answers.menteeStage ?? "",
+      menteeGoal: answers.menteeGoal ?? "",
+      name: answers.name ?? "",
+      email: answers.email,
+      whatsapp: answers.whatsapp ?? "",
+      isReturningMentee: answers.isReturningMentee ?? false,
+      originCategory: answers.originCategory ?? "",
+      originDescription: answers.originDescription ?? "",
+    },
+  };
+}
+
+function formatHold(holdUntil: string | null) {
+  if (!holdUntil || new Date(holdUntil) <= new Date()) return undefined;
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+    .format(new Date(holdUntil))
+    .replace(",", " às");
+}
+
+class RequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code?: string,
+  ) {
+    super(message);
+  }
+}
+
 interface UnifiedBookingFormProps {
   /** `?mentor=<id>`: mostra só os temas desse mentor */
   mentorFilterId?: string | null;
   /** `?tema=<id ou slug>`: abre o wizard com esse tema já escolhido */
   topicSlug?: string | null;
+  /** Continua um rascunho em vez de começar do zero */
+  initialDraft?: InitialBookingDraft | null;
 }
 
 export function UnifiedBookingForm({
   mentorFilterId = null,
   topicSlug = null,
+  initialDraft = null,
 }: UnifiedBookingFormProps = {}) {
   const [state, dispatch] = useReducer(bookingReducer, initialBookingState);
 
@@ -96,27 +176,56 @@ export function UnifiedBookingForm({
   >([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [scheduleLoadError, setScheduleLoadError] = useState(false);
-  const [materialsToken, setMaterialsToken] = useState<string>();
+  // Rascunho: token de acesso, reserva do horário e materiais.
+  const tokenRef = useRef<string | null>(initialDraft?.token ?? null);
+  const [holdUntil, setHoldUntil] = useState<string | null>(null);
+  const [materials, setMaterials] = useState<MaterialsState>(EMPTY_MATERIALS);
+  const [savedResumes, setSavedResumes] = useState<
+    { id: string; label: string }[]
+  >(initialDraft?.details.savedResumes ?? []);
+  const [saving, setSaving] = useState(false);
+  const [stepError, setStepError] = useState("");
+  const [savedMissing, setSavedMissing] = useState<string[] | null>(null);
+  // Encontrado neste aparelho, aguardando a pessoa decidir se continua.
+  const [localDraft, setLocalDraft] = useState<LocalBookingDraft | null>(null);
+  const [localReady, setLocalReady] = useState(Boolean(initialDraft));
+  const [restoring, setRestoring] = useState<RestorableDraft | null>(() =>
+    initialDraft ? toRestorableDraft(initialDraft) : null,
+  );
   const [loadAttempt, setLoadAttempt] = useState(0);
   // "Ver todos os temas": ignora a rota da triagem.
   const [showAllTopics, setShowAllTopics] = useState(false);
   const appliedTopicSlug = useRef<string | null>(null);
   const viewedPaid = useRef<Set<string>>(new Set());
 
+  function draftHeaders(): Record<string, string> {
+    return tokenRef.current
+      ? { Authorization: `Bearer ${tokenRef.current}` }
+      : {};
+  }
+
+  function reloadSchedule() {
+    setDataLoading(true);
+    setLoadAttempt((attempt) => attempt + 1);
+  }
+
   // Agenda, temas e mentorias pagas. Roda de novo em "Tentar novamente".
   useEffect(() => {
-    const loadJson = async (url: string) => {
-      const response = await fetch(url);
+    let active = true;
+    const loadJson = async (url: string, init?: RequestInit) => {
+      const response = await (init ? fetch(url, init) : fetch(url));
       if (!response.ok) throw new Error(`Falha ao carregar ${url}`);
       return response.json();
     };
 
     Promise.allSettled([
-      loadJson("/api/schedule"),
+      // Com o token, a reserva do próprio rascunho não aparece como ocupada.
+      loadJson("/api/schedule", { headers: draftHeaders() }),
       loadJson("/api/topics"),
       loadJson("/api/paid-mentorships"),
     ])
       .then(([scheduleResult, topicsResult, paidResult]) => {
+        if (!active) return;
         const scheduleData =
           scheduleResult.status === "fulfilled" ? scheduleResult.value : null;
         const topicsData =
@@ -142,8 +251,21 @@ export function UnifiedBookingForm({
           setPaidMentorships(paidData.data);
         }
       })
-      .finally(() => setDataLoading(false));
+      .finally(() => {
+        if (active) setDataLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [loadAttempt]);
+
+  useEffect(() => {
+    if (initialDraft) return;
+    void loadLocalBookingDraft().then((draft) => {
+      setLocalDraft(draft);
+      setLocalReady(true);
+    });
+  }, [initialDraft]);
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -293,6 +415,7 @@ export function UnifiedBookingForm({
   const goToStep = useCallback(
     (step: number) => {
       const direction = step > state.step ? "forward" : "backward";
+      if (step > state.step) setStepError("");
       dispatch({ type: "SET_STEP", step, direction });
     },
     [state.step],
@@ -407,81 +530,260 @@ export function UnifiedBookingForm({
     handleSelectTopic,
   ]);
 
-  async function handleSubmit() {
-    dispatch({ type: "SET_STATUS", status: "loading" });
+  // Retoma um rascunho quando agenda e temas atuais estiverem carregados. O que
+  // deixou de existir (tema ou horário) leva de volta à etapa correspondente.
+  useEffect(() => {
+    if (!restoring || dataLoading) return;
+    const saved = restoring.state;
+    const topic = allTopics.find(
+      (t) =>
+        t.category === "free" &&
+        (t.id === saved.topicId ||
+          t.mentorOptions?.some((o) => o.topicId === saved.topicId) ||
+          normalizeTopicName(t.name) === normalizeTopicName(saved.topicName)),
+    );
+    const options = topic?.mentorOptions ?? [];
+    const mentor =
+      options.find((o) => o.mentorId === saved.mentorId) ??
+      (options.length === 1 ? options[0] : undefined);
+    const slotIsFree =
+      scheduleLoadError ||
+      slots.some(
+        (s) =>
+          s.isAvailable &&
+          s.slotId === saved.slotId &&
+          s.date === saved.sessionDate,
+      );
+    const restoredSteps = getSteps({ needsMentor: options.length > 1 });
 
-    try {
-      const body: Record<string, string | boolean> = {
-        name: state.name,
+    let stepKey = restoring.stepKey;
+    let next = {
+      ...saved,
+      topicId: topic?.id ?? "",
+      mentorId: mentor?.mentorId ?? "",
+      mentorName: mentor?.mentorName ?? "",
+    };
+    if (saved.sessionDate && !slotIsFree) {
+      next = {
+        ...next,
+        slotId: "",
+        sessionDate: "",
+        startTime: "",
+        dayName: "",
+      };
+    }
+    if (saved.topicName && !topic) {
+      stepKey = "topic";
+      setStepError("O tema que você escolheu saiu do ar. Escolha outro.");
+    } else if (saved.sessionDate && !slotIsFree) {
+      stepKey = "datetime";
+      setStepError(
+        "O horário que você tinha escolhido não está mais disponível. Escolha outro; o resto está salvo.",
+      );
+    }
+
+    tokenRef.current = restoring.token;
+    setHoldUntil(restoring.holdUntil);
+    setMaterials(restoring.materials);
+    dispatch({
+      type: "RESTORE",
+      state: { ...next, step: Math.max(0, restoredSteps.indexOf(stepKey)) },
+    });
+    setRestoring(null);
+  }, [restoring, dataLoading, allTopics, slots, scheduleLoadError]);
+
+  // Guarda o progresso neste aparelho a cada mudança (só o fluxo gratuito).
+  useEffect(() => {
+    if (!localReady || localDraft || restoring) return;
+    if (state.status === "success" || state.mentoringType !== "free") return;
+    if (!state.focus && !state.topicId) return;
+    const timer = setTimeout(() => {
+      void saveLocalBookingDraft({
+        state,
+        stepKey: currentKey,
+        materials,
+        token: tokenRef.current,
+        holdUntil,
+      });
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [localReady, localDraft, restoring, state, currentKey, materials, holdUntil]);
+
+  function continueLocalDraft(draft: LocalBookingDraft) {
+    tokenRef.current = draft.token;
+    // O atalho da URL (?mentor= ou ?tema=) não pode sobrepor o que foi retomado.
+    setActiveMentorFilter(null);
+    appliedTopicSlug.current = topicSlug;
+    setRestoring(draft);
+    setLocalDraft(null);
+    reloadSchedule();
+  }
+
+  function discardLocalDraft(draft: LocalBookingDraft) {
+    void clearLocalBookingDraft();
+    setLocalDraft(null);
+    if (draft.token) {
+      // Libera o horário reservado.
+      void fetch("/api/booking/draft", {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${draft.token}` },
+      })
+        .catch(() => {})
+        .then(reloadSchedule);
+    }
+  }
+
+  async function request(url: string, body?: BodyInit) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        ...draftHeaders(),
+        ...(typeof body === "string"
+          ? { "Content-Type": "application/json" }
+          : {}),
+      },
+      body,
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new RequestError(
+        data?.error || "Erro ao enviar",
+        res.status,
+        data?.code,
+      );
+    }
+    return data;
+  }
+
+  /** Salva as respostas no servidor, o que também reserva o horário. */
+  async function saveDraft() {
+    // topicId real é o do tema do mentor escolhido (os itens do wizard são
+    // grupos por nome).
+    const chosenOption =
+      selectedTopic?.mentorOptions?.find(
+        (o) => o.mentorId === state.mentorId,
+      ) ?? selectedTopic?.mentorOptions?.[0];
+    const isNew = !state.isReturningMentee;
+
+    const data: BookingDraftDetails & { token: string } = await request(
+      "/api/booking/draft",
+      JSON.stringify({
+        name: state.name || undefined,
         email: state.email,
-        whatsapp: state.whatsapp,
+        whatsapp: state.whatsapp || undefined,
         day: state.dayName,
         time: state.startTime,
         topic: state.topicName,
         isReturningMentee: state.isReturningMentee,
-      };
+        sessionDate: state.sessionDate || undefined,
+        slotId: state.slotId || undefined,
+        topicId: chosenOption?.topicId || state.topicId || undefined,
+        mentorId: state.mentorId || undefined,
+        menteeStage: state.menteeStage || undefined,
+        menteeGoal: state.menteeGoal.trim() || undefined,
+        originCategory: (isNew && state.originCategory) || undefined,
+        originDescription:
+          (isNew && state.originDescription.trim()) || undefined,
+      }),
+    );
+    tokenRef.current = data.token;
+    setHoldUntil(data.holdUntil);
+    setSavedResumes(data.savedResumes);
+    // O que foi preenchido na tela vale mais do que o que veio do servidor.
+    setMaterials((prev) => ({
+      ...prev,
+      ...(prev.file
+        ? { fileUploaded: prev.fileUploaded && Boolean(data.materials.resumeId) }
+        : {
+            resumeId: data.materials.resumeId,
+            resumeName: data.materials.resumeName,
+          }),
+      linkedin: prev.linkedin || data.materials.linkedin,
+      github: prev.github || data.materials.github,
+      portfolio: prev.portfolio || data.materials.portfolio,
+    }));
+  }
 
-      if (state.sessionDate) {
-        body.sessionDate = state.sessionDate;
+  async function saveMaterials(): Promise<string[]> {
+    const send = () => {
+      const body = new FormData();
+      body.set("linkedin", materials.linkedin);
+      body.set("github", materials.github);
+      body.set("portfolio", materials.portfolio);
+      if (materials.file && !materials.fileUploaded) {
+        body.set("resume", materials.file);
+      } else if (materials.resumeId) {
+        body.set("resumeId", materials.resumeId);
       }
+      return request("/api/booking/draft/materials", body);
+    };
 
-      if (state.slotId) {
-        body.slotId = state.slotId;
-      }
+    let data;
+    try {
+      data = await send();
+    } catch (err) {
+      // Rascunho expirado ou descartado em outro aparelho: recria e tenta de novo.
+      if (!(err instanceof RequestError) || err.status !== 401) throw err;
+      tokenRef.current = null;
+      await saveDraft();
+      data = await send();
+    }
+    setMaterials((prev) => ({
+      ...prev,
+      fileUploaded: Boolean(prev.file),
+      resumeId: data.materials?.resumeId ?? prev.resumeId,
+    }));
+    return data.missing ?? [];
+  }
 
-      // topicId real é o do tema do mentor escolhido (os itens do wizard são
-      // grupos por nome).
-      const chosenOption =
-        selectedTopic?.mentorOptions?.find(
-          (o) => o.mentorId === state.mentorId,
-        ) ?? selectedTopic?.mentorOptions?.[0];
-      const realTopicId = chosenOption?.topicId || state.topicId;
-      if (realTopicId) {
-        body.topicId = realTopicId;
-      }
-
-      if (state.mentorId) {
-        body.mentorId = state.mentorId;
-      }
-
-      if (state.menteeStage) {
-        body.menteeStage = state.menteeStage;
-      }
-
-      if (state.menteeGoal.trim()) {
-        body.menteeGoal = state.menteeGoal.trim();
-      }
-
-      if (!state.isReturningMentee && state.originCategory) {
-        body.originCategory = state.originCategory;
-      }
-
-      if (!state.isReturningMentee && state.originDescription.trim()) {
-        body.originDescription = state.originDescription.trim();
-      }
-
-      const res = await fetch("/api/booking", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+  /** Leva à etapa que resolve o problema, com a explicação do servidor. */
+  function handleFailure(err: unknown) {
+    const code = err instanceof RequestError ? err.code : undefined;
+    setStepError(
+      err instanceof Error ? err.message : "Erro ao enviar solicitação",
+    );
+    if (code === "slot_taken") {
+      dispatch({
+        type: "SET_FREE_SLOT",
+        slotId: "",
+        sessionDate: "",
+        startTime: "",
+        dayName: "",
       });
+      goToStep(stepIndex("datetime"));
+      reloadSchedule();
+    } else if (code === "materials") {
+      goToStep(stepIndex("materials"));
+    }
+  }
 
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Erro ao enviar");
-      }
+  async function runSaving(action: () => Promise<void>) {
+    setSaving(true);
+    setStepError("");
+    try {
+      await action();
+    } catch (err) {
+      handleFailure(err);
+    } finally {
+      setSaving(false);
+    }
+  }
 
-      const result = await res.json().catch(() => null);
-      setMaterialsToken(result?.materialsToken);
+  async function handleSubmit() {
+    dispatch({ type: "SET_STATUS", status: "loading" });
+    setStepError("");
+
+    try {
+      // As respostas podem ter mudado depois de "Alterar" na revisão.
+      await saveDraft();
+      await request("/api/booking");
+      tokenRef.current = null;
       dispatch({ type: "SET_STATUS", status: "success" });
+      void clearLocalBookingDraft();
       void trackPageEvent("click", "booking_submit", "/");
     } catch (err) {
-      dispatch({
-        type: "SET_STATUS",
-        status: "error",
-        errorMsg:
-          err instanceof Error ? err.message : "Erro ao enviar solicitação",
-      });
+      dispatch({ type: "SET_STATUS", status: "idle" });
+      handleFailure(err);
     }
   }
 
@@ -494,14 +796,65 @@ export function UnifiedBookingForm({
             ? `, ${state.sessionDate.slice(8, 10)}/${state.sessionDate.slice(5, 7)} às ${state.startTime}`
             : ""
         }`}
-        materialsToken={materialsToken}
         onReset={() => {
           // O horário recém-reservado não pode ser oferecido de novo.
-          setDataLoading(true);
-          setLoadAttempt((attempt) => attempt + 1);
+          reloadSchedule();
           setShowAllTopics(false);
+          setMaterials(EMPTY_MATERIALS);
+          setHoldUntil(null);
           dispatch({ type: "RESET" });
         }}
+      />
+    );
+  }
+
+  if (localDraft) {
+    return (
+      <div className="flex flex-col gap-5">
+        <StepHeading
+          title="Continuar de onde parou?"
+          description={`Você começou a solicitar ${localDraft.state.topicName ? `"${localDraft.state.topicName}"` : "uma mentoria"} e ainda não enviou.`}
+          elo="prancheta"
+        />
+        <div className="flex flex-col gap-2 sm:flex-row-reverse sm:justify-end">
+          <Button
+            type="button"
+            onClick={() => continueLocalDraft(localDraft)}
+            className="min-h-12 rounded-xl text-base font-semibold sm:px-8"
+          >
+            Continuar
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => discardLocalDraft(localDraft)}
+            className="min-h-12"
+          >
+            Começar de novo
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (restoring) {
+    return (
+      <div
+        role="status"
+        className="flex min-h-40 items-center justify-center gap-2 text-sm text-muted-foreground"
+      >
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        Abrindo seu rascunho...
+      </div>
+    );
+  }
+
+  if (savedMissing) {
+    return (
+      <BookingSaved
+        missing={savedMissing}
+        holdLabel={formatHold(holdUntil)}
+        onContinue={() => setSavedMissing(null)}
       />
     );
   }
@@ -561,12 +914,22 @@ export function UnifiedBookingForm({
           originDescription,
         })
       }
-      onNext={goNext}
+      loading={saving}
+      onNext={() => {
+        if (state.mentoringType === "paid") {
+          goNext();
+          return;
+        }
+        void runSaving(async () => {
+          await saveDraft();
+          goNext();
+        });
+      }}
       onBack={goBack}
     />
   );
 
-  // Gratuita: Foco → Tema → (Mentor) → Seu momento → Data e horário → Seus dados → Confirmação
+  // Gratuita: Foco → Tema → (Mentor) → Seu momento → Data e horário → Seus dados → Materiais → Confirmação
   // Paga: Foco → Tema → Data e horário → Seus dados → Pagamento
   function renderStep() {
     switch (currentKey) {
@@ -650,10 +1013,7 @@ export function UnifiedBookingForm({
             slots={visibleSlots}
             slotsLoading={dataLoading}
             slotsError={scheduleLoadError}
-            onRetry={() => {
-              setDataLoading(true);
-              setLoadAttempt((attempt) => attempt + 1);
-            }}
+            onRetry={reloadSchedule}
             selectedSlotId={state.slotId}
             selectedSessionDate={state.sessionDate}
             onSelectSlot={(id, date, time, day) =>
@@ -671,10 +1031,42 @@ export function UnifiedBookingForm({
         );
       case "contact":
         return contactStep;
+      case "materials":
+        return (
+          <MaterialsStep
+            materials={materials}
+            savedResumes={savedResumes}
+            holdLabel={formatHold(holdUntil)}
+            loading={saving}
+            onChange={(patch) =>
+              setMaterials((prev) => ({ ...prev, ...patch }))
+            }
+            onNext={() =>
+              void runSaving(async () => {
+                await saveMaterials();
+                goNext();
+              })
+            }
+            onBack={goBack}
+            onSaveForLater={() =>
+              void runSaving(async () => {
+                setSavedMissing(await saveMaterials());
+              })
+            }
+          />
+        );
       case "review":
         return (
           <ReviewStep
             state={state}
+            materialsLabel={[
+              materials.resumeName || "Currículo",
+              "LinkedIn",
+              materials.github.trim() && "GitHub",
+              materials.portfolio.trim() && "Portfólio",
+            ]
+              .filter(Boolean)
+              .join(", ")}
             onGoToStep={goToStep}
             onSubmit={handleSubmit}
             stepIndexes={{
@@ -683,6 +1075,7 @@ export function UnifiedBookingForm({
               stage: stepIndex("stage"),
               datetime: stepIndex("datetime"),
               contact: stepIndex("contact"),
+              materials: stepIndex("materials"),
             }}
           />
         );
@@ -705,7 +1098,17 @@ export function UnifiedBookingForm({
       currentStep={state.step}
       direction={state.direction}
     >
-      {renderStep()}
+      <div className="flex flex-col gap-4">
+        {stepError && (
+          <p
+            role="alert"
+            className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          >
+            {stepError}
+          </p>
+        )}
+        {renderStep()}
+      </div>
     </BookingStepper>
   );
 }

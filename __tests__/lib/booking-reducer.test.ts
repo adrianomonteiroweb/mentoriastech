@@ -280,7 +280,7 @@ describe("triagem", () => {
 
 describe("step config helpers", () => {
   it("free flow asks focus, topic and stage before the schedule", () => {
-    expect(getSteps()).toEqual(["focus", "topic", "stage", "datetime", "contact", "review"]);
+    expect(getSteps()).toEqual(["focus", "topic", "stage", "datetime", "contact", "materials", "review"]);
   });
 
   it("free flow with more than one mentor adds the mentor step", () => {
@@ -291,6 +291,7 @@ describe("step config helpers", () => {
       "stage",
       "datetime",
       "contact",
+      "materials",
       "review",
     ]);
     expect(getStepLabels({ needsMentor: true })).toEqual([
@@ -300,6 +301,7 @@ describe("step config helpers", () => {
       "Seu momento",
       "Data e horário",
       "Seus dados",
+      "Materiais",
       "Confirmação",
     ]);
   });

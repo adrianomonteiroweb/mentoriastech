@@ -24,14 +24,6 @@ describe("BookingSuccess", () => {
     expect(screen.getByRole("heading", { name: "Solicitação enviada!" })).toHaveFocus()
   })
 
-  it("should offer the materials form only with a token", () => {
-    const { rerender } = render(<BookingSuccess onReset={vi.fn()} />)
-    expect(screen.queryByLabelText(/Currículo/)).not.toBeInTheDocument()
-
-    rerender(<BookingSuccess materialsToken="token" onReset={vi.fn()} />)
-    expect(screen.getByLabelText(/Currículo/)).toBeInTheDocument()
-  })
-
   it("should render reset button", () => {
     render(<BookingSuccess onReset={vi.fn()} />)
 

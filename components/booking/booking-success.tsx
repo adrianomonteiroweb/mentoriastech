@@ -4,18 +4,15 @@ import { useEffect, useRef } from "react"
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
 import { EloMascot } from "@/components/elo-mascot"
-import { MaterialsForm } from "./materials-form"
 
 interface BookingSuccessProps {
   email?: string
   /** Resumo da mentoria, ex.: "Desenvolvimento com IA, 10/04 às 20:00" */
   summary?: string
-  /** Autoriza o envio de materiais da mentoria recém-solicitada */
-  materialsToken?: string
   onReset: () => void
 }
 
-export function BookingSuccess({ email, summary, materialsToken, onReset }: BookingSuccessProps) {
+export function BookingSuccess({ email, summary, onReset }: BookingSuccessProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const minhasMentoriasHref = email
     ? `/minhas-mentorias?email=${encodeURIComponent(email)}`
@@ -45,15 +42,12 @@ export function BookingSuccess({ email, summary, materialsToken, onReset }: Book
         </p>
       </div>
 
-      {materialsToken && <MaterialsForm token={materialsToken} />}
-
       <nav aria-label="Próximos passos" className="flex flex-col divide-y divide-border">
         <Link href={minhasMentoriasHref} className="flex min-h-14 items-center gap-3 py-3">
           <span className="min-w-0 flex-1">
             <span className="block font-medium text-foreground">Acessar Minhas Mentorias</span>
             <span className="text-sm text-muted-foreground">
-              {materialsToken ? "Prefere enviar depois? " : "Envie seus materiais por lá. "}
-              No primeiro acesso, crie sua senha com este e-mail.
+              Acompanhe sua solicitação por lá. No primeiro acesso, crie sua senha com este e-mail.
             </span>
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />

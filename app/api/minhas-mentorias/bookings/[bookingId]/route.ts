@@ -23,7 +23,7 @@ export async function GET(_request: Request, context: RouteContext) {
 
   const [attachments, tasks] = await Promise.all([
     getAttachmentsByBookingId(bookingId),
-    getTasksByBookingId(bookingId),
+    getTasksByBookingId(bookingId, "mentee"),
   ])
 
   return NextResponse.json({

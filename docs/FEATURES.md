@@ -19,22 +19,48 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 ### Agendamento de Mentoria Gratuita
 
 - **Status**: Implementado
-- Wizard: Foco → Tema → Mentor (so se o tema tiver mais de um) → Seu momento → Data e horario → Seus dados → Confirmacao
+- Wizard: Foco → Tema → Mentor (so se o tema tiver mais de um) → Seu momento → Data e horario → Seus dados → Materiais → Confirmacao
 - Foco reduz os temas a rota escolhida; "travado" pre-seleciona o SOS. Sempre ha "Ver todos os temas"
 - A rota de cada tema vem da frente (`track`) escolhida pelo admin. Icone proprio e sugestoes de quem esta "travado" ainda sao reconhecidos pelo nome em `lib/booking/topic-catalog.ts`: renomear um dos 8 temas iniciais o tira dessas sugestoes
 - Momento e objetivo ficam em `bookings.mentee_stage` e `bookings.mentee_goal` e vao no e-mail ao mentor
 - Gratuitas duram 30 min no Google Calendar (`lib/booking/session-duration.ts`); pagas, 60
 - Mentorias pagas aparecem no mesmo wizard, abaixo das gratuitas, sem a etapa de momento
 
-### Envio de Materiais de Preparacao
+### Limite de Solicitacoes
 
-- **Status**: Implementado (exibido apos a solicitacao de mentoria gratuita)
-- Curriculo (PDF, ate 4 MB) e links de LinkedIn, GitHub e portfolio, todos opcionais
+- **Status**: Implementado (`lib/booking/request-limit.ts`)
+- So mentorias gratuitas solicitadas pelo mentorado (`bookings.requested_at` preenchido), somando todos os mentores. Criadas no painel ou por trilha nao contam
+- Ate 3 por mes do calendario (Brasilia). Canceladas contam; rascunhos nao
+- Depois de uma mentoria concluida, a proxima so 1 mes apos a data da sessao
+- Validado ao salvar o rascunho e no envio final. Minhas Mentorias mostra a data de liberacao no lugar de "Agendar mentoria"
+
+### Rascunho da Solicitacao
+
+- **Status**: Implementado (`booking_drafts`, `lib/booking/drafts.ts`)
+- Ao informar os dados de contato, a solicitacao vira rascunho e reserva o horario por 24h. O mentor so recebe depois do envio final, e pode usar um horario que ainda e so reserva
+- `POST/DELETE /api/booking/draft`, `POST /api/booking/draft/materials` e `POST /api/booking` (envio final), autorizados por token de 7 dias valido so para aquele rascunho
+- Retomada: no mesmo aparelho pelo IndexedDB (inclui o PDF, expira em 7 dias) ou em qualquer um por Minhas Mentorias → "Falta pouco para enviar"
+- Repetir o tema com o mesmo mentor cancela a solicitacao anterior em aberto
+
+### Materiais de Preparacao
+
+- **Status**: Implementado
+- Curriculo (PDF, ate 4 MB) e LinkedIn obrigatorios na mentoria gratuita; GitHub e portfolio opcionais. O fluxo pago nao muda
 - Ficam ligados a mentoria (`bookings.linkedin_url`, `github_url`, `portfolio_url`, `resume_id`) e completam o perfil
-- `POST /api/booking/materials`, autorizado por token de 2h recebido em `POST /api/booking`, valido so para aquela mentoria e perfil
+- Quem esta logado em Minhas Mentorias pode usar um curriculo ja salvo; visitante nao ve nada do perfil
 - Como o e-mail nao e verificado nesse momento, nada do perfil e sobrescrito: links so preenchem campos vazios e o curriculo so vira padrao se nao houver outro. O mentor recebe o que foi enviado em qualquer caso
 - Mentor (mesmo sem ser admin): Admin → Agendamentos → Detalhes, bloco "Preparacao". Acessa todos os curriculos, links e o PDF do LinkedIn de quem tem ou teve mentoria com ele; os demais respondem 404. Downloads sao auditados
 - Mentorado: Minhas Mentorias → detalhe da mentoria, "O que voce enviou". Depois, envia ou altera tudo por la
+
+### Acompanhamento da Mentoria
+
+- **Status**: Implementado (`components/dashboard/admin/follow-up/`)
+- Admin → Agendamentos → "Acompanhamento", em toda mentoria com mentorado, exceto canceladas. Tambem em Mentorados → Historico
+- Historico: registros curtos com etiqueta (`booking_notes`), desta e das outras sessoes. "Só eu vejo" fica visivel apenas para quem escreveu, nem o admin ve. Os demais aparecem para o mentorado quando a mentoria e concluida, na tela e no PDF
+- Checklist da sessao, tarefas para o mentorado ou para o mentor (`booking_tasks.assignee`; as do mentor nunca aparecem para o mentorado) e materiais
+- Tudo salva na hora. "Concluir mentoria" muda o status e envia o e-mail
+- O mentor ve so as proprias sessoes com o mentorado; o admin ve todas
+- Etiquetas e checklist padrao por mentor em Configuracoes → "Meu Acompanhamento" (`mentor_settings`). Sem configuracao propria, vale o checklist da plataforma
 
 ### PWA
 
@@ -91,7 +117,7 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 - **Status**: Implementado
 - Visao geral com cards de estatisticas (bookings, mentees, vagas, conteudos)
 - Gerenciamento de slots e topics (CRUD)
-- Tabela de bookings com filtros e acoes de status (confirmar, solicitar pagamento, agendar, concluir, cancelar)
+- Tabela de bookings com filtros e acoes de status (confirmar, solicitar pagamento, agendar, acompanhamento, cancelar)
 - Gerenciamento de conteudos (upload PDF, YouTube, artigos)
 - Fila de aprovacao de vagas
 - Lista de mentorados com busca
@@ -137,6 +163,12 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 - Sem token. Filtros opcionais: `mentor_id`, `status`, `date_from`/`date_to` (`YYYY-MM-DD`), `page`, `page_size` (max 100)
 - Cada item: `id`, `status`, `booking_type`, `session_date`, `start_time`, `notes`, `google_meet_url`, `created_at`, `topic` (`{ id, name }` ou `null`), `mentee_name` e `mentor` — o mentor com quem o mentorado pediu a mentoria: `{ id, name }` ou `null`. Email/WhatsApp do mentor nao sao expostos
 - Resposta: `{ data: [...], total, page, page_size }`
+
+### `POST /api/public/bookings` (cria rascunho)
+
+- Sem token. Cria um **rascunho**, nao uma mentoria: curriculo e LinkedIn sao obrigatorios e so o mentorado pode envia-los
+- `201`: `{ success, status: "draft", missing, hold_until, continue_url }`. O mentorado termina em `continue_url` (login de Minhas Mentorias)
+- `403` com `code: "limit"` quando o limite de solicitacoes foi atingido; `409` com `code: "slot_taken"` se o horario esta ocupado
 
 ### Endpoints publicos de publicacao (automacao externa)
 
@@ -339,25 +371,26 @@ Antes do deploy: `pnpm db:apply:mentor-topics`. Depois do deploy: `pnpm db:apply
 | `components/landing.test.tsx`               | Cards de temas e FAQ da home                                                        | 4       |
 | `components/booking-materials-views.test.tsx` | Materiais na visao do mentor e do mentorado                                       | 4       |
 | **API Routes**                              |                                                                                     |         |
-| `api/booking.test.ts`                       | POST /api/booking: validacao, Supabase insert, email SMTP                           | 13      |
+| `api/booking.test.ts` | Rascunho, reserva de 24h, limite, envio final e e-mail ao mentor | 26 |
 | `api/payment-create-intent.test.ts`         | POST /api/payment/create-intent: validacao Zod, Stripe PaymentIntent                | 9       |
 | `api/payment-webhook.test.ts`               | POST /api/payment/webhook: assinatura, booking+payment insert, email [PAGO]         | 11      |
 | `api/admin-bookings.test.ts`                | PUT /api/admin/bookings/[id]: auth, status flow, Google Calendar, emails por status | 18      |
 | `api/admin-calendar.test.ts`                | Calendar auth (OAuth consent/tokens), criar evento, validacao                       | 14      |
-| `api/booking-materials.test.ts`             | Envio de curriculo e links: token, dono da mentoria, validacoes, perfil protegido   | 12      |
+| `api/booking-draft-materials.test.ts` | Curriculo e links do rascunho: token, dono, validacoes, perfil protegido | 11 |
+| `api/follow-up.test.ts` | Privacidade dos registros e tarefas, configuracoes do mentor | 7 |
 | `api/mentor-materials-access.test.ts`       | Mentor nao admin baixa materiais so dos seus mentorados                             | 7       |
 | `api/mentee-materials.test.ts`              | Mentorado baixa so o proprio curriculo                                              | 3       |
 | **Integracao**                              |                                                                                     |         |
 | `integration/unified-booking-form.test.tsx` | Fluxo completo: free (5 steps) e paid (6 steps), fallback, erro                     | 8       |
 | `integration/booking-lifecycle.test.ts`     | Ciclo de vida completo: free e paid (booking → confirm → schedule → complete)       | 8       |
-| `integration/booking-with-materials.test.tsx` | Triagem, solicitacao e envio de curriculo, LinkedIn e GitHub                      | 6       |
+| `integration/booking-with-materials.test.tsx` | Triagem, materiais obrigatorios, terminar depois e retomada | 10 |
 | **Lib**                                     |                                                                                     |         |
-| `lib/booking-reducer.test.ts`               | Reducer: todas as actions, step config, reset                                       | 19      |
+| `lib/request-limit.test.ts` | Regra do limite de solicitacoes | 6 |
+| `lib/booking-reducer.test.ts` | Reducer: todas as actions, step config, reset | 19 |
 | `lib/topic-catalog.test.ts`                 | Rotas da triagem e vinculo com os temas do banco                                    | 7       |
 | `lib/rrule-utils.test.ts`                   | RRule: construcao e expansao de datas recorrentes                                   | 15      |
 | `lib/email-templates.test.ts`               | Todos os templates: mentor, confirmed, payment, scheduled, completed, cancelled     | 33      |
 | `lib/google-calendar.test.ts`               | OAuth, createCalendarEvent (attendees, timezone, Meet), deleteCalendarEvent         | 22      |
-| **Total**                                   |                                                                                     | **251** |
 
 ### Estrategia de Mocking
 
@@ -382,10 +415,12 @@ Passo 2: Tema → Seleciona o tema, que ja define o mentor
 Passo 3: Seu momento → Seleciona o momento e, se quiser, escreve o objetivo
 Passo 4: Data e horario → Seleciona slot disponivel do mentor
 Passo 5: Seus dados → Preenche nome, email, WhatsApp e origem
-Passo 6: Confirmacao → Revisao + "Solicitar mentoria"
-         → POST /api/booking (guest_name, guest_email, booking_type: free)
+         → POST /api/booking/draft (confere o limite e reserva o horario por 24h)
+Passo 6: Materiais → Curriculo e LinkedIn obrigatorios → POST /api/booking/draft/materials
+Passo 7: Confirmacao → Revisao + "Solicitar mentoria"
+         → POST /api/booking (cria a mentoria e apaga o rascunho)
          → Email SMTP para mentor
-         → Tela de sucesso + envio opcional de materiais
+         → Tela de sucesso
 
 Ciclo de vida (admin):
   → PUT status=confirmed → Email confirmacao para mentorado

@@ -50,11 +50,19 @@ type BookingPreparationKey =
   | "portfolioUrl"
   | "resumeId"
 
+type AiTranscriptKey = "aiTranscript" | "aiSummary" | "aiTranscriptStatus"
+
 type BookingMapperRow = Omit<
   DbBooking,
-  "mentorshipChecklist" | "createdAt" | "updatedAt" | BookingPreparationKey
+  | "mentorshipChecklist"
+  | "createdAt"
+  | "updatedAt"
+  | "requestedAt"
+  | "trackEnrollmentPhaseId"
+  | AiTranscriptKey
+  | BookingPreparationKey
 > & {
-  [key in BookingPreparationKey]?: string | null
+  [key in BookingPreparationKey | AiTranscriptKey]?: string | null
 } & {
   mentorshipChecklist?: Booking["mentorship_checklist"] | null
   createdAt: Date | string

@@ -1,3 +1,5 @@
+import type { FollowUpNote } from "@/lib/follow-up/config"
+
 // Types TypeScript para todas as tabelas do banco de dados
 
 export type { SelectionProcessChecklistItem } from "@/lib/selection-process-checklist"
@@ -232,6 +234,8 @@ export interface BookingWithRelations extends Booking {
   mentoring_slots?: MentoringSlot | null
   paid_mentorships?: PublicPaidMentorship | null
   profiles?: Profile | null
+  /** Registros do Acompanhamento (só nas listagens por mentorado) */
+  follow_up_notes?: FollowUpNote[]
 }
 
 // -----------------------------------------------------------------------------

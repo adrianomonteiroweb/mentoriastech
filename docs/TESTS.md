@@ -323,7 +323,7 @@ Acesse `http://localhost:3000` para testar.
 ### 7.2 Workflow de Status — Gratuita
 - [ ] `pending` → botão "Confirmar" → muda para `confirmed`
 - [ ] `confirmed` (free) → botão "Agendar" → muda para `scheduled`
-- [ ] `scheduled` → botão "Concluir" → muda para `completed`
+- [ ] `scheduled` → botão "Acompanhamento" → "Concluir mentoria" → muda para `completed`
 - [ ] Qualquer status não-terminal → botão "Cancelar" → muda para `cancelled`
 
 ### 7.3 Workflow de Status — Paga
@@ -331,7 +331,7 @@ Acesse `http://localhost:3000` para testar.
 - [ ] `confirmed` (paid) → botão "Solicitar Pgto" → muda para `payment_pending`
 - [ ] `payment_pending` → (manual, não tem botão direto) → `paid`
 - [ ] `paid` → botão "Agendar" → muda para `scheduled`
-- [ ] `scheduled` → botão "Concluir" → muda para `completed`
+- [ ] `scheduled` → botão "Acompanhamento" → "Concluir mentoria" → muda para `completed`
 
 ### 7.4 Status Badges (cores)
 - [ ] pending: amarelo

@@ -11,10 +11,13 @@ interface ReviewStepIndexes {
   stage?: number
   datetime: number
   contact: number
+  materials: number
 }
 
 interface ReviewStepProps {
   state: UnifiedBookingState
+  /** Currículo e links enviados, ex.: "curriculo.pdf, LinkedIn" */
+  materialsLabel: string
   onGoToStep: (step: number) => void
   onSubmit: () => void
   /** Índice de cada etapa no wizard (a etapa de mentor é opcional) */
@@ -25,7 +28,13 @@ function formatDateBR(dateStr: string) {
   return dateStr.split("-").reverse().join("/")
 }
 
-export function ReviewStep({ state, onGoToStep, onSubmit, stepIndexes }: ReviewStepProps) {
+export function ReviewStep({
+  state,
+  materialsLabel,
+  onGoToStep,
+  onSubmit,
+  stepIndexes,
+}: ReviewStepProps) {
   const date = formatDateBR(state.sessionDate)
   const rows = [
     { label: "Tema", value: state.topicName, step: stepIndexes.topic },
@@ -47,6 +56,7 @@ export function ReviewStep({ state, onGoToStep, onSubmit, stepIndexes }: ReviewS
       detail: state.isReturningMentee ? "" : state.email,
       step: stepIndexes.contact,
     },
+    { label: "Materiais", value: materialsLabel, step: stepIndexes.materials },
     { label: "Observações", value: state.notes, step: stepIndexes.contact },
   ].filter((row) => row.value)
 
@@ -90,7 +100,7 @@ export function ReviewStep({ state, onGoToStep, onSubmit, stepIndexes }: ReviewS
       )}
 
       <StepNavigation
-        onBack={() => onGoToStep(stepIndexes.contact)}
+        onBack={() => onGoToStep(stepIndexes.materials)}
         onNext={onSubmit}
         canGoNext={true}
         isFirst={false}

@@ -372,6 +372,7 @@ CREATE TABLE public.bookings (
   mentorship_checklist JSONB,    -- Snapshot dos itens marcados na sessao
   origin_category TEXT,         -- Canal de origem registrado no fechamento
   origin_description TEXT,      -- Descricao complementar da origem
+  requested_at TIMESTAMPTZ,     -- So quando o mentorado solicita (limite mensal)
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -1044,3 +1045,6 @@ CREATE INDEX idx_content_suggestions_status ON public.content_suggestions(status
 CREATE TRIGGER content_suggestions_updated_at
   BEFORE UPDATE ON public.content_suggestions
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at();
+
+-- Rascunhos de solicitacao, registros do Acompanhamento e preferencias do mentor:
+-- ver drizzle/manual/booking_followup.sql (pnpm db:apply:booking-followup).

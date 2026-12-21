@@ -20,6 +20,7 @@ interface ContactStepProps {
   originCategory?: OriginCategoryValue
   originDescription?: string
   isAuthenticated: boolean
+  loading?: boolean
   onChangeName: (v: string) => void
   onChangeEmail: (v: string) => void
   onChangeWhatsapp: (v: string) => void
@@ -88,6 +89,7 @@ export function ContactStep({
   originCategory = "",
   originDescription = "",
   isAuthenticated,
+  loading = false,
   onChangeName,
   onChangeEmail,
   onChangeWhatsapp,
@@ -260,6 +262,8 @@ export function ContactStep({
         canGoNext={canProceed}
         isFirst={false}
         isLast={false}
+        loading={loading}
+        loadingLabel="Salvando..."
       />
     </div>
   )

@@ -5,18 +5,18 @@ import { SummaryTab } from "./summary-tab"
 import { NotesTab } from "./notes-tab"
 import { DocumentsTab } from "./documents-tab"
 import { TasksTab } from "./tasks-tab"
-import type { MenteeBookingItem } from "@/lib/db/mentee-bookings"
+import type { MenteeBookingDetail } from "@/lib/db/mentee-bookings"
 import type { BookingStatus } from "@/lib/types/database"
 
 interface SessionTabsProps {
-  booking: MenteeBookingItem
+  booking: MenteeBookingDetail
   attachmentCount: number
   taskCount: number
 }
 
 export function SessionTabs({ booking, attachmentCount, taskCount }: SessionTabsProps) {
   const hasNotes = Boolean(
-    booking.topicsDiscussed || booking.menteeStrengths || booking.menteeGrowthAreas || booking.adminNotes
+    booking.topicsDiscussed || booking.menteeStrengths || booking.menteeGrowthAreas || booking.adminNotes || booking.mentorNotes.length
   )
 
   return (

@@ -3,7 +3,16 @@ import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { UnifiedBookingForm } from "@/components/booking/unified-booking-form"
 import { TOPIC_CATALOG } from "@/lib/booking/topic-catalog"
+import { EMPTY_MATERIALS, loadLocalBookingDraft } from "@/lib/offline/booking-draft-store"
+import { initialBookingState } from "@/lib/types/booking"
 import { pdfFile } from "../helpers/fake-db"
+
+vi.mock("@/lib/offline/booking-draft-store", async (original) => ({
+  ...(await original<object>()),
+  loadLocalBookingDraft: vi.fn(),
+  saveLocalBookingDraft: vi.fn(),
+  clearLocalBookingDraft: vi.fn(),
+}))
 
 const KARLA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 const ADRIANO = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
@@ -32,14 +41,22 @@ const topics = TOPIC_CATALOG.map((topic) => ({
   mentor_name: topic.track === "carreira" ? "Karla Castro" : "Adriano Monteiro",
 }))
 
-let materialsResponse: Response
+const details = {
+  holdUntil: "2099-04-10T20:00:00.000Z",
+  materials: { resumeId: null, resumeName: "", linkedin: "", github: "", portfolio: "" },
+  savedResumes: [],
+}
+
+let materialsResponse: () => Response
 
 beforeEach(() => {
-  materialsResponse = Response.json({ success: true, skippedLinks: [] }, { status: 201 })
+  vi.mocked(loadLocalBookingDraft).mockResolvedValue(null)
+  materialsResponse = () => Response.json({ missing: [], ...details })
   global.fetch = vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input)
-    if (url.includes("/api/booking/materials")) return materialsResponse
-    if (url.includes("/api/booking")) return Response.json({ success: true, materialsToken: "token-123" })
+    if (url === "/api/booking/draft/materials") return materialsResponse()
+    if (url === "/api/booking/draft") return Response.json({ token: "token-123", ...details })
+    if (url === "/api/booking") return Response.json({ success: true })
     if (url.includes("/api/schedule"))
       return Response.json({
         schedule: [
@@ -61,8 +78,8 @@ function callTo(path: string) {
 type User = ReturnType<typeof userEvent.setup>
 const next = (user: User) => user.click(screen.getByRole("button", { name: /Próximo/ }))
 
-/** Da escolha do momento até a tela de sucesso. */
-async function finishRequest(user: User, time: RegExp) {
+/** Da escolha do momento até a etapa de materiais. */
+async function reachMaterials(user: User, time: RegExp) {
   await user.click(
     await screen.findByRole("radio", { name: "Buscando oportunidade ou em processo seletivo" }),
   )
@@ -77,9 +94,7 @@ async function finishRequest(user: User, time: RegExp) {
   await user.type(screen.getByLabelText("WhatsApp"), "85999990000")
   await user.selectOptions(screen.getByLabelText("Onde conheceu a mentoria?"), "linkedin")
   await next(user)
-
-  await user.click(screen.getByRole("button", { name: /Solicitar mentoria/ }))
-  await screen.findByRole("heading", { name: "Solicitação enviada!" })
+  await screen.findByRole("heading", { name: "Seu currículo e LinkedIn" })
 }
 
 describe("solicitação com envio de materiais", () => {
@@ -96,10 +111,9 @@ describe("solicitação com envio de materiais", () => {
 
     // 2. Tema, com mentora definida por ele. Só o horário dela é oferecido.
     await user.click(topic)
-    await finishRequest(user, /20:00/)
-    expect(screen.getByText(/Processos Seletivos, 10\/04 às 20:00/)).toBeInTheDocument()
+    await reachMaterials(user, /20:00/)
 
-    expect(JSON.parse(String(callTo("/api/booking")!.body))).toMatchObject({
+    expect(JSON.parse(String(callTo("/api/booking/draft")!.body))).toMatchObject({
       name: "Maria Teste",
       email: "maria@test.com",
       mentorId: KARLA,
@@ -110,47 +124,125 @@ describe("solicitação com envio de materiais", () => {
       originCategory: "linkedin",
     })
 
-    // 3. Materiais
-    const submit = screen.getByRole("button", { name: "Enviar materiais" })
-    expect(submit).toBeDisabled()
+    // 3. Materiais: sem currículo e LinkedIn não avança.
+    expect(screen.getByRole("button", { name: /Próximo/ })).toBeDisabled()
     await user.upload(screen.getByLabelText(/Currículo/), pdfFile())
-    await user.type(screen.getByLabelText(/LinkedIn/), "linkedin.com/in/maria")
+    expect(screen.getByRole("button", { name: /Próximo/ })).toBeDisabled()
+    await user.type(screen.getByLabelText("LinkedIn"), "linkedin.com/in/maria")
+    await user.click(screen.getByRole("button", { name: /Adicionar GitHub/ }))
     await user.type(screen.getByLabelText(/GitHub/), "github.com/maria")
-    await user.click(submit)
+    await next(user)
 
-    expect(await screen.findByText(/Materiais recebidos/)).toBeInTheDocument()
-    const request = callTo("/api/booking/materials")!
+    // 4. Só o botão final envia ao mentor.
+    const submit = await screen.findByRole("button", { name: /Solicitar mentoria/ })
+    expect(callTo("/api/booking")).toBeUndefined()
+    await user.click(submit)
+    expect(await screen.findByRole("heading", { name: "Solicitação enviada!" })).toBeInTheDocument()
+    expect(screen.getByText(/Processos Seletivos, 10\/04 às 20:00/)).toBeInTheDocument()
+
+    const request = callTo("/api/booking/draft/materials")!
     expect(request.headers).toMatchObject({ Authorization: "Bearer token-123" })
     const body = request.body as FormData
     expect((body.get("resume") as File).name).toBe("curriculo.pdf")
     expect(body.get("linkedin")).toBe("linkedin.com/in/maria")
     expect(body.get("github")).toBe("github.com/maria")
-  }, 20_000)
+    expect(callTo("/api/booking")!.headers).toMatchObject({ Authorization: "Bearer token-123" })
+  }, 30_000)
 
-  it("mostra o erro do envio e mantém o que foi preenchido", async () => {
-    materialsResponse = Response.json({ error: "Informe um link do LinkedIn" }, { status: 400 })
+  it("mostra o erro dos materiais e mantém o que foi preenchido", async () => {
+    materialsResponse = () =>
+      Response.json({ error: "Informe um link do LinkedIn" }, { status: 400 })
     const user = userEvent.setup()
     render(<UnifiedBookingForm topicSlug="desenvolvimento-com-ia" />)
-    await finishRequest(user, /09:00/)
+    await reachMaterials(user, /09:00/)
 
-    await user.type(screen.getByLabelText(/LinkedIn/), "exemplo.com/maria")
-    await user.click(screen.getByRole("button", { name: "Enviar materiais" }))
+    await user.upload(screen.getByLabelText(/Currículo/), pdfFile())
+    await user.type(screen.getByLabelText("LinkedIn"), "exemplo.com/maria")
+    await next(user)
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Informe um link do LinkedIn")
-    expect(screen.getByLabelText(/LinkedIn/)).toHaveValue("exemplo.com/maria")
-  }, 20_000)
+    expect(await screen.findByText("Informe um link do LinkedIn")).toBeInTheDocument()
+    expect(screen.getByLabelText("LinkedIn")).toHaveValue("exemplo.com/maria")
+  }, 30_000)
 
   it("recusa na tela um currículo que não é PDF", async () => {
     const user = userEvent.setup()
     render(<UnifiedBookingForm topicSlug="desenvolvimento-com-ia" />)
-    await finishRequest(user, /09:00/)
+    await reachMaterials(user, /09:00/)
 
     fireEvent.change(screen.getByLabelText(/Currículo/), {
       target: { files: [new File(["x"], "cv.docx", { type: "application/msword" })] },
     })
-    expect(await screen.findByRole("alert")).toBeInTheDocument()
-    expect(callTo("/api/booking/materials")).toBeUndefined()
-  }, 20_000)
+    expect(await screen.findByRole("alert")).toHaveTextContent("PDF")
+    expect(callTo("/api/booking/draft/materials")).toBeUndefined()
+  }, 30_000)
+
+  it("salvar e terminar depois avisa que o mentor ainda não recebeu", async () => {
+    materialsResponse = () => Response.json({ missing: ["currículo", "LinkedIn"], ...details })
+    const user = userEvent.setup()
+    render(<UnifiedBookingForm topicSlug="desenvolvimento-com-ia" />)
+    await reachMaterials(user, /09:00/)
+    await user.click(screen.getByRole("button", { name: "Salvar e terminar depois" }))
+
+    expect(await screen.findByRole("heading", { name: "Rascunho salvo" })).toBeInTheDocument()
+    expect(screen.getByText(/Falta enviar: currículo e LinkedIn/)).toBeInTheDocument()
+    expect(callTo("/api/booking")).toBeUndefined()
+  }, 30_000)
+})
+
+describe("retomar neste aparelho", () => {
+  const saved = (slotId: string) => ({
+    state: {
+      ...initialBookingState,
+      topicId: "id-desenvolvimento-com-ia",
+      topicName: TOPIC_CATALOG.find((topic) => topic.slug === "desenvolvimento-com-ia")!.name,
+      mentorId: ADRIANO,
+      slotId,
+      sessionDate: "2026-04-10",
+      startTime: "09:00",
+      dayName: "Sexta-feira",
+      email: "maria@test.com",
+    },
+    stepKey: "materials" as const,
+    materials: { ...EMPTY_MATERIALS, file: pdfFile(), resumeName: "curriculo.pdf" },
+    token: "token-salvo",
+    holdUntil: null,
+    savedAt: Date.now(),
+  })
+
+  it("continua na etapa em que parou, com o PDF", async () => {
+    vi.mocked(loadLocalBookingDraft).mockResolvedValue(saved(SLOT_ADRIANO))
+    const user = userEvent.setup()
+    render(<UnifiedBookingForm />)
+
+    expect(await screen.findByText("Continuar de onde parou?")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Continuar" }))
+
+    expect(await screen.findByText("Passo 6 de 7")).toBeInTheDocument()
+    expect(screen.getByText("curriculo.pdf")).toBeInTheDocument()
+  })
+
+  it("horário ocupado abre a etapa de data e mantém o resto", async () => {
+    vi.mocked(loadLocalBookingDraft).mockResolvedValue(saved("ocupado"))
+    const user = userEvent.setup()
+    render(<UnifiedBookingForm />)
+    await user.click(await screen.findByRole("button", { name: "Continuar" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("não está mais disponível")
+    expect(screen.getByText("Passo 4 de 7")).toBeInTheDocument()
+  })
+
+  it("começar de novo descarta o rascunho e libera o horário", async () => {
+    vi.mocked(loadLocalBookingDraft).mockResolvedValue(saved(SLOT_ADRIANO))
+    const user = userEvent.setup()
+    render(<UnifiedBookingForm />)
+    await user.click(await screen.findByRole("button", { name: "Começar de novo" }))
+
+    expect(await screen.findByText("Passo 1 de 7")).toBeInTheDocument()
+    expect(callTo("/api/booking/draft")).toMatchObject({
+      method: "DELETE",
+      headers: { Authorization: "Bearer token-salvo" },
+    })
+  })
 })
 
 describe("atalhos da triagem", () => {
@@ -174,7 +266,7 @@ describe("atalhos da triagem", () => {
   it("?tema= abre direto na pergunta do momento", async () => {
     render(<UnifiedBookingForm topicSlug="ingles-tech" />)
     expect(await screen.findByText("Em qual momento você está hoje?")).toBeInTheDocument()
-    expect(screen.getByText("Passo 3 de 6")).toBeInTheDocument()
+    expect(screen.getByText("Passo 3 de 7")).toBeInTheDocument()
   })
 
   it("?tema= desconhecido mostra todos os temas", async () => {

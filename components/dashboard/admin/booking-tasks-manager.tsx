@@ -228,7 +228,7 @@ export function BookingTasksManager({ bookingId }: { bookingId: string }) {
   )
 }
 
-function TaskItemsPanel({
+export function TaskItemsPanel({
   bookingId,
   taskId,
   items,

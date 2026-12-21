@@ -20,8 +20,10 @@ import {
 import type { BookingAttachment } from "@/lib/db/schema"
 import { fixInfiniteAudioDuration, blobToWav } from "@/lib/utils/audio"
 import fixWebmDuration from "fix-webm-duration"
+import { UndoBar } from "@/components/dashboard/admin/undo-bar"
+import { useUndoableDelete } from "@/hooks/use-undoable-delete"
 
-type ActiveMode = null | "file" | "note" | "audio"
+type ActiveMode = null | "note" | "audio"
 
 interface Props {
   bookingId: string
@@ -53,14 +55,19 @@ export function BookingAttachments({ bookingId, onCountChange }: Props) {
   const [attachments, setAttachments] = useState<BookingAttachment[]>([])
   const [loading, setLoading] = useState(true)
   const [mode, setMode] = useState<ActiveMode>(null)
+  const [uploading, setUploading] = useState(false)
   const [error, setError] = useState("")
+  const { undo, isRemoved, removeLater } = useUndoableDelete()
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const onCountChangeRef = useRef(onCountChange)
   onCountChangeRef.current = onCountChange
 
+  const visibleAttachments = attachments.filter((a) => !isRemoved(a.id))
+  const count = visibleAttachments.length
   useEffect(() => {
-    onCountChangeRef.current?.(attachments.length)
-  }, [attachments])
+    onCountChangeRef.current?.(count)
+  }, [count])
 
   const fetchAttachments = useCallback(() => {
     setLoading(true)
@@ -81,40 +88,63 @@ export function BookingAttachments({ bookingId, onCountChange }: Props) {
     fetchAttachments()
   }
 
-  async function handleDelete(attachmentId: string) {
+  async function handleFile(file: File | undefined) {
+    if (fileInputRef.current) fileInputRef.current.value = ""
+    if (!file) return
+
+    setUploading(true)
+    setError("")
+    const form = new FormData()
+    form.append("file", file)
+    form.append("title", file.name.replace(/\.[^.]+$/, ""))
+    form.append("type", "file")
+
     try {
-      const res = await fetch(
-        `/api/admin/bookings/${bookingId}/attachments/${attachmentId}`,
-        { method: "DELETE" },
-      )
+      const res = await fetch(`/api/admin/bookings/${bookingId}/attachments`, {
+        method: "POST",
+        body: form,
+      })
       if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error || "Erro ao remover")
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || "Erro ao enviar arquivo")
       }
-      setAttachments((prev) => prev.filter((a) => a.id !== attachmentId))
+      handleCreated()
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao remover")
+      setError(err instanceof Error ? err.message : "Erro ao enviar arquivo")
+    } finally {
+      setUploading(false)
     }
   }
+
 
   return (
     <section className="grid gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button
           type="button"
-          size="sm"
-          variant={mode === "file" ? "default" : "outline"}
-          className="text-xs h-8"
-          onClick={() => setMode(mode === "file" ? null : "file")}
+          className="min-h-11 flex-1 sm:flex-none"
+          disabled={uploading}
+          onClick={() => fileInputRef.current?.click()}
         >
-          <FileUp className="h-3.5 w-3.5 mr-1" />
-          Arquivo
+          {uploading ? (
+            <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+          ) : (
+            <FileUp className="mr-1 h-4 w-4" />
+          )}
+          {uploading ? "Enviando..." : "Enviar arquivo"}
         </Button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.txt"
+          onChange={(e) => void handleFile(e.target.files?.[0])}
+          className="hidden"
+          aria-label="Enviar arquivo"
+        />
         <Button
           type="button"
-          size="sm"
-          variant={mode === "note" ? "default" : "outline"}
-          className="text-xs h-8"
+          variant={mode === "note" ? "secondary" : "ghost"}
+          className="min-h-11"
           onClick={() => setMode(mode === "note" ? null : "note")}
         >
           <StickyNote className="h-3.5 w-3.5 mr-1" />
@@ -122,19 +152,18 @@ export function BookingAttachments({ bookingId, onCountChange }: Props) {
         </Button>
         <Button
           type="button"
-          size="sm"
-          variant={mode === "audio" ? "default" : "outline"}
-          className="text-xs h-8"
+          variant={mode === "audio" ? "secondary" : "ghost"}
+          className="min-h-11"
           onClick={() => setMode(mode === "audio" ? null : "audio")}
         >
           <Mic className="h-3.5 w-3.5 mr-1" />
-          Audio
+          Áudio
         </Button>
       </div>
+      <p className="text-xs text-muted-foreground">
+        PDF, DOC, TXT ou imagem, até 5 MB. O mentorado vê os materiais em Minhas Mentorias.
+      </p>
 
-      {mode === "file" && (
-        <FileUploader bookingId={bookingId} onDone={handleCreated} onCancel={() => setMode(null)} />
-      )}
       {mode === "note" && (
         <NoteEditor bookingId={bookingId} onDone={handleCreated} onCancel={() => setMode(null)} />
       )}
@@ -148,13 +177,13 @@ export function BookingAttachments({ bookingId, onCountChange }: Props) {
         <div className="flex justify-center py-6">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
-      ) : attachments.length === 0 && !mode ? (
+      ) : visibleAttachments.length === 0 && !mode ? (
         <p className="text-sm text-muted-foreground py-6 text-center">
           Nenhum material adicionado.
         </p>
       ) : (
         <div className="flex flex-col gap-2">
-          {attachments.map((a) => (
+          {visibleAttachments.map((a) => (
             <div
               key={a.id}
               className="flex items-start gap-3 rounded-md border border-border bg-card px-3 py-2.5"
@@ -189,15 +218,23 @@ export function BookingAttachments({ bookingId, onCountChange }: Props) {
                     href={a.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    aria-label={`Baixar ${a.title}`}
+                    className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
                   >
                     <Download className="h-3.5 w-3.5" />
                   </a>
                 )}
                 <button
                   type="button"
-                  onClick={() => handleDelete(a.id)}
-                  className="rounded-md p-1.5 text-destructive/60 hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() =>
+                    removeLater({
+                      id: a.id,
+                      label: "Material removido",
+                      url: `/api/admin/bookings/${bookingId}/attachments/${a.id}`,
+                    })
+                  }
+                  aria-label={`Remover ${a.title}`}
+                  className="flex h-11 w-11 items-center justify-center rounded-md text-destructive/60 hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -206,77 +243,9 @@ export function BookingAttachments({ bookingId, onCountChange }: Props) {
           ))}
         </div>
       )}
+
+      {undo && <UndoBar undo={undo} />}
     </section>
-  )
-}
-
-function FileUploader({
-  bookingId,
-  onDone,
-  onCancel,
-}: {
-  bookingId: string
-  onDone: () => void
-  onCancel: () => void
-}) {
-  const [uploading, setUploading] = useState(false)
-  const [error, setError] = useState("")
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    setUploading(true)
-    setError("")
-
-    const title = file.name.replace(/\.[^.]+$/, "")
-    const form = new FormData()
-    form.append("file", file)
-    form.append("title", title)
-    form.append("type", "file")
-
-    try {
-      const res = await fetch(`/api/admin/bookings/${bookingId}/attachments`, {
-        method: "POST",
-        body: form,
-      })
-      if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error || "Erro ao enviar arquivo")
-      }
-      onDone()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao enviar")
-    } finally {
-      setUploading(false)
-    }
-  }
-
-  return (
-    <div className="rounded-md border border-primary/30 bg-primary/5 p-3 grid gap-2">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-medium">Enviar arquivo (PDF, DOC, imagens, TXT — max 5MB)</p>
-        <Button type="button" size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={onCancel}>
-          <X className="h-3.5 w-3.5" />
-        </Button>
-      </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.txt"
-        onChange={handleFile}
-        disabled={uploading}
-        className="text-xs file:mr-2 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-primary-foreground hover:file:opacity-90"
-      />
-      {uploading && (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          Enviando...
-        </div>
-      )}
-      {error && <p className="text-xs text-destructive">{error}</p>}
-    </div>
   )
 }
 

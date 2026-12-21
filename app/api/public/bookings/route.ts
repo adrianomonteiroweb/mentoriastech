@@ -1,37 +1,22 @@
 import { NextResponse } from "next/server"
-import nodemailer from "nodemailer"
-import { z } from "zod"
-import { and, count, desc, eq, gte, inArray, lte, not, notInArray } from "drizzle-orm"
+import { and, count, desc, eq, gte, lte, notInArray } from "drizzle-orm"
 import { alias } from "drizzle-orm/pg-core"
 import { bookings, db, mentoringTopics, profiles } from "@/lib/db"
-import { hasBookingConflict, normalizeBookingTime } from "@/lib/db/booking-conflicts"
-import { ensureMenteeProfile } from "@/lib/db/mentees"
-import { newBookingToMentorEmail } from "@/lib/email-templates"
-import { getDefaultMentorId } from "@/lib/utils/auth"
-import { optionalWhatsAppSchema } from "@/lib/whatsapp-schema"
+import { bookingAnswersSchema } from "@/lib/booking/answers-schema"
+import { BookingRequestError, getMissingMaterials, saveBookingDraft } from "@/lib/booking/drafts"
+import { SITE_URL } from "@/lib/site"
+import {
+  enforcePublicPostRateLimit,
+  publicPostErrorResponse,
+  readLimitedJson,
+} from "@/lib/utils/public-post"
 
 export const dynamic = "force-dynamic"
 
-const FALLBACK_EMAIL = process.env.MENTOR_EMAIL || "adrianomonteiroweb@gmail.com"
-
 const COMPLETED_STATUSES = ["completed", "cancelled"] as const
-
-const ORIGIN_LABELS = {
-  linkedin: "LinkedIn",
-  google: "Pesquisa no Google",
-  ia: "IA (ChatGPT, Gemini, etc.)",
-  palestra: "Palestra",
-  indicacao: "Indicação",
-  instagram: "Instagram",
-  evento: "Evento",
-} as const
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-
-function isPersistedId(id: string | undefined) {
-  return Boolean(id && UUID_PATTERN.test(id))
-}
 
 // ---------------------------------------------------------------------------
 // GET /api/public/bookings
@@ -127,239 +112,51 @@ export async function GET(request: Request) {
 
 // ---------------------------------------------------------------------------
 // POST /api/public/bookings
-// Cria um agendamento (status: pending, booking_type: free)
+// Cria um rascunho de solicitação. Currículo e LinkedIn são obrigatórios, então o
+// mentorado conclui o envio em `continue_url` (login de Minhas Mentorias).
 // ---------------------------------------------------------------------------
-const postSchema = z.object({
-  name: z.string().optional(),
-  email: z.string().email("Email invalido"),
-  whatsapp: optionalWhatsAppSchema,
-  day: z.string().min(1, "Dia e obrigatorio"),
-  time: z.string().min(1, "Horario e obrigatorio"),
-  topic: z.string().min(1, "Tema e obrigatorio"),
-  slot_id: z.string().optional(),
-  topic_id: z.string().optional(),
-  session_date: z.string().optional(),
-  is_returning_mentee: z.boolean().optional(),
-  origin_category: z.enum(["linkedin", "google", "ia", "palestra", "indicacao", "instagram", "evento"]).optional(),
-  origin_description: z.string().max(500).optional(),
-  mentor_id: z.string().uuid().optional(),
-})
-
-async function findReturningMentee(email: string) {
-  const normalizedEmail = email.trim().toLowerCase()
-
-  const [profile] = await db
-    .select()
-    .from(profiles)
-    .where(eq(profiles.email, normalizedEmail))
-    .limit(1)
-
-  const [latestBooking] = await db
-    .select({ guestName: bookings.guestName, guestWhatsapp: bookings.guestWhatsapp })
-    .from(bookings)
-    .where(eq(bookings.guestEmail, normalizedEmail))
-    .orderBy(desc(bookings.createdAt))
-    .limit(1)
-
-  if (!profile && !latestBooking) return null
-
-  return {
-    profile,
-    name:
-      profile?.fullName?.trim() ||
-      latestBooking?.guestName?.trim() ||
-      normalizedEmail.split("@")[0] ||
-      "Mentorado",
-    whatsapp: profile?.whatsapp?.trim() || latestBooking?.guestWhatsapp?.trim() || "",
-  }
-}
-
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
-    const parsed = postSchema.safeParse(body)
-
+    await enforcePublicPostRateLimit(request, "public_bookings")
+    const body = (await readLimitedJson(request)) as Record<string, unknown> | null
+    const parsed = bookingAnswersSchema.safeParse({
+      name: body?.name,
+      email: body?.email,
+      whatsapp: body?.whatsapp,
+      day: body?.day,
+      time: body?.time,
+      topic: body?.topic,
+      slotId: body?.slot_id,
+      topicId: body?.topic_id,
+      sessionDate: body?.session_date,
+      isReturningMentee: body?.is_returning_mentee,
+      originCategory: body?.origin_category,
+      originDescription: body?.origin_description,
+      mentorId: body?.mentor_id,
+    })
     if (!parsed.success) {
-      const firstError = parsed.error.errors[0]?.message || "Dados invalidos"
-      return NextResponse.json({ error: firstError }, { status: 400 })
-    }
-
-    const data = parsed.data
-    const mentorId = data.mentor_id || (await getDefaultMentorId())
-    const isReturningMentee = data.is_returning_mentee === true
-    const providedName = data.name?.trim() || ""
-    const providedWhatsapp = data.whatsapp?.trim() || ""
-    const originDescription = data.origin_description?.trim() || null
-    const originNotes = isReturningMentee
-      ? "Mentorado recorrente"
-      : data.origin_category
-        ? `Origem: ${ORIGIN_LABELS[data.origin_category]}${originDescription ? ` - ${originDescription}` : ""}`
-        : null
-
-    if (!isReturningMentee && !providedName) {
-      return NextResponse.json({ error: "Nome e obrigatorio" }, { status: 400 })
-    }
-
-    if (!isReturningMentee && !providedWhatsapp) {
-      return NextResponse.json({ error: "WhatsApp e obrigatorio" }, { status: 400 })
-    }
-
-    if (!isReturningMentee && !data.origin_category) {
       return NextResponse.json(
-        { error: "Informe onde conheceu a mentoria" },
+        { error: parsed.error.errors[0]?.message || "Dados invalidos" },
         { status: 400 },
       )
     }
 
-    try {
-      if (
-        await hasBookingConflict({
-          sessionDate: data.session_date,
-          startTime: data.time,
-          mentorId,
-        })
-      ) {
-        return NextResponse.json(
-          { error: "Este horario acabou de ficar indisponivel. Escolha outro horario." },
-          { status: 409 },
-        )
-      }
+    const draft = await saveBookingDraft(parsed.data, null)
 
-      const returningMentee = isReturningMentee
-        ? await findReturningMentee(data.email)
-        : null
-
-      if (isReturningMentee && !returningMentee) {
-        return NextResponse.json(
-          { error: "Nao encontramos mentoria anterior para este email." },
-          { status: 404 },
-        )
-      }
-
-      const guestName = isReturningMentee ? returningMentee!.name : providedName
-      const guestWhatsapp = isReturningMentee ? returningMentee!.whatsapp : providedWhatsapp
-
-      const mentee =
-        isReturningMentee && returningMentee?.profile
-          ? returningMentee.profile
-          : await ensureMenteeProfile({
-              email: data.email,
-              fullName: guestName,
-              whatsapp: guestWhatsapp || null,
-              originCategory: data.origin_category || null,
-              originDescription,
-              updateOriginIfMissing: Boolean(data.origin_category),
-            })
-
-      if (isPersistedId(data.topic_id)) {
-        await db.delete(bookings).where(
-          and(
-            eq(bookings.menteeId, mentee.id),
-            eq(bookings.topicId, data.topic_id!),
-            not(inArray(bookings.status, ["completed", "cancelled"])),
-          ),
-        )
-      }
-
-      const bookingData: typeof bookings.$inferInsert = {
-        mentorId,
-        menteeId: mentee.id,
-        guestName,
-        guestEmail: data.email.trim().toLowerCase(),
-        guestWhatsapp,
-        bookingType: "free",
-        status: "pending",
-        notes: [
-          `Tema: ${data.topic}`,
-          `Dia: ${data.day}`,
-          `Horario: ${data.time}`,
-          originNotes,
-        ]
-          .filter(Boolean)
-          .join(" | "),
-      }
-
-      if (data.origin_category) {
-        bookingData.originCategory = data.origin_category
-        bookingData.originDescription = originDescription
-      }
-
-      if (isPersistedId(data.slot_id)) {
-        bookingData.slotId = data.slot_id
-      }
-
-      if (isPersistedId(data.topic_id)) {
-        bookingData.topicId = data.topic_id
-      }
-
-      if (data.session_date) {
-        bookingData.sessionDate = data.session_date
-      }
-
-      if (data.time) {
-        bookingData.startTime = normalizeBookingTime(data.time)
-      }
-
-      await db.insert(bookings).values(bookingData)
-    } catch (dbError) {
-      console.error("[public/bookings] Insert error:", dbError)
-      return NextResponse.json(
-        { error: "Erro ao salvar solicitacao de mentoria" },
-        { status: 500 },
-      )
-    }
-
-    try {
-      const smtpHost = process.env.SMTP_HOST
-      const smtpPort = Number(process.env.SMTP_PORT || "587")
-      const smtpUser = process.env.SMTP_USER
-      const smtpPass = process.env.SMTP_PASS
-
-      if (smtpHost && smtpUser && smtpPass) {
-        const [mentorProfile] = await db
-          .select({ email: profiles.email, fullName: profiles.fullName })
-          .from(profiles)
-          .where(eq(profiles.id, mentorId))
-          .limit(1)
-
-        const mentorEmail = mentorProfile?.email || FALLBACK_EMAIL
-        const mentorName = mentorProfile?.fullName || "Mentor"
-
-        const transporter = nodemailer.createTransport({
-          host: smtpHost,
-          port: smtpPort,
-          secure: smtpPort === 465,
-          auth: { user: smtpUser, pass: smtpPass },
-          tls: { rejectUnauthorized: false },
-        })
-
-        const { subject, html } = newBookingToMentorEmail({
-          name: data.name?.trim() || data.email,
-          email: data.email,
-          whatsapp: data.whatsapp?.trim() || undefined,
-          topic: data.topic,
-          day: data.day,
-          time: data.time,
-          bookingType: "free",
-          notes: originNotes || undefined,
-          sessionDate: data.session_date,
-        })
-
-        await transporter.sendMail({
-          from: `"Mentoria - ${mentorName}" <${smtpUser}>`,
-          to: mentorEmail,
-          subject,
-          html,
-          replyTo: data.email,
-        })
-      }
-    } catch (emailError) {
-      console.error("[public/bookings] Email error (non-blocking):", emailError)
-    }
-
-    return NextResponse.json({ success: true })
+    return NextResponse.json(
+      {
+        success: true,
+        status: "draft",
+        missing: getMissingMaterials(draft),
+        hold_until: draft.holdUntil?.toISOString() ?? null,
+        continue_url: `${SITE_URL}/minhas-mentorias/solicitacao/${draft.id}`,
+      },
+      { status: 201 },
+    )
   } catch (error) {
-    console.error("[public/bookings] POST error:", error)
-    return NextResponse.json({ error: "Erro ao processar solicitacao" }, { status: 500 })
+    if (error instanceof BookingRequestError) {
+      return NextResponse.json({ error: error.message, code: error.code }, { status: error.status })
+    }
+    return publicPostErrorResponse(error, "[public/bookings]")
   }
 }

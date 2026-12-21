@@ -20,10 +20,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { CheckCircle2, Cloud, CloudOff, Loader2, Paperclip, Pencil, Plus, WifiOff, X } from "lucide-react"
+import { CheckCircle2, Cloud, CloudOff, Loader2, NotebookPen, Paperclip, Pencil, Plus, WifiOff, X } from "lucide-react"
 import { BookingAttachments } from "@/components/dashboard/admin/booking-attachments"
 import { BookingTasksManager } from "@/components/dashboard/admin/booking-tasks-manager"
-import { CompleteBookingDialog } from "@/components/dashboard/admin/complete-booking-dialog"
+import { FollowUpDialog } from "@/components/dashboard/admin/follow-up/follow-up-dialog"
+import { NewSessionForm } from "@/components/dashboard/admin/follow-up/new-session-form"
 import {
   countQueuedBookingHistoryChanges,
   flushBookingHistoryQueue,
@@ -108,7 +109,8 @@ export function MenteeHistoryDialog({ mentee, open, onClose }: MenteeHistoryDial
   const [topics, setTopics] = useState<MentoringTopic[]>([])
   const [loading, setLoading] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const [followUpId, setFollowUpId] = useState<string | null>(null)
   const [form, setForm] = useState<SessionForm>(emptyForm)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
@@ -315,10 +317,23 @@ export function MenteeHistoryDialog({ mentee, open, onClose }: MenteeHistoryDial
           <DialogTitle>Historico de mentorias — {mentee.full_name || mentee.email}</DialogTitle>
         </DialogHeader>
 
-        {!editingId && (
-          <Button size="sm" variant="outline" className="w-fit text-xs" onClick={() => setShowCreateModal(true)}>
-            <Plus className="h-3 w-3 mr-1" /> Nova sessao
+        {!editingId && !creating && (
+          <Button variant="outline" className="min-h-11 w-fit" onClick={() => setCreating(true)}>
+            <Plus className="h-4 w-4 mr-1" /> Nova sessão
           </Button>
+        )}
+
+        {creating && (
+          <NewSessionForm
+            menteeId={mentee.id}
+            topics={topics}
+            onCancel={() => setCreating(false)}
+            onCreated={(bookingId) => {
+              setCreating(false)
+              setFollowUpId(bookingId)
+              loadBookings()
+            }}
+          />
         )}
 
         {editingId && (
@@ -351,7 +366,7 @@ export function MenteeHistoryDialog({ mentee, open, onClose }: MenteeHistoryDial
                 key={b.id}
                 className={`rounded-lg border p-4 ${editingId === b.id ? "border-primary" : "border-border"}`}
               >
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium text-foreground">
                       {b.session_date
@@ -370,9 +385,14 @@ export function MenteeHistoryDialog({ mentee, open, onClose }: MenteeHistoryDial
                     )}
                   </div>
                   {editingId !== b.id && (
-                    <Button size="sm" variant="ghost" className="h-6 text-[10px] px-2" onClick={() => startEdit(b)}>
-                      <Pencil className="h-3 w-3 mr-1" /> Editar
-                    </Button>
+                    <div className="flex flex-wrap justify-end gap-1">
+                      <Button variant="outline" className="min-h-11" onClick={() => setFollowUpId(b.id)}>
+                        <NotebookPen className="h-4 w-4 mr-1" /> Abrir acompanhamento
+                      </Button>
+                      <Button variant="ghost" className="min-h-11" onClick={() => startEdit(b)}>
+                        <Pencil className="h-4 w-4 mr-1" /> Editar
+                      </Button>
+                    </div>
                   )}
                 </div>
 
@@ -382,6 +402,13 @@ export function MenteeHistoryDialog({ mentee, open, onClose }: MenteeHistoryDial
                     {b.mentee_strengths && <SectionView label="Pontos positivos" text={b.mentee_strengths} />}
                     {b.mentee_growth_areas && <SectionView label="Pontos a desenvolver" text={b.mentee_growth_areas} />}
                     {b.admin_notes && <SectionView label="Anotacoes do mentor" text={b.admin_notes} />}
+                    {b.follow_up_notes?.map((note) => (
+                      <SectionView
+                        key={note.id}
+                        label={note.isPrivate ? `${note.tagLabel} (só você vê)` : note.tagLabel}
+                        text={note.content}
+                      />
+                    ))}
                     {!!b.mentorship_checklist?.length && (
                       <div className="mb-2">
                         <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">
@@ -401,7 +428,7 @@ export function MenteeHistoryDialog({ mentee, open, onClose }: MenteeHistoryDial
                         </div>
                       </div>
                     )}
-                    {!b.topics_discussed && !b.mentee_strengths && !b.mentee_growth_areas && !b.admin_notes && !b.mentorship_checklist?.length && (
+                    {!b.topics_discussed && !b.mentee_strengths && !b.mentee_growth_areas && !b.admin_notes && !b.follow_up_notes?.length && !b.mentorship_checklist?.length && (
                       <p className="text-xs text-muted-foreground italic">Nenhuma anotacao registrada.</p>
                     )}
                     <div className="mt-2 border-t border-border pt-2">
@@ -425,15 +452,10 @@ export function MenteeHistoryDialog({ mentee, open, onClose }: MenteeHistoryDial
           </div>
         )}
 
-        <CompleteBookingDialog
-          mode="create"
-          booking={null}
-          menteeProfile={mentee}
-          topics={topics}
-          open={showCreateModal}
-          onClose={() => setShowCreateModal(false)}
-          onCompleted={() => {
-            setShowCreateModal(false)
+        <FollowUpDialog
+          bookingId={followUpId}
+          onClose={() => {
+            setFollowUpId(null)
             loadBookings()
           }}
         />

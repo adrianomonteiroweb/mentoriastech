@@ -210,7 +210,7 @@ describe("PUT /api/admin/bookings/[id]", () => {
     h.selectQueue.push([{ ...bookingOfA.booking }]) // returning do update
 
     const res = await bookingPUT(
-      json("PUT", "http://localhost/api/admin/bookings/booking-a", { notes: "anotacao" }),
+      json("PUT", "http://localhost/api/admin/bookings/booking-a", { start_time: "21:00" }),
       params({ id: "booking-a" }),
     )
 

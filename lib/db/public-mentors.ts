@@ -1,4 +1,5 @@
 import { and, asc, eq, gte, inArray } from "drizzle-orm"
+import { listDraftHolds } from "@/lib/db/booking-conflicts"
 import { bookings, db, mentoringSlots, paidMentorships, profiles } from "@/lib/db"
 import { listOfferedTopics } from "@/lib/db/topics"
 import { findCatalogTopic, type TopicTrack } from "@/lib/booking/topic-catalog"
@@ -117,7 +118,7 @@ export function buildPublicMentors(
 export async function listPublicMentors(): Promise<PublicMentor[]> {
   const todayStr = new Date().toISOString().split("T")[0]
 
-  const [profileRows, topicRows, paidRows, slotRows, bookingRows] = await Promise.all([
+  const [profileRows, topicRows, paidRows, slotRows, bookingRows, holdRows] = await Promise.all([
     db
       .select({
         id: profiles.id,
@@ -164,6 +165,7 @@ export async function listPublicMentors(): Promise<PublicMentor[]> {
         ),
       )
       .catch(() => [] as { mentorId: string | null; sessionDate: string | null; startTime: string | null }[]),
+    listDraftHolds(todayStr).catch(() => []),
   ])
 
   // instagram_url é coluna nova — query isolada com .catch para não quebrar
@@ -194,7 +196,7 @@ export async function listPublicMentors(): Promise<PublicMentor[]> {
 
   // Agrupa bookings por mentor como set de "YYYY-MM-DD HH:MM"
   const bookedByMentor = new Map<string, Set<string>>()
-  for (const b of bookingRows) {
+  for (const b of [...bookingRows, ...holdRows]) {
     if (!b.mentorId || !b.sessionDate || !b.startTime) continue
     const set = bookedByMentor.get(b.mentorId) ?? new Set<string>()
     set.add(`${b.sessionDate} ${b.startTime.substring(0, 5)}`)

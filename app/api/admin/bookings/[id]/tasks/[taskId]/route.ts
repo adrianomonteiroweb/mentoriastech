@@ -12,6 +12,7 @@ const updateSchema = z.object({
   title: z.string().min(1).max(500).optional(),
   completed: z.boolean().optional(),
   sort_order: z.number().int().optional(),
+  assignee: z.enum(["mentee", "mentor"]).optional(),
 })
 
 export async function PUT(request: Request, context: RouteContext) {
@@ -38,6 +39,7 @@ export async function PUT(request: Request, context: RouteContext) {
       title: parsed.data.title,
       completed: parsed.data.completed,
       sortOrder: parsed.data.sort_order,
+      assignee: parsed.data.assignee,
     })
 
     if (!task) {

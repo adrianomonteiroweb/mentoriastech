@@ -3,12 +3,23 @@ import { PgDialect } from "drizzle-orm/pg-core"
 
 type Row = Record<string, unknown>
 
+const COMPARE: Record<string, (value: string | number, expected: string | number) => boolean> = {
+  "=": (value, expected) => value === expected,
+  "<>": (value, expected) => value !== expected,
+  ">": (value, expected) => value > expected,
+  ">=": (value, expected) => value >= expected,
+}
+
+/** O Drizzle envia datas como texto ISO. */
+const comparable = (value: unknown) =>
+  (value instanceof Date ? value.toISOString() : value) as string | number
+
 const dialect = new PgDialect()
 
 /**
  * Banco em memória para testar rotas com as condições reais do Drizzle: o WHERE é
  * convertido em SQL e avaliado, então esquecer um filtro de dono faz o teste falhar.
- * Cobre só o que estas rotas usam: igualdades, IN e IS NULL ligados por AND.
+ * Cobre só o que estas rotas usam: comparações, IN e IS NULL ligados por AND.
  */
 function createFakeDb() {
   const tables = new Map<string, Row[]>()
@@ -39,9 +50,13 @@ function createFakeDb() {
         checks.push((row) => row[keyByColumn.get(column)!] == null)
         return ""
       })
-      .replace(/"\w+"\."(\w+)" = \$(\d+)/g, (_match, column, index) => {
-        const expected = query.params[Number(index) - 1]
-        checks.push((row) => row[keyByColumn.get(column)!] === expected)
+      .replace(/"\w+"\."(\w+)" (=|<>|>=|>) \$(\d+)/g, (_match, column, operator, index) => {
+        const expected = comparable(query.params[Number(index) - 1])
+        checks.push((row) => {
+          const value = row[keyByColumn.get(column)!]
+          // Como no SQL, NULL nunca satisfaz uma comparação.
+          return value != null && COMPARE[operator](comparable(value), expected)
+        })
         return ""
       })
     if (rest.replace(/[()\s]|and/g, "") !== "") {
@@ -56,6 +71,8 @@ function createFakeDb() {
       limit: (max: number) => thenable(() => run().slice(0, max)),
       returning: () => thenable(run),
       onConflictDoNothing: () => builder,
+      // Os testes só gravam uma vez por chave.
+      onConflictDoUpdate: () => builder,
       then: (resolve: (rows: Row[]) => unknown, reject?: (error: unknown) => unknown) =>
         Promise.resolve().then(run).then(resolve, reject),
     }
@@ -90,7 +107,7 @@ function createFakeDb() {
     insert: (table: Table) => ({
       values: (value: Row) =>
         thenable(() => {
-          const row = { id: `new-${rowsOf(table).length + 1}`, createdAt: new Date(), ...value }
+          const row = { id: crypto.randomUUID(), createdAt: new Date(), ...value }
           rowsOf(table).push(row)
           return [row]
         }),

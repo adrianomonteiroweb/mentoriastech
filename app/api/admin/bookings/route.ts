@@ -5,6 +5,7 @@ import {
   bookingSelect,
   isOptionalBookingMetadataPersistenceError,
 } from "@/lib/db/booking-select"
+import { listNotesByBooking } from "@/lib/db/booking-notes"
 import {
   toBooking,
   toMentoringSlot,
@@ -94,6 +95,11 @@ export async function GET(request: Request) {
       db.select({ value: count() }).from(bookings).where(where),
     ])
 
+    // O histórico do mentorado mostra também os registros do Acompanhamento.
+    const notes = menteeId
+      ? await listNotesByBooking(rows.map((row) => row.booking.id), profile.id)
+      : null
+
     return NextResponse.json({
       data: rows.map((row) => ({
         ...toBooking(row.booking),
@@ -101,6 +107,7 @@ export async function GET(request: Request) {
         mentoring_slots: row.slot ? toMentoringSlot(row.slot) : null,
         paid_mentorships: row.paidMentorship ? toPublicPaidMentorship(row.paidMentorship) : null,
         profiles: row.profile ? toProfile(row.profile) : null,
+        ...(notes ? { follow_up_notes: notes.get(row.booking.id) ?? [] } : {}),
       })),
       total: totalRows[0]?.value || 0,
       page,

@@ -3,8 +3,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 /**
  * Booking Lifecycle Integration Tests
  *
- * Tests the complete lifecycle of bookings through API routes:
- * - Free: booking (POST /api/booking) → confirmed → scheduled (Calendar) → completed
+ * Tests the admin side of the lifecycle (o envio da solicitação está em api/booking.test.ts):
+ * - Free: confirmed → scheduled (Calendar) → completed
  * - Paid: scheduled (Calendar) → completed
  *
  * As rotas usam Drizzle (@/lib/db) + requireMentorAccess/getDefaultMentorId.
@@ -123,18 +123,9 @@ vi.mock("@/lib/email-templates", () => ({
 }))
 
 // Import route handlers
-import { POST as BookingPOST } from "@/app/api/booking/route"
 import { PUT as AdminBookingPUT } from "@/app/api/admin/bookings/[id]/route"
 
 // --- Helpers ---
-
-function makeBookingRequest(body: Record<string, unknown>) {
-  return new Request("http://localhost/api/booking", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  })
-}
 
 function makeAdminRequest(id: string, body: Record<string, unknown>) {
   return new Request(`http://localhost/api/admin/bookings/${id}`, {
@@ -146,19 +137,6 @@ function makeAdminRequest(id: string, body: Record<string, unknown>) {
 
 function makeAdminParams(id: string) {
   return { params: Promise.resolve({ id }) }
-}
-
-const freeBookingData = {
-  name: "Ana Lifecycle",
-  email: "ana@lifecycle.com",
-  whatsapp: "5585999990001",
-  day: "Sexta-feira",
-  time: "20:00",
-  topic: "Carreira em programação",
-  slotId: "slot-free-1",
-  topicId: "topic-free-1",
-  sessionDate: "2026-04-17",
-  originCategory: "instagram",
 }
 
 const freeLoadRow = {
@@ -204,29 +182,6 @@ describe("Free Booking Lifecycle", () => {
     mockLimit.mockResolvedValue([{ ...freeLoadRow }])
     mockReturning.mockResolvedValue([{ ...freeUpdatedRow }])
     mockCreateCalendarEvent.mockResolvedValue({ eventId: "gcal-lifecycle-event", meetLink: null })
-  })
-
-  it("Step 1: should create free booking via POST /api/booking", async () => {
-    // O POST consulta o perfil do mentor (para o e-mail) via db.select().limit().
-    mockLimit.mockResolvedValueOnce([{ email: "mentor@test.com", fullName: "Mentor" }])
-
-    const res = await BookingPOST(makeBookingRequest(freeBookingData))
-    expect(res.status).toBe(200)
-
-    const data = await res.json()
-    expect(data.success).toBe(true)
-
-    // Insert via Drizzle (camelCase)
-    expect(mockInsertValues).toHaveBeenCalledWith(
-      expect.objectContaining({
-        guestName: "Ana Lifecycle",
-        bookingType: "free",
-        status: "pending",
-      }),
-    )
-
-    // E-mail ao mentor
-    expect(mockSendMailBooking).toHaveBeenCalled()
   })
 
   it("Step 2: admin confirms booking → email sent to mentee", async () => {

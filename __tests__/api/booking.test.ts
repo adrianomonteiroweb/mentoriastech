@@ -1,5 +1,30 @@
 // @vitest-environment node
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+const h = vi.hoisted(() => ({
+  topicMentors: {} as Record<string, string[]>,
+  sendMail: vi.fn(),
+  deleteCalendarEvent: vi.fn(),
+}))
+
+vi.mock("@/lib/db", async () => ({
+  ...(await import("@/lib/db/schema")),
+  db: (await import("../helpers/fake-db")).fake.db,
+}))
+vi.mock("nodemailer", () => ({
+  default: { createTransport: () => ({ sendMail: h.sendMail }) },
+}))
+vi.mock("@/lib/db/topics", () => ({
+  listTopicMentorIds: async (id: string) => h.topicMentors[id] ?? [],
+}))
+vi.mock("@/lib/utils/auth", () => ({ getDefaultMentorId: async () => DEFAULT_MENTOR }))
+vi.mock("@/lib/utils/mentee-access", () => ({ getMenteeAccessSession: async () => null }))
+vi.mock("@/lib/google-calendar", () => ({ deleteCalendarEvent: h.deleteCalendarEvent }))
+
+import { POST as submitPOST } from "@/app/api/booking/route"
+import { DELETE as draftDELETE, POST as draftPOST } from "@/app/api/booking/draft/route"
+import { bookingDrafts, bookings, mentoringSlots, profiles } from "@/lib/db/schema"
+import { fake } from "../helpers/fake-db"
 
 const MENTOR_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 const MENTOR_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
@@ -10,90 +35,7 @@ const TOPIC_A = "33333333-3333-4333-8333-333333333333"
 const TOPIC_B = "44444444-4444-4444-8444-444444444444"
 const TOPIC_SHARED = "77777777-7777-4777-8777-777777777777"
 const TOPIC_NOBODY = "88888888-8888-4888-8888-888888888888"
-
-const mocks = vi.hoisted(() => {
-  const slotMentors: Record<string, string> = {}
-  const topicMentors: Record<string, string[]> = {}
-  const insertValues = vi.fn(() => ({ returning: async () => [{ id: "booking-1" }] }))
-  const sendMail = vi.fn().mockResolvedValue({ messageId: "test-id" })
-
-  type Cond = { col?: string; val?: unknown }
-  function lookup(table: { __t: string }, cond: Cond) {
-    if (table.__t === "slots") {
-      const mentorId = slotMentors[cond.val as string]
-      return mentorId ? [{ mentorId }] : []
-    }
-    if (table.__t === "profiles") {
-      return [{ email: "mentor@test.com", fullName: "Mentor" }]
-    }
-    return []
-  }
-
-  const db = {
-    select: vi.fn(() => ({
-      from: (table: { __t: string }) => ({
-        where: (cond: Cond) => ({
-          limit: async () => lookup(table, cond),
-          orderBy: () => ({ limit: async () => [] }),
-        }),
-      }),
-    })),
-    insert: vi.fn(() => ({ values: insertValues })),
-    delete: vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) })),
-  }
-
-  return { db, slotMentors, topicMentors, insertValues, sendMail }
-})
-
-vi.mock("nodemailer", () => ({
-  default: {
-    createTransport: vi.fn(() => ({ sendMail: mocks.sendMail })),
-  },
-}))
-
-vi.mock("drizzle-orm", () => ({
-  eq: (col: string, val: unknown) => ({ col, val }),
-  and: (...conds: unknown[]) => ({ and: conds }),
-  not: (cond: unknown) => ({ not: cond }),
-  inArray: (col: string, vals: unknown[]) => ({ col, vals }),
-  desc: (col: string) => ({ desc: col }),
-}))
-
-vi.mock("@/lib/db", () => ({
-  db: mocks.db,
-  bookings: { __t: "bookings", menteeId: "b.menteeId", topicId: "b.topicId", status: "b.status", guestEmail: "b.guestEmail", createdAt: "b.createdAt", guestName: "b.guestName", guestWhatsapp: "b.guestWhatsapp" },
-  profiles: { __t: "profiles", id: "p.id", email: "p.email", fullName: "p.fullName" },
-  mentoringSlots: { __t: "slots", id: "s.id", mentorId: "s.mentorId" },
-}))
-
-vi.mock("@/lib/db/topics", () => ({
-  listTopicMentorIds: async (id: string) => mocks.topicMentors[id] ?? [],
-}))
-
-vi.mock("@/lib/db/booking-conflicts", () => ({
-  hasBookingConflict: vi.fn().mockResolvedValue(false),
-  normalizeBookingTime: (time: string) => (time.length === 5 ? `${time}:00` : time),
-}))
-
-vi.mock("@/lib/db/mentees", () => ({
-  ensureMenteeProfile: vi.fn().mockResolvedValue({ id: "mentee-1" }),
-}))
-
-vi.mock("@/lib/utils/auth", () => ({
-  getDefaultMentorId: vi.fn().mockResolvedValue("dddddddd-dddd-4ddd-8ddd-dddddddddddd"),
-}))
-
-import { POST } from "@/app/api/booking/route"
-import { verifyBookingMaterialsToken } from "@/lib/auth/booking-materials-token"
-import { hasBookingConflict } from "@/lib/db/booking-conflicts"
-
-function makeRequest(body: Record<string, unknown>) {
-  return new Request("http://localhost/api/booking", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  })
-}
+const HOUR = 60 * 60 * 1000
 
 const validBody = {
   name: "Maria Teste",
@@ -104,172 +46,245 @@ const validBody = {
   topic: "Carreira em programação",
   originCategory: "linkedin",
 }
+const choice = {
+  mentorId: MENTOR_A,
+  slotId: SLOT_A,
+  topicId: TOPIC_A,
+  sessionDate: "2099-04-10",
+}
 
-describe("POST /api/booking", () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    vi.spyOn(console, "error").mockImplementation(() => {})
-    vi.spyOn(console, "warn").mockImplementation(() => {})
-    Object.assign(mocks.slotMentors, { [SLOT_A]: MENTOR_A, [SLOT_B]: MENTOR_B })
-    Object.assign(mocks.topicMentors, {
-      [TOPIC_A]: [MENTOR_A],
-      [TOPIC_B]: [MENTOR_B],
-      [TOPIC_SHARED]: [MENTOR_A, MENTOR_B],
-    })
-    process.env.AUTH_SECRET = "test-secret-with-enough-length-32"
-    process.env.SMTP_HOST = "smtp.test.com"
-    process.env.SMTP_PORT = "587"
-    process.env.SMTP_USER = "user@test.com"
-    process.env.SMTP_PASS = "password123"
+function call(
+  handler: (request: Request) => Promise<Response>,
+  token?: string,
+  body?: Record<string, unknown>,
+) {
+  return handler(
+    new Request("http://localhost/api/booking", {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    }),
+  )
+}
+
+const saveDraft = (body: Record<string, unknown>, token?: string) => call(draftPOST, token, body)
+const drafts = () => fake.rows(bookingDrafts)
+const created = () => fake.rows(bookings)
+
+/** Rascunho com currículo e LinkedIn, pronto para enviar. */
+async function readyDraft(body: Record<string, unknown> = { ...validBody, ...choice }) {
+  const res = await saveDraft(body)
+  expect(res.status).toBe(200)
+  Object.assign(drafts().at(-1)!, {
+    resumeId: "cv-1",
+    linkedinUrl: "https://www.linkedin.com/in/maria",
   })
+  return (await res.json()).token as string
+}
 
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.spyOn(console, "error").mockImplementation(() => {})
+  vi.spyOn(console, "warn").mockImplementation(() => {})
+  Object.assign(h.topicMentors, {
+    [TOPIC_A]: [MENTOR_A],
+    [TOPIC_B]: [MENTOR_B],
+    [TOPIC_SHARED]: [MENTOR_A, MENTOR_B],
+  })
+  process.env.AUTH_SECRET = "test-secret-with-enough-length-32"
+  process.env.SMTP_HOST = "smtp.test.com"
+  process.env.SMTP_USER = "user@test.com"
+  process.env.SMTP_PASS = "password123"
+  fake.reset()
+  fake.seed(mentoringSlots, [
+    { id: SLOT_A, mentorId: MENTOR_A },
+    { id: SLOT_B, mentorId: MENTOR_B },
+  ])
+  fake.seed(profiles, [
+    { id: MENTOR_A, role: "mentor", email: "mentor@test.com", fullName: "Mentor" },
+  ])
+})
+
+describe("POST /api/booking/draft", () => {
   it.each(["name", "email", "whatsapp", "day", "time", "topic", "originCategory"])(
     "returns 400 when %s is missing",
     async (field) => {
       const body: Record<string, unknown> = { ...validBody }
       delete body[field]
-      const res = await POST(makeRequest(body))
-      expect(res.status).toBe(400)
-      expect(mocks.insertValues).not.toHaveBeenCalled()
+      expect((await saveDraft(body)).status).toBe(400)
+      expect(drafts()).toHaveLength(0)
     },
   )
 
-  it("returns 400 when the slot belongs to another mentor", async () => {
-    const res = await POST(
-      makeRequest({ ...validBody, mentorId: MENTOR_A, slotId: SLOT_B, topicId: TOPIC_A }),
-    )
+  it.each([
+    ["slot of another mentor", { slotId: SLOT_B }, /Horario/],
+    ["topic of another mentor", { topicId: TOPIC_B }, /Tema/],
+    ["topic nobody offers", { topicId: TOPIC_NOBODY }, /nao esta mais disponivel/],
+    ["slot and topic of different mentors", { mentorId: undefined, topicId: TOPIC_B }, /Tema/],
+    ["unknown stage", { menteeStage: "senior" }, /./],
+    ["goal over 200 characters", { menteeGoal: "a".repeat(201) }, /200/],
+  ])("returns 400 for %s", async (_case, extra, message) => {
+    const res = await saveDraft({ ...validBody, ...choice, ...extra })
     expect(res.status).toBe(400)
-    expect((await res.json()).error).toMatch(/Horario/)
-    expect(mocks.insertValues).not.toHaveBeenCalled()
-  })
-
-  it("returns 400 when the topic belongs to another mentor", async () => {
-    const res = await POST(
-      makeRequest({ ...validBody, mentorId: MENTOR_A, slotId: SLOT_A, topicId: TOPIC_B }),
-    )
-    expect(res.status).toBe(400)
-    expect((await res.json()).error).toMatch(/Tema/)
-    expect(mocks.insertValues).not.toHaveBeenCalled()
-  })
-
-  it("accepts a topic offered by several mentors with any of them", async () => {
-    const res = await POST(
-      makeRequest({ ...validBody, mentorId: MENTOR_B, slotId: SLOT_B, topicId: TOPIC_SHARED }),
-    )
-    expect(res.status).toBe(200)
-    expect(mocks.insertValues).toHaveBeenCalledWith(
-      expect.objectContaining({ mentorId: MENTOR_B, topicId: TOPIC_SHARED }),
-    )
-  })
-
-  it("returns 400 when nobody offers the topic anymore", async () => {
-    const res = await POST(
-      makeRequest({ ...validBody, mentorId: MENTOR_A, slotId: SLOT_A, topicId: TOPIC_NOBODY }),
-    )
-    expect(res.status).toBe(400)
-    expect((await res.json()).error).toMatch(/nao esta mais disponivel/)
-    expect(mocks.insertValues).not.toHaveBeenCalled()
-  })
-
-  it("returns 400 when slot and topic belong to different mentors without mentorId", async () => {
-    const res = await POST(makeRequest({ ...validBody, slotId: SLOT_A, topicId: TOPIC_B }))
-    expect(res.status).toBe(400)
-  })
-
-  it("saves the booking for the chosen mentor", async () => {
-    const res = await POST(
-      makeRequest({
-        ...validBody,
-        mentorId: MENTOR_B,
-        slotId: SLOT_B,
-        topicId: TOPIC_B,
-        sessionDate: "2026-04-10",
-      }),
-    )
-    expect(res.status).toBe(200)
-    const { success, materialsToken } = await res.json()
-    expect(success).toBe(true)
-    // O token autoriza o envio de materiais só desta mentoria e deste perfil.
-    expect(await verifyBookingMaterialsToken(materialsToken)).toEqual({
-      profileId: "mentee-1",
-      bookingId: "booking-1",
-    })
-    expect(hasBookingConflict).toHaveBeenCalledWith(
-      expect.objectContaining({ mentorId: MENTOR_B, sessionDate: "2026-04-10" }),
-    )
-    expect(mocks.insertValues).toHaveBeenCalledWith(
-      expect.objectContaining({
-        mentorId: MENTOR_B,
-        menteeId: "mentee-1",
-        guestName: "Maria Teste",
-        guestEmail: "maria@test.com",
-        slotId: SLOT_B,
-        topicId: TOPIC_B,
-        sessionDate: "2026-04-10",
-        startTime: "20:00:00",
-        status: "pending",
-      }),
-    )
-  })
-
-  it("saves stage and goal and sends them to the mentor", async () => {
-    const res = await POST(
-      makeRequest({ ...validBody, menteeStage: "buscando", menteeGoal: "Treinar entrevista" }),
-    )
-    expect(res.status).toBe(200)
-    expect(mocks.insertValues).toHaveBeenCalledWith(
-      expect.objectContaining({ menteeStage: "buscando", menteeGoal: "Treinar entrevista" }),
-    )
-    const html = mocks.sendMail.mock.calls[0][0].html
-    expect(html).toContain("Buscando oportunidade")
-    expect(html).toContain("Treinar entrevista")
+    expect((await res.json()).error).toMatch(message)
+    expect(drafts()).toHaveLength(0)
   })
 
   it.each([
-    ["an unknown stage", { menteeStage: "senior" }],
-    ["a goal over 200 characters", { menteeGoal: "a".repeat(201) }],
-  ])("returns 400 for %s", async (_case, extra) => {
-    const res = await POST(makeRequest({ ...validBody, ...extra }))
+    ["the chosen mentor", { mentorId: MENTOR_B, slotId: SLOT_B, topicId: TOPIC_SHARED }, MENTOR_B],
+    ["the slot's mentor", { slotId: SLOT_B }, MENTOR_B],
+    ["the default mentor", {}, DEFAULT_MENTOR],
+  ])("uses %s", async (_case, extra, mentorId) => {
+    expect((await saveDraft({ ...validBody, ...extra })).status).toBe(200)
+    expect(drafts()[0].mentorId).toBe(mentorId)
+  })
+
+  it("reserva o horário por 24h só para quem começou", async () => {
+    const before = Date.now()
+    const { token } = await (await saveDraft({ ...validBody, ...choice })).json()
+    const hold = (drafts()[0].holdUntil as Date).getTime()
+    expect(hold - before).toBeGreaterThanOrEqual(24 * HOUR)
+    expect(hold - before).toBeLessThan(24 * HOUR + 60_000)
+
+    const other = { ...validBody, ...choice, email: "joao@test.com" }
+    const blocked = await saveDraft(other)
+    expect(blocked.status).toBe(409)
+    expect((await blocked.json()).code).toBe("slot_taken")
+    expect((await saveDraft({ ...validBody, ...choice }, token)).status).toBe(200)
+
+    drafts()[0].holdUntil = new Date(Date.now() - 1000)
+    expect((await saveDraft(other)).status).toBe(200)
+  })
+
+  it("salvar de novo o mesmo horário não renova a reserva", async () => {
+    const { token } = await (await saveDraft({ ...validBody, ...choice })).json()
+    const hold = new Date(Date.now() + HOUR)
+    drafts()[0].holdUntil = hold
+
+    await saveDraft({ ...validBody, ...choice, menteeGoal: "Mudei" }, token)
+
+    expect(drafts()).toHaveLength(1)
+    expect(drafts()[0].holdUntil).toEqual(hold)
+  })
+
+  it("sem o token, não altera o rascunho que já existe para o e-mail", async () => {
+    await saveDraft({ ...validBody, ...choice, menteeGoal: "Original" })
+    await saveDraft({ ...validBody, ...choice, menteeGoal: "Outra pessoa" })
+
+    expect(drafts()).toHaveLength(2)
+    expect(drafts()[0].answers).toMatchObject({ menteeGoal: "Original" })
+    // Só o mais recente segura horário.
+    expect(drafts()[0].holdUntil).toBeNull()
+  })
+
+  it("descartar apaga o rascunho e exige o token", async () => {
+    const { token } = await (await saveDraft({ ...validBody, ...choice })).json()
+    expect((await call(draftDELETE)).status).toBe(401)
+    expect(drafts()).toHaveLength(1)
+    expect((await call(draftDELETE, token)).status).toBe(200)
+    expect(drafts()).toHaveLength(0)
+  })
+})
+
+describe("POST /api/booking", () => {
+  it.each([
+    ["currículo", { resumeId: null }],
+    ["LinkedIn", { linkedinUrl: null }],
+  ])("não envia sem %s", async (name, missing) => {
+    const token = await readyDraft()
+    Object.assign(drafts()[0], missing)
+
+    const res = await call(submitPOST, token)
+
     expect(res.status).toBe(400)
-    expect(mocks.insertValues).not.toHaveBeenCalled()
+    expect(await res.json()).toMatchObject({
+      code: "materials",
+      error: expect.stringContaining(name),
+    })
+    expect(created()).toHaveLength(0)
+    expect(h.sendMail).not.toHaveBeenCalled()
   })
 
-  it("derives the mentor from the slot when mentorId is missing", async () => {
-    const res = await POST(makeRequest({ ...validBody, slotId: SLOT_B }))
-    expect(res.status).toBe(200)
-    expect(mocks.insertValues).toHaveBeenCalledWith(
-      expect.objectContaining({ mentorId: MENTOR_B, slotId: SLOT_B }),
+  it("cria a mentoria, avisa o mentor e consome o rascunho", async () => {
+    const token = await readyDraft({
+      ...validBody,
+      ...choice,
+      menteeStage: "buscando",
+      menteeGoal: "Treinar entrevista",
+    })
+
+    expect((await call(submitPOST, token)).status).toBe(200)
+
+    expect(created()).toHaveLength(1)
+    expect(created()[0]).toMatchObject({
+      mentorId: MENTOR_A,
+      guestName: "Maria Teste",
+      guestEmail: "maria@test.com",
+      slotId: SLOT_A,
+      topicId: TOPIC_A,
+      sessionDate: "2099-04-10",
+      startTime: "20:00:00",
+      status: "pending",
+      menteeStage: "buscando",
+      menteeGoal: "Treinar entrevista",
+      resumeId: "cv-1",
+      linkedinUrl: "https://www.linkedin.com/in/maria",
+      requestedAt: expect.any(Date),
+    })
+    expect(h.sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "mentor@test.com", replyTo: "maria@test.com" }),
     )
+    const { html } = h.sendMail.mock.calls[0][0]
+    expect(html).toContain("Buscando oportunidade")
+    expect(html).toContain("Treinar entrevista")
+
+    // Clique repetido não cria outra.
+    expect((await call(submitPOST, token)).status).toBe(401)
+    expect(created()).toHaveLength(1)
   })
 
-  it("falls back to the default mentor without mentorId and slot", async () => {
-    const res = await POST(makeRequest(validBody))
-    expect(res.status).toBe(200)
-    expect(mocks.insertValues).toHaveBeenCalledWith(
-      expect.objectContaining({ mentorId: DEFAULT_MENTOR }),
-    )
-  })
+  it("devolve 409 e mantém o rascunho se o horário foi ocupado", async () => {
+    const token = await readyDraft()
+    fake.seed(bookings, [
+      {
+        id: "outra",
+        menteeId: "joao",
+        mentorId: MENTOR_A,
+        sessionDate: "2099-04-10",
+        startTime: "20:00:00",
+        status: "scheduled",
+        bookingType: "free",
+      },
+    ])
 
-  it("returns 409 when the time is already taken", async () => {
-    vi.mocked(hasBookingConflict).mockResolvedValueOnce(true)
-    const res = await POST(makeRequest({ ...validBody, mentorId: MENTOR_A, slotId: SLOT_A }))
+    const res = await call(submitPOST, token)
+
     expect(res.status).toBe(409)
-  })
-
-  it("sends the notification email to the mentor", async () => {
-    await POST(makeRequest({ ...validBody, mentorId: MENTOR_A, slotId: SLOT_A }))
-    expect(mocks.sendMail).toHaveBeenCalledWith(
-      expect.objectContaining({
-        to: "mentor@test.com",
-        replyTo: "maria@test.com",
-      }),
-    )
+    expect((await res.json()).code).toBe("slot_taken")
+    expect(drafts()).toHaveLength(1)
   })
 
   it("still succeeds when SMTP is not configured", async () => {
     delete process.env.SMTP_HOST
-    const res = await POST(makeRequest(validBody))
-    expect(res.status).toBe(200)
-    expect(mocks.sendMail).not.toHaveBeenCalled()
+    expect((await call(submitPOST, await readyDraft())).status).toBe(200)
+    expect(h.sendMail).not.toHaveBeenCalled()
+  })
+
+  it("repetir o tema cancela a solicitação anterior, que continua contando no limite", async () => {
+    await call(submitPOST, await readyDraft())
+    created()[0].googleEventId = "evento-1"
+
+    await call(submitPOST, await readyDraft({ ...validBody, ...choice, time: "21:00" }))
+
+    expect(created().map((row) => row.status)).toEqual(["cancelled", "pending"])
+    expect(h.deleteCalendarEvent).toHaveBeenCalledWith({ mentorId: MENTOR_A, eventId: "evento-1" })
+
+    await call(submitPOST, await readyDraft({ ...validBody, ...choice, time: "22:00" }))
+    const fourth = await saveDraft({ ...validBody, ...choice, time: "19:00" })
+    expect(fourth.status).toBe(403)
+    expect(await fourth.json()).toMatchObject({
+      code: "limit",
+      error: expect.stringContaining("a partir de 01/"),
+    })
   })
 })

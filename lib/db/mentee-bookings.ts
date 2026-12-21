@@ -1,4 +1,5 @@
 import { and, desc, eq, or, sql } from "drizzle-orm"
+import { listNotesForMentee } from "@/lib/db/booking-notes"
 import { bookings, db, mentoringTopics, profiles } from "@/lib/db"
 
 export interface MenteeBookingItem {
@@ -28,6 +29,11 @@ export interface MenteeBookingItem {
   taskCount: number
   taskCompletedCount: number
   attachmentCount: number
+}
+
+export interface MenteeBookingDetail extends MenteeBookingItem {
+  /** Registros do mentor visíveis ao mentorado, liberados quando a sessão é concluída */
+  mentorNotes: { id: string; tagLabel: string; content: string }[]
 }
 
 // Via to_jsonb p/ não quebrar caso a migração de triagem ainda não tenha rodado.
@@ -65,8 +71,8 @@ export async function getMenteeBookingsByEmail(
       mentorshipChecklist: bookings.mentorshipChecklist,
       ...preparationSelect,
       createdAt: bookings.createdAt,
-      taskCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id}), 0)`,
-      taskCompletedCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id} AND bt.completed = true), 0)`,
+      taskCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id} AND bt.assignee = 'mentee'), 0)`,
+      taskCompletedCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id} AND bt.assignee = 'mentee' AND bt.completed = true), 0)`,
       attachmentCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_attachments ba WHERE ba.booking_id = ${bookings.id}), 0)`,
     })
     .from(bookings)
@@ -84,6 +90,7 @@ export async function getMenteeBookingsByEmail(
           sql`${bookings.menteeStrengths} IS NOT NULL AND ${bookings.menteeStrengths} <> ''`,
           sql`${bookings.menteeGrowthAreas} IS NOT NULL AND ${bookings.menteeGrowthAreas} <> ''`,
           sql`${bookings.adminNotes} IS NOT NULL AND ${bookings.adminNotes} <> ''`,
+          sql`EXISTS (SELECT 1 FROM booking_notes bn WHERE bn.booking_id = ${bookings.id} AND bn.is_private = false)`,
           sql`EXISTS (SELECT 1 FROM booking_attachments ba WHERE ba.booking_id = ${bookings.id})`,
         ),
       ),
@@ -118,8 +125,8 @@ export async function getAllMenteeBookingsByEmail(
       mentorshipChecklist: bookings.mentorshipChecklist,
       ...preparationSelect,
       createdAt: bookings.createdAt,
-      taskCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id}), 0)`,
-      taskCompletedCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id} AND bt.completed = true), 0)`,
+      taskCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id} AND bt.assignee = 'mentee'), 0)`,
+      taskCompletedCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id} AND bt.assignee = 'mentee' AND bt.completed = true), 0)`,
       attachmentCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_attachments ba WHERE ba.booking_id = ${bookings.id}), 0)`,
     })
     .from(bookings)
@@ -142,7 +149,7 @@ export async function getAllMenteeBookingsByEmail(
 export async function getMenteeBookingByIdForEmail(
   bookingId: string,
   email: string,
-): Promise<MenteeBookingItem | null> {
+): Promise<MenteeBookingDetail | null> {
   const normalized = email.trim().toLowerCase()
 
   const [row] = await db
@@ -165,8 +172,8 @@ export async function getMenteeBookingByIdForEmail(
       mentorshipChecklist: bookings.mentorshipChecklist,
       ...preparationSelect,
       createdAt: bookings.createdAt,
-      taskCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id}), 0)`,
-      taskCompletedCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id} AND bt.completed = true), 0)`,
+      taskCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id} AND bt.assignee = 'mentee'), 0)`,
+      taskCompletedCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_tasks bt WHERE bt.booking_id = ${bookings.id} AND bt.assignee = 'mentee' AND bt.completed = true), 0)`,
       attachmentCount: sql<number>`COALESCE((SELECT COUNT(*)::int FROM booking_attachments ba WHERE ba.booking_id = ${bookings.id}), 0)`,
     })
     .from(bookings)
@@ -183,5 +190,9 @@ export async function getMenteeBookingByIdForEmail(
     )
     .limit(1)
 
-  return row || null
+  if (!row) return null
+  return {
+    ...row,
+    mentorNotes: row.status === "completed" ? await listNotesForMentee(row.id) : [],
+  }
 }

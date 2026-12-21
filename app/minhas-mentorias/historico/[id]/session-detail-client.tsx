@@ -8,7 +8,7 @@ import {
   buildWhatsAppCorrectionLink,
   buildEmailCorrectionLink,
 } from "@/lib/mentor-contact"
-import type { MenteeBookingItem } from "@/lib/db/mentee-bookings"
+import type { MenteeBookingDetail } from "@/lib/db/mentee-bookings"
 import type { BookingStatus } from "@/lib/types/database"
 import { useState } from "react"
 import { ProfileAssets } from "@/components/minhas-mentorias/profile-assets"
@@ -23,7 +23,7 @@ import {
 
 interface Props {
   email: string
-  booking: MenteeBookingItem
+  booking: MenteeBookingDetail
 }
 
 export function SessionDetailClient({ email, booking }: Props) {

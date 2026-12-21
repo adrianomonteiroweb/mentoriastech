@@ -12,7 +12,7 @@ import {
   buildEmailCorrectionLink,
   buildWhatsAppCorrectionLink,
 } from "@/lib/mentor-contact"
-import type { MenteeBookingItem } from "@/lib/db/mentee-bookings"
+import type { MenteeBookingDetail } from "@/lib/db/mentee-bookings"
 
 const COLORS = {
   bg: "#0d1117",
@@ -152,6 +152,11 @@ interface SectionProps {
   content: string | null
 }
 
+/** Seções do formulário antigo: só aparecem quando preenchidas. */
+function LegacySection({ title, content }: SectionProps) {
+  return content?.trim() ? <Section title={title} content={content} /> : null
+}
+
 function Section({ title, content }: SectionProps) {
   return (
     <View wrap={false}>
@@ -166,7 +171,7 @@ function Section({ title, content }: SectionProps) {
 }
 
 interface MentorshipPDFProps {
-  booking: MenteeBookingItem
+  booking: MenteeBookingDetail
   menteeEmail: string
 }
 
@@ -232,11 +237,14 @@ export function MentorshipPDF({ booking, menteeEmail }: MentorshipPDFProps) {
           </Text>
         </View>
 
-        <Section title="Tópicos discutidos" content={booking.topicsDiscussed} />
-        <Section title="Pontos fortes identificados" content={booking.menteeStrengths} />
-        <Section title="Áreas para desenvolver" content={booking.menteeGrowthAreas} />
-        <Section title="Anotações gerais" content={booking.notes} />
-        <Section title="Anotações do mentor" content={booking.adminNotes} />
+        {booking.mentorNotes.map((note) => (
+          <Section key={note.id} title={note.tagLabel} content={note.content} />
+        ))}
+        <LegacySection title="Tópicos discutidos" content={booking.topicsDiscussed} />
+        <LegacySection title="Pontos fortes identificados" content={booking.menteeStrengths} />
+        <LegacySection title="Áreas para desenvolver" content={booking.menteeGrowthAreas} />
+        <LegacySection title="Anotações gerais" content={booking.notes} />
+        <LegacySection title="Anotações do mentor" content={booking.adminNotes} />
 
         <View style={styles.footer}>
           <Text style={styles.footerTitle}>Identificou algo a corrigir?</Text>

@@ -16,6 +16,7 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { DEFAULT_AD_WHATSAPP_MESSAGE } from "@/lib/ad-whatsapp";
+import type { BookingAnswers } from "@/lib/booking/answers-schema";
 import type {
   SimEvaluationResult,
   SimEvaluationRule,
@@ -289,6 +290,8 @@ export const bookings = pgTable("bookings", {
     (): AnyPgColumn => opportunityResumes.id,
     { onDelete: "set null" },
   ),
+  // Só quando o próprio mentorado solicita: é o que conta no limite mensal.
+  requestedAt: timestamp("requested_at", { withTimezone: true }),
   // Vincula o agendamento a uma fase de trilha (quando criado a partir de uma inscrição).
   trackEnrollmentPhaseId: uuid("track_enrollment_phase_id").references(
     (): AnyPgColumn => trackEnrollmentPhases.id,
@@ -368,6 +371,10 @@ export const bookingTasks = pgTable("booking_tasks", {
     .references(() => profiles.id),
   title: text("title").notNull(),
   completed: boolean("completed").notNull().default(false),
+  // Quem executa. Tarefas do mentor nunca aparecem para o mentorado.
+  assignee: text("assignee", { enum: ["mentee", "mentor"] })
+    .notNull()
+    .default("mentee"),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
@@ -404,6 +411,93 @@ export const bookingTaskItems = pgTable("booking_task_items", {
 });
 
 export type BookingTaskItem = typeof bookingTaskItems.$inferSelect;
+
+// -----------------------------------------------------------------------------
+// BOOKING_DRAFTS — solicitação ainda sem os materiais obrigatórios
+// Fora de `bookings` para não aparecer em agendas, estatísticas e bots.
+// Aplicadas por drizzle/manual/booking_followup.sql (assim como as duas seguintes).
+// -----------------------------------------------------------------------------
+export const bookingDrafts = pgTable(
+  "booking_drafts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    answers: jsonb("answers").$type<BookingAnswers>().notNull(),
+    mentorId: uuid("mentor_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    sessionDate: date("session_date"),
+    startTime: time("start_time"),
+    resumeId: uuid("resume_id").references(
+      (): AnyPgColumn => opportunityResumes.id,
+      { onDelete: "set null" },
+    ),
+    linkedinUrl: text("linkedin_url"),
+    githubUrl: text("github_url"),
+    portfolioUrl: text("portfolio_url"),
+    // Até quando o horário fica reservado para este rascunho.
+    holdUntil: timestamp("hold_until", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("idx_booking_drafts_profile").on(t.profileId),
+    index("idx_booking_drafts_hold").on(t.sessionDate, t.holdUntil),
+  ],
+);
+
+export type BookingDraft = typeof bookingDrafts.$inferSelect;
+
+// -----------------------------------------------------------------------------
+// BOOKING_NOTES — registros do Acompanhamento
+// -----------------------------------------------------------------------------
+export const bookingNotes = pgTable(
+  "booking_notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bookingId: uuid("booking_id")
+      .notNull()
+      .references(() => bookings.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id").references(() => profiles.id, {
+      onDelete: "set null",
+    }),
+    // Nome copiado no registro: editar as etiquetas não reescreve o histórico.
+    tagId: text("tag_id").notNull(),
+    tagLabel: text("tag_label").notNull(),
+    content: text("content").notNull(),
+    isPrivate: boolean("is_private").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("idx_booking_notes_booking").on(t.bookingId, t.createdAt)],
+);
+
+export type BookingNote = typeof bookingNotes.$inferSelect;
+
+// -----------------------------------------------------------------------------
+// MENTOR_SETTINGS — etiquetas e checklist de cada mentor (null = padrão)
+// -----------------------------------------------------------------------------
+export const mentorSettings = pgTable("mentor_settings", {
+  mentorId: uuid("mentor_id")
+    .primaryKey()
+    .references(() => profiles.id, { onDelete: "cascade" }),
+  noteTags: jsonb("note_tags").$type<{ id: string; label: string }[]>(),
+  checklist: jsonb("checklist").$type<{ id: string; label: string }[]>(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
 
 // -----------------------------------------------------------------------------
 // PAYMENTS — pagamentos

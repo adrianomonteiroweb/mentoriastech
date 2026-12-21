@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { ReviewStep } from "@/components/booking/steps/review-step"
 import { initialBookingState } from "@/lib/types/booking"
 
-const stepIndexes = { topic: 1, stage: 2, datetime: 3, contact: 4 }
+const stepIndexes = { topic: 1, stage: 2, datetime: 3, contact: 4, materials: 5 }
 
 describe("ReviewStep — free booking", () => {
   const freeState = {
@@ -27,6 +27,7 @@ describe("ReviewStep — free booking", () => {
         state={freeState}
         onGoToStep={vi.fn()}
         onSubmit={vi.fn()}
+        materialsLabel="curriculo.pdf e LinkedIn"
         stepIndexes={stepIndexes}
       />,
     )
@@ -44,6 +45,7 @@ describe("ReviewStep — free booking", () => {
         state={freeState}
         onGoToStep={vi.fn()}
         onSubmit={vi.fn()}
+        materialsLabel="curriculo.pdf e LinkedIn"
         stepIndexes={stepIndexes}
       />,
     )
@@ -59,6 +61,7 @@ describe("ReviewStep — free booking", () => {
         state={freeState}
         onGoToStep={vi.fn()}
         onSubmit={onSubmit}
+        materialsLabel="curriculo.pdf e LinkedIn"
         stepIndexes={stepIndexes}
       />,
     )
@@ -75,6 +78,7 @@ describe("ReviewStep — free booking", () => {
         state={freeState}
         onGoToStep={onGoToStep}
         onSubmit={vi.fn()}
+        materialsLabel="curriculo.pdf e LinkedIn"
         stepIndexes={stepIndexes}
       />,
     )
@@ -98,6 +102,7 @@ describe("ReviewStep — free booking", () => {
         state={errorState}
         onGoToStep={vi.fn()}
         onSubmit={vi.fn()}
+        materialsLabel="curriculo.pdf e LinkedIn"
         stepIndexes={stepIndexes}
       />,
     )
@@ -125,6 +130,7 @@ describe("ReviewStep — paid booking", () => {
         state={paidState}
         onGoToStep={vi.fn()}
         onSubmit={vi.fn()}
+        materialsLabel="curriculo.pdf e LinkedIn"
         stepIndexes={stepIndexes}
       />,
     )
@@ -140,6 +146,7 @@ describe("ReviewStep — paid booking", () => {
         state={paidState}
         onGoToStep={vi.fn()}
         onSubmit={onSubmit}
+        materialsLabel="curriculo.pdf e LinkedIn"
         stepIndexes={stepIndexes}
       />,
     )
@@ -155,6 +162,7 @@ describe("ReviewStep — paid booking", () => {
         state={stateWithNotes}
         onGoToStep={vi.fn()}
         onSubmit={vi.fn()}
+        materialsLabel="curriculo.pdf e LinkedIn"
         stepIndexes={stepIndexes}
       />,
     )

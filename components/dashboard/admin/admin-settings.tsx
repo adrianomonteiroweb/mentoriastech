@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Loader2, Plus, Save, Trash2 } from "lucide-react"
+import { FollowUpSettings } from "@/components/dashboard/admin/follow-up-settings"
 import { GoogleCalendarSettings } from "@/components/dashboard/admin/google-calendar-settings"
 import { JobsBotTokenSettings } from "@/components/dashboard/admin/jobs-bot-token-settings"
 import { BookingsBotTokenSettings } from "@/components/dashboard/admin/bookings-bot-token-settings"
@@ -184,15 +185,20 @@ export function AdminSettings() {
       <div className="flex flex-col gap-6 p-4 md:p-6 max-w-2xl">
         <GoogleCalendarSettings />
 
+        <FollowUpSettings />
+
         <JobsBotTokenSettings />
 
         <BookingsBotTokenSettings />
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Configuracoes de mentoria</CardTitle>
+            <CardTitle className="text-sm">Checklist da plataforma</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
+            <p className="text-sm text-muted-foreground">
+              Usado por mentores que ainda não salvaram o próprio checklist.
+            </p>
             <div className="flex items-center justify-between gap-3">
               <Label className="text-sm font-medium">Checklist</Label>
               <Button type="button" size="sm" variant="outline" onClick={addChecklistItem}>

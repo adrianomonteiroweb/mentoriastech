@@ -11,7 +11,7 @@ describe("BookingStepper", () => {
       </BookingStepper>,
     )
 
-    expect(screen.getByText("Passo 1 de 6")).toBeInTheDocument()
+    expect(screen.getByText("Passo 1 de 7")).toBeInTheDocument()
     expect(screen.getByText("Foco")).toBeInTheDocument()
     expect(screen.getByText("Step content")).toBeInTheDocument()
   })
@@ -23,7 +23,7 @@ describe("BookingStepper", () => {
       </BookingStepper>,
     )
 
-    expect(screen.getByText("Passo 3 de 7")).toBeInTheDocument()
+    expect(screen.getByText("Passo 3 de 8")).toBeInTheDocument()
     expect(screen.getByText("Mentor")).toBeInTheDocument()
     expect(screen.getByText("Mentor content")).toBeInTheDocument()
   })

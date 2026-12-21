@@ -33,11 +33,13 @@ app/
   jobs/page.tsx               # curadoria de vagas público + PIX
   minhas-mentorias/
     page.tsx                  # Login do mentorado
+    solicitacao/[id]/page.tsx # Termina uma solicitação não enviada
     recuperar-senha/page.tsx  # Criar ou recuperar senha (envia link)
     redefinir-senha/page.tsx  # Definir a nova senha
   api/
-    booking/route.ts          # POST booking (email + DB)
-    booking/materials/route.ts # POST materiais de preparação (perfil do e-mail)
+    booking/route.ts          # POST envio final da solicitação gratuita (token do rascunho)
+    booking/draft/route.ts    # POST cria/atualiza rascunho (reserva 24h), DELETE descarta
+    booking/draft/materials/route.ts # POST currículo e links do rascunho
     minhas-mentorias/login/route.ts           # POST login do mentorado (e-mail e senha)
     minhas-mentorias/forgot-password/route.ts # POST link para criar/redefinir senha
     minhas-mentorias/reset-password/route.ts  # POST grava a nova senha
@@ -59,6 +61,9 @@ app/
       topics/[id]/selection/route.ts # PUT mentor marca os temas que atende
       bookings/route.ts       # GET bookings com filtros
       bookings/[id]/route.ts  # PUT status (+ Google Calendar)
+      bookings/[id]/follow-up/route.ts # GET tudo do Acompanhamento
+      bookings/[id]/notes/    # POST registro, PUT/DELETE [noteId]
+      mentor-settings/route.ts # GET/PUT etiquetas e checklist do próprio mentor
       jobs/[id]/route.ts      # PUT aprovar/rejeitar vaga
       settings/route.ts       # GET/PUT configurações
       mentees/route.ts        # GET mentorados
@@ -105,10 +110,15 @@ components/
     dashboard-header.tsx      # Header com título
     profile-form.tsx          # Form de perfil (compartilhado)
     admin/                    # Componentes admin (stats, tables, forms)
+      follow-up/              # Acompanhamento da mentoria (histórico, checklist, tarefas, materiais)
     mentee/                   # Componentes mentee (booking history, paid form)
     hr/                       # Componentes HR (job form)
 lib/
   utils.ts                    # cn() utility
+  booking/request-limit.ts    # Limite de solicitações gratuitas
+  booking/drafts.ts           # Rascunho, reserva do horário e envio da solicitação
+  offline/booking-draft-store.ts # Rascunho no aparelho (IndexedDB)
+  follow-up/                  # Etiquetas, registros e tipos do Acompanhamento
   booking/topic-catalog.ts    # Carga inicial dos temas, rotas da triagem e momentos
   whatsapp.ts                 # Formatação de número WhatsApp
   google-calendar.ts          # Google Calendar API (OAuth2, criar/deletar evento)

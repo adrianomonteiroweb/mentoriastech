@@ -99,7 +99,13 @@ export function NextSessionCard({
   )
 }
 
-export function NoUpcomingSession() {
+interface NoUpcomingSessionProps {
+  limitMessage: string
+  /** Com uma solicitação em aberto, a ação é continuá-la, não começar outra */
+  hasDraft: boolean
+}
+
+export function NoUpcomingSession({ limitMessage, hasDraft }: NoUpcomingSessionProps) {
   return (
     <section aria-label="Nenhuma sessão agendada">
       <h2 className="text-base font-semibold text-muted-foreground mb-2">
@@ -111,12 +117,18 @@ export function NoUpcomingSession() {
           <p className="text-base text-muted-foreground">
             Nenhuma mentoria agendada no momento.
           </p>
-          <a
-            href="/#booking"
-            className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 min-h-[48px] text-base font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
-          >
-            Agendar mentoria
-          </a>
+          {limitMessage ? (
+            <p className="max-w-sm text-sm font-medium text-foreground">{limitMessage}</p>
+          ) : (
+            !hasDraft && (
+              <a
+                href="/#booking"
+                className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 min-h-[48px] text-base font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                Agendar mentoria
+              </a>
+            )
+          )}
         </CardContent>
       </Card>
     </section>

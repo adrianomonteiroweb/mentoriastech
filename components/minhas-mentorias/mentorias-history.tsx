@@ -1,6 +1,7 @@
 "use client"
 
 import { AlertTriangle } from "lucide-react"
+import { DraftRequestCard, type DraftRequest } from "@/components/minhas-mentorias/draft-request-card"
 import { MentoriasShell } from "@/components/minhas-mentorias/layout/mentorias-shell"
 import { NextSessionCard, NoUpcomingSession } from "@/components/minhas-mentorias/next-session-card"
 import { PendingTasksSummary } from "@/components/minhas-mentorias/pending-tasks-summary"
@@ -11,6 +12,9 @@ import type { BookingStatus } from "@/lib/types/database"
 interface Props {
   email: string
   bookings: MenteeBookingItem[]
+  draft: DraftRequest | null
+  /** Por que ainda não pode solicitar outra mentoria; vazio quando pode */
+  limitMessage: string
 }
 
 function isUpcoming(b: MenteeBookingItem): boolean {
@@ -44,7 +48,7 @@ function formatMonthLabel(key: string): string {
   return `${months[parseInt(m, 10) - 1]} ${y}`
 }
 
-export function MentoriasHistory({ email, bookings }: Props) {
+export function MentoriasHistory({ email, bookings, draft, limitMessage }: Props) {
   const nextSession = bookings.find(isUpcoming)
   const pastBookings = bookings.filter((b) => b !== nextSession)
   const monthGroups = groupByMonth(pastBookings)
@@ -55,6 +59,8 @@ export function MentoriasHistory({ email, bookings }: Props) {
   return (
     <MentoriasShell email={email}>
       <div className="mx-auto max-w-2xl px-4 py-6 flex flex-col gap-6">
+        {draft && <DraftRequestCard draft={draft} />}
+
         {nextSession ? (
           <NextSessionCard
             id={nextSession.id}
@@ -66,7 +72,7 @@ export function MentoriasHistory({ email, bookings }: Props) {
             bookingType={nextSession.bookingType}
           />
         ) : (
-          <NoUpcomingSession />
+          <NoUpcomingSession limitMessage={limitMessage} hasDraft={Boolean(draft)} />
         )}
 
         <PendingTasksSummary

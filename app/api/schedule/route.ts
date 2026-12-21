@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
 import { and, asc, eq, gte, inArray, lte } from "drizzle-orm"
 import { bookings, db, mentoringSlotExceptions, mentoringSlots, profiles } from "@/lib/db"
+import { readBookingDraftToken } from "@/lib/auth/booking-draft-token"
+import { listDraftHolds } from "@/lib/db/booking-conflicts"
 import { listOfferedTopics } from "@/lib/db/topics"
 import { expandRRuleDates } from "@/lib/rrule-utils"
 
@@ -94,6 +96,9 @@ export async function GET(request: Request) {
         ),
       )
 
+    // Rascunhos reservam o horário por 24h; o dono do rascunho ainda vê o seu.
+    const holds = await listDraftHolds(mondayStr, await readBookingDraftToken(request))
+
     const topicNames = Object.fromEntries(topics.map((topic) => [topic.id, topic.name]))
     const menteeIds = Array.from(
       new Set(bookingRows.map((booking) => booking.menteeId).filter(Boolean)),
@@ -118,7 +123,21 @@ export async function GET(request: Request) {
     function getSlotBookings(dateStr: string, startTime: string, slotMentorId: string) {
       const normalizedStartTime = normalizeTime(startTime)
 
-      return bookingRows
+      const held = holds
+        .filter(
+          (hold) =>
+            hold.sessionDate === dateStr &&
+            normalizeTime(hold.startTime) === normalizedStartTime &&
+            hold.mentorId === slotMentorId,
+        )
+        .map((hold) => ({
+          id: `hold-${hold.mentorId}-${dateStr}-${normalizedStartTime}`,
+          topic: "Horário reservado",
+          firstName: "Reserva temporária",
+          status: "pending" as const,
+        }))
+
+      const booked = bookingRows
         .filter(
           (booking) =>
             booking.sessionDate === dateStr &&
@@ -133,6 +152,8 @@ export async function GET(request: Request) {
             : booking.guestName?.split(" ")[0] || "Visitante",
           status: booking.status,
         }))
+
+      return [...booked, ...held]
     }
 
     const freeSlots = slots.filter((slot) => !slot.rrule && slot.dayOfWeek !== null)

@@ -262,6 +262,7 @@ export async function POST(request: Request) {
         sessionDate: data.sessionDate,
         startTime: normalizedTime,
         mentorId: mentorship.mentorId,
+        respectHolds: true,
       })
     ) {
       return NextResponse.json(

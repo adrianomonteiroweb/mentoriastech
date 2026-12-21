@@ -124,7 +124,14 @@ export async function PUT(
       ? normalizeBookingTime(parsed.data.start_time)
       : row.booking.startTime
 
+    // Só o que muda a agenda disputa horário: checklist e perfil salvam sempre.
+    const changesSchedule =
+      parsed.data.status !== undefined ||
+      parsed.data.session_date !== undefined ||
+      parsed.data.start_time !== undefined
+
     if (
+      changesSchedule &&
       shouldBlockStatus(nextStatus) &&
       (await hasBookingConflict({
         sessionDate: nextSessionDate,

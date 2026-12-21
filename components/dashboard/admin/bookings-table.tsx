@@ -42,10 +42,10 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PhoneNumberInput } from "@/components/ui/phone-number-input"
-import { Check, ClipboardCheck, Copy, ExternalLink, Loader2, MessageCircle, MessageSquareText, Pencil, Trash2, Users } from "lucide-react"
+import { Check, ClipboardCheck, Copy, ExternalLink, Loader2, MessageCircle, MessageSquareText, NotebookPen, Pencil, Trash2, Users } from "lucide-react"
 import { formatWhatsAppNumber } from "@/lib/whatsapp"
 import type { BookingWithRelations, BookingStatus, MentoringTopic, OriginCategory } from "@/lib/types/database"
-import { CompleteBookingDialog } from "@/components/dashboard/admin/complete-booking-dialog"
+import { FollowUpDialog } from "@/components/dashboard/admin/follow-up/follow-up-dialog"
 import { BookingPreparation } from "@/components/dashboard/admin/booking-preparation"
 import { useMentorFilter } from "@/components/dashboard/admin/mentor-filter"
 
@@ -153,7 +153,8 @@ function buildConfirmationMessage(
     msg += `\n\n🔗 Link da reunião: ${booking.google_meet_url}`
   }
 
-  if (topic.toLowerCase().includes("busca de oportunidade")) {
+  // Quem solicita pelo site já envia currículo e LinkedIn.
+  if (topic.toLowerCase().includes("busca de oportunidade") && !booking.resume_id) {
     msg += "\n\n📄 Assim que possível, envie seu currículo e link do LinkedIn."
   }
 
@@ -171,6 +172,11 @@ const STATUS_ACTION_TEXT: Partial<Record<BookingStatus, { loading: string; succe
 
 const CALENDAR_WARNING_FALLBACK =
   "O evento não foi criado no Google Calendar. Verifique a conexão em Configurações."
+
+/** O Acompanhamento guarda registros do mentorado: precisa de um cadastro. */
+function canFollowUp(booking: BookingWithRelations) {
+  return Boolean(booking.mentee_id) && booking.status !== "cancelled"
+}
 
 async function copyText(text: string) {
   if (navigator.clipboard?.writeText) {
@@ -195,7 +201,7 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
   const [filter, setFilter] = useState<string>("all")
   const { mentorId: filterMentorId, buildUrl } = useMentorFilter()
   const [editingBooking, setEditingBooking] = useState<BookingWithRelations | null>(null)
-  const [completingBooking, setCompletingBooking] = useState<BookingWithRelations | null>(null)
+  const [followUpId, setFollowUpId] = useState<string | null>(null)
   const [selectedBooking, setSelectedBooking] = useState<BookingWithRelations | null>(null)
   const [copiedBookingId, setCopiedBookingId] = useState<string | null>(null)
   const [copiedConfirmationId, setCopiedConfirmationId] = useState<string | null>(null)
@@ -335,9 +341,9 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
     })
   }
 
-  function openCompleteBooking(booking: BookingWithRelations) {
+  function openFollowUp(booking: BookingWithRelations) {
     setSelectedBooking(null)
-    setCompletingBooking(booking)
+    setFollowUpId(booking.id)
   }
 
   async function saveBooking(e: React.FormEvent) {
@@ -727,11 +733,11 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                             <span className="xl:hidden">Ag.</span>
                           </Button>
                         )}
-                        {b.status === "scheduled" && (
-                          <Button size="sm" variant="outline" className="text-xs h-7" title="Concluir"
-                            onClick={() => openCompleteBooking(b)}>
-                            <span className="hidden xl:inline">Concluir</span>
-                            <span className="xl:hidden">OK</span>
+                        {canFollowUp(b) && (
+                          <Button size="sm" variant="outline" className="text-xs h-7" title="Acompanhamento"
+                            onClick={() => openFollowUp(b)}>
+                            <NotebookPen className="h-3 w-3 mr-1" />
+                            Acompanhamento
                           </Button>
                         )}
                         {b.google_meet_url && (
@@ -806,12 +812,14 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
         </Table>
       </div>
 
-      <CompleteBookingDialog
-        booking={completingBooking}
-        open={!!completingBooking}
-        onClose={() => setCompletingBooking(null)}
+      <FollowUpDialog
+        bookingId={followUpId}
+        onClose={() => {
+          setFollowUpId(null)
+          loadBookings({ silent: true })
+        }}
         onCompleted={() => {
-          setCompletingBooking(null)
+          setFollowUpId(null)
           toast.success("Mentoria concluída")
           loadBookings({ silent: true })
         }}
@@ -894,6 +902,12 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                 <BookingPreparation booking={selectedBooking} />
 
                 <div className="grid gap-2">
+                  {canFollowUp(selectedBooking) && (
+                    <Button className="min-h-11 justify-start" onClick={() => openFollowUp(selectedBooking)}>
+                      <NotebookPen className="h-4 w-4" />
+                      Acompanhamento
+                    </Button>
+                  )}
                   {selectedBooking.status === "pending" && selectedBooking.booking_type === "paid" && (
                     <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking, "confirmed")}>
                       <Check className="h-4 w-4" />
@@ -914,11 +928,6 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                   {(selectedBooking.status === "paid" || (selectedBooking.status === "confirmed" && selectedBooking.booking_type === "free")) && (
                     <Button variant="outline" className="justify-start" onClick={() => updateStatus(selectedBooking, "scheduled")}>
                       Agendar
-                    </Button>
-                  )}
-                  {selectedBooking.status === "scheduled" && (
-                    <Button variant="outline" className="justify-start" onClick={() => openCompleteBooking(selectedBooking)}>
-                      Concluir
                     </Button>
                   )}
                   {selectedBooking.google_meet_url && (

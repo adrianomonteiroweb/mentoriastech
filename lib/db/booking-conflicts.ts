@@ -1,5 +1,5 @@
-import { and, eq, inArray, ne } from "drizzle-orm"
-import { bookings, db } from "@/lib/db"
+import { and, eq, gt, gte, inArray, ne } from "drizzle-orm"
+import { bookingDrafts, bookings, db } from "@/lib/db"
 
 const BLOCKING_STATUSES = ["pending", "confirmed", "payment_pending", "paid", "scheduled"] as const
 
@@ -12,6 +12,13 @@ export async function hasBookingConflict(params: {
   startTime?: string | null
   mentorId?: string | null
   excludeBookingId?: string
+  /**
+   * Considera também horários reservados por rascunhos. Só nos pedidos de
+   * mentorados: o mentor pode usar um horário que ainda é só um rascunho.
+   */
+  respectHolds?: boolean
+  /** Reservas deste perfil não bloqueiam (é quem está solicitando). */
+  holderProfileId?: string
 }) {
   if (!params.sessionDate || !params.startTime) return false
 
@@ -35,5 +42,34 @@ export async function hasBookingConflict(params: {
     .where(and(...filters))
     .limit(1)
 
-  return Boolean(existing)
+  if (existing || !params.respectHolds) return Boolean(existing)
+
+  const holdFilters = [
+    eq(bookingDrafts.sessionDate, params.sessionDate),
+    eq(bookingDrafts.startTime, normalizeBookingTime(params.startTime)),
+    gt(bookingDrafts.holdUntil, new Date()),
+  ]
+  if (params.mentorId) holdFilters.push(eq(bookingDrafts.mentorId, params.mentorId))
+
+  const holds = await db
+    .select({ profileId: bookingDrafts.profileId })
+    .from(bookingDrafts)
+    .where(and(...holdFilters))
+
+  return holds.some((hold) => hold.profileId !== params.holderProfileId)
+}
+
+/** Horários reservados por rascunhos a partir de `fromDate`, para tirar da agenda. */
+export async function listDraftHolds(fromDate: string, excludeDraftId?: string | null) {
+  const holds = await db
+    .select({
+      id: bookingDrafts.id,
+      mentorId: bookingDrafts.mentorId,
+      sessionDate: bookingDrafts.sessionDate,
+      startTime: bookingDrafts.startTime,
+    })
+    .from(bookingDrafts)
+    .where(and(gte(bookingDrafts.sessionDate, fromDate), gt(bookingDrafts.holdUntil, new Date())))
+
+  return holds.filter((hold) => hold.id !== excludeDraftId)
 }

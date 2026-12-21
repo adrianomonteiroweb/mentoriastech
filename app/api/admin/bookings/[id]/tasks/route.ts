@@ -13,6 +13,7 @@ interface RouteContext {
 const createSchema = z.object({
   title: z.string().min(1, "Titulo obrigatorio").max(500),
   sort_order: z.number().int().optional(),
+  assignee: z.enum(["mentee", "mentor"]).optional(),
 })
 
 export async function GET(_request: Request, context: RouteContext) {
@@ -60,6 +61,7 @@ export async function POST(request: Request, context: RouteContext) {
       menteeId: booking.menteeId,
       title: parsed.data.title,
       sortOrder: parsed.data.sort_order,
+      assignee: parsed.data.assignee,
     })
 
     return NextResponse.json({ data: task }, { status: 201 })

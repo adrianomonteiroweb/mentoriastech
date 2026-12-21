@@ -4,13 +4,21 @@ import { ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MenteeResumes } from "@/components/dashboard/admin/mentee-resumes"
 import { getStageLabel } from "@/lib/booking/topic-catalog"
+import { cn } from "@/lib/utils"
 import type { BookingWithRelations } from "@/lib/types/database"
 
 /**
  * O que o mentor precisa ler antes da conversa: respostas da triagem, links e
  * currículos. Sem link próprio na mentoria, usa o do perfil do mentorado.
  */
-export function BookingPreparation({ booking }: { booking: BookingWithRelations }) {
+export function BookingPreparation({
+  booking,
+  embedded = false,
+}: {
+  booking: BookingWithRelations
+  /** Dentro de uma seção que já tem título e moldura */
+  embedded?: boolean
+}) {
   const profile = booking.profiles
   const stage = getStageLabel(booking.mentee_stage)
   const links = [
@@ -20,8 +28,11 @@ export function BookingPreparation({ booking }: { booking: BookingWithRelations 
   ].filter((link) => link.href)
 
   return (
-    <section aria-label="Preparação" className="grid gap-3 rounded-lg border bg-muted/30 p-3 text-sm">
-      <h3 className="font-semibold">Preparação</h3>
+    <section
+      aria-label="Preparação"
+      className={cn("grid gap-3 text-sm", !embedded && "rounded-lg border bg-muted/30 p-3")}
+    >
+      {!embedded && <h3 className="font-semibold">Preparação</h3>}
 
       {stage && (
         <div className="grid gap-1">

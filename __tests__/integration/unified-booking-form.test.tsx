@@ -60,7 +60,12 @@ const mockPaid = [
   },
 ]
 
-let bookingResponse: { status: number; body: unknown } = { status: 200, body: { success: true } }
+const draftDetails = {
+  holdUntil: "2099-04-10T20:00:00.000Z",
+  materials: { resumeId: null, resumeName: "", linkedin: "", github: "", portfolio: "" },
+  savedResumes: [],
+}
+let draftResponse: { status: number; body: unknown }
 let topicsOk = true
 
 function mockFetch() {
@@ -74,13 +79,18 @@ function mockFetch() {
     if (urlStr.includes("/track")) return json({ ok: true })
     if (urlStr.includes("/api/paid-mentorships")) return json({ data: mockPaid })
     if (urlStr.includes("/api/auth/me")) return json({ user: null })
-    if (urlStr.includes("/api/booking"))
-      return json(bookingResponse.body, bookingResponse.status)
+    if (urlStr === "/api/booking/draft") return json(draftResponse.body, draftResponse.status)
+    if (urlStr === "/api/booking/draft/materials") return json({ missing: [], ...draftDetails })
+    if (urlStr === "/api/booking") return json({ success: true })
     return Promise.reject(new Error("Unknown URL: " + urlStr))
   }) as typeof fetch
 }
 
+import { pdfFile } from "../helpers/fake-db"
 import { UnifiedBookingForm } from "@/components/booking/unified-booking-form"
+
+// Percorrem o wizard inteiro.
+vi.setConfig({ testTimeout: 30_000 })
 
 async function clickNext(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: /Próximo/ }))
@@ -102,6 +112,12 @@ async function fillReturningContact(user: ReturnType<typeof userEvent.setup>) {
   await clickNext(user)
 }
 
+async function sendMaterials(user: ReturnType<typeof userEvent.setup>) {
+  await user.upload(await screen.findByLabelText(/Currículo/), pdfFile())
+  await user.type(screen.getByLabelText("LinkedIn"), "linkedin.com/in/maria")
+  await clickNext(user)
+}
+
 function bookingBody() {
   const call = vi
     .mocked(global.fetch)
@@ -112,7 +128,7 @@ function bookingBody() {
 describe("UnifiedBookingForm — mentor selection", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    bookingResponse = { status: 200, body: { success: true } }
+    draftResponse = { status: 200, body: { token: "token-123", ...draftDetails } }
     topicsOk = true
     mockFetch()
   })
@@ -127,7 +143,7 @@ describe("UnifiedBookingForm — mentor selection", () => {
     })
     expect(screen.getAllByRole("radio", { name: /Carreira em/i })).toHaveLength(1)
     expect(screen.getByText("2 mentores")).toBeInTheDocument()
-    expect(screen.getByText("Passo 2 de 6")).toBeInTheDocument()
+    expect(screen.getByText("Passo 2 de 7")).toBeInTheDocument()
   })
 
   it("adds the mentor step when the topic has more than one mentor", async () => {
@@ -137,7 +153,7 @@ describe("UnifiedBookingForm — mentor selection", () => {
 
     await user.click(await screen.findByRole("radio", { name: /Carreira em programação/ }))
 
-    expect(await screen.findByText("Passo 3 de 7")).toBeInTheDocument()
+    expect(await screen.findByText("Passo 3 de 8")).toBeInTheDocument()
     expect(screen.getByRole("radio", { name: "Ana Souza" })).toBeInTheDocument()
     expect(screen.getByRole("radio", { name: "Bruno Lima" })).toBeInTheDocument()
   })
@@ -152,15 +168,16 @@ describe("UnifiedBookingForm — mentor selection", () => {
 
     await answerStage(user)
 
-    expect(await screen.findByText("Passo 5 de 7")).toBeInTheDocument()
+    expect(await screen.findByText("Passo 5 de 8")).toBeInTheDocument()
     expect(screen.getByText("Sábado")).toBeInTheDocument()
     expect(screen.queryByText("Sexta")).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("radio", { name: /Sábado/ }))
     await clickNext(user)
     await fillReturningContact(user)
+    await sendMaterials(user)
 
-    expect(screen.getByText("Passo 7 de 7")).toBeInTheDocument()
+    expect(await screen.findByText("Passo 8 de 8")).toBeInTheDocument()
     expect(screen.getByText("Bruno Lima")).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: /Solicitar mentoria/ }))
 
@@ -187,7 +204,7 @@ describe("UnifiedBookingForm — mentor selection", () => {
 
     await user.click(await screen.findByRole("radio", { name: /Desenvolvimento Web/ }))
 
-    expect(await screen.findByText("Passo 3 de 6")).toBeInTheDocument()
+    expect(await screen.findByText("Passo 3 de 7")).toBeInTheDocument()
     await answerStage(user)
     expect(screen.queryByRole("radio", { name: "Ana Souza" })).not.toBeInTheDocument()
     expect(screen.getByText("Sexta")).toBeInTheDocument()
@@ -196,7 +213,8 @@ describe("UnifiedBookingForm — mentor selection", () => {
     await user.click(screen.getByRole("radio", { name: /Sexta/ }))
     await clickNext(user)
     await fillReturningContact(user)
-    await user.click(screen.getByRole("button", { name: /Solicitar mentoria/ }))
+    await sendMaterials(user)
+    await user.click(await screen.findByRole("button", { name: /Solicitar mentoria/ }))
 
     await waitFor(() => {
       expect(bookingBody()).toEqual(
@@ -210,20 +228,33 @@ describe("UnifiedBookingForm — mentor selection", () => {
     expect(await screen.findByText("Solicitação enviada!")).toBeInTheDocument()
   })
 
-  it("shows the API error on the review step", async () => {
-    bookingResponse = { status: 400, body: { error: "Horario nao pertence ao mentor escolhido" } }
-    const user = userEvent.setup()
+  async function reachContact(user: ReturnType<typeof userEvent.setup>) {
     render(<UnifiedBookingForm />)
     await openAllTopics(user)
-
     await user.click(await screen.findByRole("radio", { name: /Desenvolvimento Web/ }))
     await answerStage(user)
     await user.click(await screen.findByRole("radio", { name: /Sexta/ }))
     await clickNext(user)
     await fillReturningContact(user)
-    await user.click(screen.getByRole("button", { name: /Solicitar mentoria/ }))
+  }
 
-    expect(await screen.findByText("Horario nao pertence ao mentor escolhido")).toBeInTheDocument()
+  it("avisa do limite antes de pedir arquivos", async () => {
+    draftResponse = {
+      status: 403,
+      body: { code: "limit", error: "Você poderá solicitar novamente a partir de 10/12/2099." },
+    }
+    await reachContact(userEvent.setup())
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("a partir de 10/12/2099")
+    expect(screen.getByText("Passo 5 de 7")).toBeInTheDocument()
+  })
+
+  it("volta à data quando o horário acabou de ser ocupado", async () => {
+    draftResponse = { status: 409, body: { code: "slot_taken", error: "Horário indisponível" } }
+    await reachContact(userEvent.setup())
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Horário indisponível")
+    expect(screen.getByText("Passo 4 de 7")).toBeInTheDocument()
   })
 
   it("pre-filters topics with mentorFilterId (?mentor=)", async () => {
@@ -238,7 +269,7 @@ describe("UnifiedBookingForm — mentor selection", () => {
 
     // Com o filtro, o tema tem um único mentor: sem etapa de mentor
     await user.click(screen.getByRole("radio", { name: /Carreira em Programacao/ }))
-    expect(await screen.findByText("Passo 3 de 6")).toBeInTheDocument()
+    expect(await screen.findByText("Passo 3 de 7")).toBeInTheDocument()
 
     // Limpar o filtro volta a mostrar todos os temas
     await user.click(screen.getByRole("button", { name: /Voltar/ }))
@@ -250,6 +281,7 @@ describe("UnifiedBookingForm — mentor selection", () => {
 describe("UnifiedBookingForm — paid flow", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    draftResponse = { status: 200, body: { token: "token-123", ...draftDetails } }
     topicsOk = true
     mockFetch()
   })
@@ -271,6 +303,7 @@ describe("UnifiedBookingForm — paid flow", () => {
 describe("UnifiedBookingForm — fallback data", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    draftResponse = { status: 200, body: { token: "token-123", ...draftDetails } }
     topicsOk = false
     mockFetch()
   })
