@@ -19,6 +19,7 @@ export interface BookingStatusEmailParams {
   googleEventId?: string | null
   googleMeetUrl?: string | null
   guestWhatsapp?: string | null
+  mentorName?: string | null
 }
 
 /**
@@ -47,6 +48,7 @@ export async function sendBookingStatusEmail(
       googleEventId: params.googleEventId,
       googleMeetUrl: params.googleMeetUrl,
       guestWhatsapp: params.guestWhatsapp || undefined,
+      mentorName: params.mentorName || undefined,
     }
 
     let emailContent: { subject: string; html: string } | null = null

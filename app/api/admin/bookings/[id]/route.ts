@@ -288,6 +288,16 @@ export async function PUT(
     }
 
     if (parsed.data.status) {
+      let mentorName: string | undefined
+      if (row.booking.mentorId) {
+        const [mentorProfile] = await db
+          .select({ fullName: profiles.fullName })
+          .from(profiles)
+          .where(eq(profiles.id, row.booking.mentorId))
+          .limit(1)
+        mentorName = mentorProfile?.fullName ?? undefined
+      }
+
       await sendBookingStatusEmail({
         status: parsed.data.status,
         menteeEmail: row.profile?.email || row.booking.guestEmail,
@@ -299,6 +309,7 @@ export async function PUT(
         googleEventId: data.googleEventId,
         googleMeetUrl: data.googleMeetUrl,
         guestWhatsapp: row.profile?.whatsapp || row.booking.guestWhatsapp,
+        mentorName,
       })
     }
 

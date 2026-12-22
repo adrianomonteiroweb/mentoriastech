@@ -226,6 +226,7 @@ interface StatusChangeParams {
   googleEventId?: string | null
   googleMeetUrl?: string | null
   mentorEmail?: string
+  mentorName?: string
   guestWhatsapp?: string | null
 }
 
@@ -279,29 +280,59 @@ function timezoneNote(guestWhatsapp?: string | null, sessionDate?: string, start
 export function bookingConfirmedEmail(params: StatusChangeParams) {
   const safeName = escapeHtml(params.menteeName)
   const safeTopic = escapeHtml(params.topicName)
+  const safeMentorName = params.mentorName ? escapeHtml(params.mentorName) : null
 
   const subject = `Mentoria confirmada! - ${safeTopic}`
 
   const rows = [
     { label: "Tema", value: safeTopic },
     { label: "Tipo", value: typeBadge(params.bookingType) },
-    { label: "Data", value: formatDateBR(params.sessionDate) },
-    { label: "Horário", value: escapeHtml(formatTimeWithTimezone(params.sessionDate, params.startTime, params.guestWhatsapp)) },
   ]
-
+  if (params.sessionDate) {
+    rows.push({ label: "Data", value: formatDateBR(params.sessionDate) })
+    rows.push({ label: "Horário", value: escapeHtml(formatTimeWithTimezone(params.sessionDate, params.startTime, params.guestWhatsapp)) })
+  }
   const confirmedMeetRow = meetRow(params.googleMeetUrl)
   if (confirmedMeetRow) rows.push(confirmedMeetRow)
 
+  const preparationItems = `
+    <p style="color: #374151; font-size: 14px; margin: 0 0 12px 0; line-height: 1.6;">
+      Para que nossa conversa seja leve, produtiva e realmente ajude no seu momento, seguem alguns combinados simples de preparação:
+    </p>
+    <ul style="color: #374151; font-size: 14px; margin: 0 0 16px 0; padding-left: 20px; line-height: 1.8;">
+      <li style="margin-bottom: 10px;">
+        <strong>📎 Envio de materiais (até 24h antes):</strong> Me mande por aqui seu GitHub e Portfólio (caso tenha), para análise junto ao currículo e LinkedIn já informados na sua solicitação — apenas o que você já tiver pronto, sem pressão! Se ainda não tiver algum deles, não tem problema algum, a gente estrutura juntos.
+      </li>
+      <li style="margin-bottom: 10px;">
+        <strong>⏰ Organização do tempo:</strong> Reserve esse horário na sua agenda com uma folguinha de uns 10 minutos antes para entrar com calma, testar áudio e câmera e se desconectar da correria do dia.
+      </li>
+      <li style="margin-bottom: 10px;">
+        <strong>🏠 Ambiente confortável:</strong> Escolha um local tranquilo, bem iluminado e reservado, onde você se sinta à vontade para conversar sem interrupções.
+      </li>
+      <li style="margin-bottom: 0;">
+        <strong>💧 Hidratação e anotações:</strong> Já deixe um copo ou garrafa de água por perto e tenha papel e caneta (ou um bloco de notas) em mãos para anotar seus próximos passos.
+      </li>
+    </ul>
+  `
+
+  const signoff = safeMentorName
+    ? `<p style="color: #374151; font-size: 14px; margin: 16px 0 0 0; line-height: 1.6;">Se surgir qualquer imprevisto e precisar reagendar, é só me avisar com antecedência. Nos vemos em breve! 😉</p><p style="color: #374151; font-size: 14px; margin: 8px 0 0 0;"><strong>${safeMentorName}</strong></p>`
+    : `<p style="color: #374151; font-size: 14px; margin: 16px 0 0 0; line-height: 1.6;">Se surgir qualquer imprevisto e precisar reagendar, é só nos avisar com antecedência. Nos vemos em breve! 😉</p>`
+
+  const dateInfo = params.sessionDate
+    ? `no dia <strong>${formatDateBR(params.sessionDate)}</strong>, às <strong>${formatTimeWithTimezone(params.sessionDate, params.startTime, params.guestWhatsapp)}</strong>`
+    : `em breve (em data a confirmar)`
+
   const html = baseLayout(
-    "Sua mentoria foi confirmada! ✓",
-    `Olá, ${safeName}!`,
-    infoTable(rows) +
+    "Mentoria confirmada! ✓",
+    `Oi, ${safeName}! Tudo bem? ☺️`,
+    `<p style="color: #374151; font-size: 14px; margin: 0 0 16px 0; line-height: 1.6;">
+      Estou muito animada(o) para a nossa mentoria sobre <strong>${safeTopic}</strong>, ${dateInfo}.
+    </p>` +
+      preparationItems +
+      infoTable(rows) +
       timezoneNote(params.guestWhatsapp, params.sessionDate, params.startTime) +
-      actionBox(
-        params.bookingType === "free"
-          ? `<strong>Próximo passo:</strong> Aguarde o link da reunião que será enviado em breve.`
-          : `<strong>Próximo passo:</strong> Aguarde a confirmação do agendamento e os detalhes da sessão.`,
-      ),
+      signoff,
   )
 
   return { subject, html }
@@ -338,29 +369,58 @@ export function bookingPaymentPendingEmail(params: StatusChangeParams) {
 export function bookingScheduledEmail(params: StatusChangeParams) {
   const safeName = escapeHtml(params.menteeName)
   const safeTopic = escapeHtml(params.topicName)
+  const safeDate = formatDateBR(params.sessionDate)
+  const safeTime = escapeHtml(formatTimeWithTimezone(params.sessionDate, params.startTime, params.guestWhatsapp))
+  const safeMentorName = params.mentorName ? escapeHtml(params.mentorName) : null
 
   const subject = `Mentoria agendada! - ${safeTopic}`
 
+  const meetLink = params.googleMeetUrl
+    ? ` — <a href="${escapeHtml(params.googleMeetUrl)}" style="color: #3B82F6; text-decoration: none;">entrar na reunião</a>`
+    : ""
+
   const rows = [
     { label: "Tema", value: safeTopic },
-    { label: "Data", value: formatDateBR(params.sessionDate) },
-    { label: "Horário", value: escapeHtml(formatTimeWithTimezone(params.sessionDate, params.startTime, params.guestWhatsapp)) },
+    { label: "Data", value: safeDate },
+    { label: "Horário", value: safeTime },
   ]
-
   const scheduledMeetRow = meetRow(params.googleMeetUrl)
   if (scheduledMeetRow) rows.push(scheduledMeetRow)
 
+  const preparationItems = `
+    <p style="color: #374151; font-size: 14px; margin: 0 0 12px 0; line-height: 1.6;">
+      Para que nossa conversa seja leve, produtiva e realmente ajude no seu momento, seguem alguns combinados simples de preparação:
+    </p>
+    <ul style="color: #374151; font-size: 14px; margin: 0 0 16px 0; padding-left: 20px; line-height: 1.8;">
+      <li style="margin-bottom: 10px;">
+        <strong>📎 Envio de materiais (até 24h antes):</strong> Me mande por aqui seu GitHub e Portfólio (caso tenha), para análise junto ao currículo e LinkedIn já informados na sua solicitação — apenas o que você já tiver pronto, sem pressão! Se ainda não tiver algum deles, não tem problema algum, a gente estrutura juntos.
+      </li>
+      <li style="margin-bottom: 10px;">
+        <strong>⏰ Organização do tempo:</strong> Reserve esse horário na sua agenda com uma folguinha de uns 10 minutos antes para entrar com calma, testar áudio e câmera e se desconectar da correria do dia.
+      </li>
+      <li style="margin-bottom: 10px;">
+        <strong>🏠 Ambiente confortável:</strong> Escolha um local tranquilo, bem iluminado e reservado, onde você se sinta à vontade para conversar sem interrupções.
+      </li>
+      <li style="margin-bottom: 0;">
+        <strong>💧 Hidratação e anotações:</strong> Já deixe um copo ou garrafa de água por perto e tenha papel e caneta (ou um bloco de notas) em mãos para anotar seus próximos passos.
+      </li>
+    </ul>
+  `
+
+  const signoff = safeMentorName
+    ? `<p style="color: #374151; font-size: 14px; margin: 16px 0 0 0; line-height: 1.6;">Se surgir qualquer imprevisto e precisar reagendar, é só me avisar com antecedência. Nos vemos em breve! 😉</p><p style="color: #374151; font-size: 14px; margin: 8px 0 0 0;"><strong>${safeMentorName}</strong></p>`
+    : `<p style="color: #374151; font-size: 14px; margin: 16px 0 0 0; line-height: 1.6;">Se surgir qualquer imprevisto e precisar reagendar, é só nos avisar com antecedência. Nos vemos em breve! 😉</p>`
+
   const html = baseLayout(
     "Mentoria agendada! 📅",
-    `Olá, ${safeName}!`,
+    `Oi, ${safeName}! Tudo bem? ☺️`,
     `<p style="color: #374151; font-size: 14px; margin: 0 0 16px 0; line-height: 1.6;">
-      Sua mentoria está confirmada e agendada. Você receberá um convite no Google Calendar com o link da reunião.
+      Estou muito animada(o) para a nossa mentoria no dia <strong>${safeDate}</strong>, às <strong>${safeTime}</strong>${meetLink}.
     </p>` +
+      preparationItems +
       infoTable(rows) +
       timezoneNote(params.guestWhatsapp, params.sessionDate, params.startTime) +
-      actionBox(
-        `<strong>Dica:</strong> Prepare suas dúvidas e materiais com antecedência para aproveitarmos ao máximo a sessão.`,
-      ),
+      signoff,
   )
 
   return { subject, html }
