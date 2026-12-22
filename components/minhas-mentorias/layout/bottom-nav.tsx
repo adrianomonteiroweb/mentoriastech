@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, Wrench, User } from "lucide-react"
+import { Home, User } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const NAV_ITEMS = [
@@ -14,26 +14,30 @@ const NAV_ITEMS = [
     extraPaths: [] as string[],
   },
   {
-    href: "/minhas-mentorias/ferramentas",
-    label: "Ferramentas",
-    icon: Wrench,
-    matchPrefix: "/minhas-mentorias/ferramentas",
-    extraPaths: [
-      "/minhas-mentorias/trilha",
-      "/minhas-mentorias/curriculo",
-      "/minhas-mentorias/linkedin",
-      "/minhas-mentorias/oportunidades",
-      "/minhas-mentorias/plano-de-estudos",
-      "/minhas-mentorias/receber-vagas",
-    ],
+    href: "/minhas-mentorias/dados",
+    label: "Dados",
+    icon: User,
+    matchPrefix: "/minhas-mentorias/dados",
+    extraPaths: [] as string[],
   },
+  // Ferramentas temporariamente indisponíveis (ver também redirects em next.config.mjs):
+  // {
+  //   href: "/minhas-mentorias/ferramentas",
+  //   label: "Ferramentas",
+  //   icon: Wrench,
+  //   matchPrefix: "/minhas-mentorias/ferramentas",
+  //   extraPaths: [
+  //     "/minhas-mentorias/trilha",
+  //     "/minhas-mentorias/curriculo",
+  //     "/minhas-mentorias/linkedin",
+  //     "/minhas-mentorias/oportunidades",
+  //     "/minhas-mentorias/plano-de-estudos",
+  //     "/minhas-mentorias/receber-vagas",
+  //   ],
+  // },
 ]
 
-interface BottomNavProps {
-  onProfileClick: () => void
-}
-
-export function BottomNav({ onProfileClick }: BottomNavProps) {
+export function BottomNav() {
   const pathname = usePathname()
 
   return (
@@ -66,18 +70,6 @@ export function BottomNav({ onProfileClick }: BottomNavProps) {
             </Link>
           )
         })}
-        <button
-          type="button"
-          onClick={onProfileClick}
-          className={cn(
-            "flex flex-1 flex-col items-center justify-center gap-1 min-h-[48px] min-w-[48px] transition-colors",
-            "text-muted-foreground hover:text-foreground",
-          )}
-          aria-label="Abrir perfil e configurações"
-        >
-          <User className="h-5 w-5" aria-hidden="true" />
-          <span className="text-xs">Perfil</span>
-        </button>
       </div>
     </nav>
   )

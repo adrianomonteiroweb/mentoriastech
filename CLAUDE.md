@@ -33,6 +33,9 @@ app/
   jobs/page.tsx               # curadoria de vagas público + PIX
   minhas-mentorias/
     page.tsx                  # Login do mentorado
+    historico/page.tsx        # Aba Início: próximas mentorias e histórico
+    dados/page.tsx            # Aba Dados: links e currículos do mentorado
+    ferramentas/ e demais     # Ferramentas desativadas (redirects no next.config.mjs)
     solicitacao/[id]/page.tsx # Termina uma solicitação não enviada
     recuperar-senha/page.tsx  # Criar ou recuperar senha (envia link)
     redefinir-senha/page.tsx  # Definir a nova senha

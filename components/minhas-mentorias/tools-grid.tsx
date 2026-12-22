@@ -1,9 +1,19 @@
 import Link from "next/link"
-import { ArrowRight, Sparkles, Linkedin, BookOpenCheck, BellRing } from "lucide-react"
+import { ArrowRight, type LucideIcon } from "lucide-react"
+// import { BellRing, BookOpenCheck, Briefcase, Linkedin, Route, Sparkles, SquareKanban } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 
-const TOOLS = [
-  // Ferramenta temporariamente oculta:
+interface Tool {
+  href: string
+  icon: LucideIcon
+  title: string
+  description: string
+  badge?: string
+}
+
+// Todas as ferramentas estão temporariamente indisponíveis. Para voltar com uma,
+// descomente aqui, no menu (layout/) e tire a rota dos redirects do next.config.mjs.
+const TOOLS: Tool[] = [
   // {
   //   href: "/minhas-mentorias/trilha",
   //   icon: Route,
@@ -11,21 +21,20 @@ const TOOLS = [
   //   description: "Acompanhe seu percurso de recolocação fase a fase e seus conteúdos",
   //   badge: "Novo",
   // },
-  {
-    href: "/minhas-mentorias/curriculo",
-    icon: Sparkles,
-    title: "Melhorar Currículo",
-    description: "Otimize seu currículo com inteligência artificial e destaque-se nas seleções",
-    badge: "IA",
-  },
-  {
-    href: "/minhas-mentorias/linkedin",
-    icon: Linkedin,
-    title: "Melhorar LinkedIn",
-    description: "Fortaleça seu perfil profissional e atraia mais recrutadores",
-    badge: "IA",
-  },
-  // Ferramenta temporariamente oculta:
+  // {
+  //   href: "/minhas-mentorias/curriculo",
+  //   icon: Sparkles,
+  //   title: "Melhorar Currículo",
+  //   description: "Otimize seu currículo com inteligência artificial e destaque-se nas seleções",
+  //   badge: "IA",
+  // },
+  // {
+  //   href: "/minhas-mentorias/linkedin",
+  //   icon: Linkedin,
+  //   title: "Melhorar LinkedIn",
+  //   description: "Fortaleça seu perfil profissional e atraia mais recrutadores",
+  //   badge: "IA",
+  // },
   // {
   //   href: "/minhas-mentorias/oportunidades",
   //   icon: Briefcase,
@@ -33,21 +42,20 @@ const TOOLS = [
   //   description: "Gerencie suas candidaturas e acompanhe cada processo seletivo",
   //   badge: undefined,
   // },
-  {
-    href: "/minhas-mentorias/receber-vagas",
-    icon: BellRing,
-    title: "Receber Vagas",
-    description: "Receba vagas no WhatsApp conforme suas posições, stack e nível",
-    badge: "Novo",
-  },
-  {
-    href: "/minhas-mentorias/plano-de-estudos",
-    icon: BookOpenCheck,
-    title: "Plano de Estudos",
-    description: "Trilha de aprendizado personalizada para acelerar sua evolução",
-    badge: "IA",
-  },
-  // Ferramenta temporariamente oculta:
+  // {
+  //   href: "/minhas-mentorias/receber-vagas",
+  //   icon: BellRing,
+  //   title: "Receber Vagas",
+  //   description: "Receba vagas no WhatsApp conforme suas posições, stack e nível",
+  //   badge: "Novo",
+  // },
+  // {
+  //   href: "/minhas-mentorias/plano-de-estudos",
+  //   icon: BookOpenCheck,
+  //   title: "Plano de Estudos",
+  //   description: "Trilha de aprendizado personalizada para acelerar sua evolução",
+  //   badge: "IA",
+  // },
   // {
   //   href: "/minhas-mentorias/sprint",
   //   icon: SquareKanban,
@@ -55,7 +63,7 @@ const TOOLS = [
   //   description: "Viva uma sprint real em uma empresa fictícia: kanban, daily com o Tech Lead e pontuação",
   //   badge: "Novo",
   // },
-] as const
+]
 
 export function ToolsGrid() {
   return (

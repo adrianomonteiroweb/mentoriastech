@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Home, LogOut, Wrench } from "lucide-react"
+import { Home, LogOut, User } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 
@@ -13,18 +13,25 @@ const DESKTOP_NAV = [
     matchPrefixes: ["/minhas-mentorias/historico"],
   },
   {
-    href: "/minhas-mentorias/ferramentas",
-    label: "Ferramentas",
-    icon: Wrench,
-    matchPrefixes: [
-      "/minhas-mentorias/ferramentas",
-      "/minhas-mentorias/curriculo",
-      "/minhas-mentorias/linkedin",
-      "/minhas-mentorias/oportunidades",
-      "/minhas-mentorias/plano-de-estudos",
-      "/minhas-mentorias/receber-vagas",
-    ],
+    href: "/minhas-mentorias/dados",
+    label: "Dados",
+    icon: User,
+    matchPrefixes: ["/minhas-mentorias/dados"],
   },
+  // Ferramentas temporariamente indisponíveis (ver também redirects em next.config.mjs):
+  // {
+  //   href: "/minhas-mentorias/ferramentas",
+  //   label: "Ferramentas",
+  //   icon: Wrench,
+  //   matchPrefixes: [
+  //     "/minhas-mentorias/ferramentas",
+  //     "/minhas-mentorias/curriculo",
+  //     "/minhas-mentorias/linkedin",
+  //     "/minhas-mentorias/oportunidades",
+  //     "/minhas-mentorias/plano-de-estudos",
+  //     "/minhas-mentorias/receber-vagas",
+  //   ],
+  // },
 ]
 
 interface MentoriasHeaderProps {
