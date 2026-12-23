@@ -12,6 +12,8 @@ import {
   ClipboardList,
   Clock,
   CreditCard,
+  Eye,
+  EyeOff,
   FileText,
   Home,
   Lightbulb,
@@ -109,9 +111,11 @@ interface SidebarNavProps {
   role: UserRole
   userName: string
   avatarUrl?: string | null
+  isActualAdmin?: boolean
+  adminViewEnabled?: boolean
 }
 
-export function SidebarNav({ role, userName, avatarUrl }: SidebarNavProps) {
+export function SidebarNav({ role, userName, avatarUrl, isActualAdmin, adminViewEnabled }: SidebarNavProps) {
   const pathname = usePathname()
   const router = useRouter()
   const items = NAV_ITEMS[role] || NAV_ITEMS.mentee
@@ -130,6 +134,15 @@ export function SidebarNav({ role, userName, avatarUrl }: SidebarNavProps) {
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" })
     router.push("/login")
+    router.refresh()
+  }
+
+  async function handleToggleAdminView() {
+    await fetch("/api/admin/admin-view", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled: !adminViewEnabled }),
+    })
     router.refresh()
   }
 
@@ -174,6 +187,16 @@ export function SidebarNav({ role, userName, avatarUrl }: SidebarNavProps) {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-border p-3">
+        {isActualAdmin && (
+          <button
+            onClick={handleToggleAdminView}
+            className="mb-2 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+            title={adminViewEnabled ? "Desativar visão admin" : "Ativar visão admin"}
+          >
+            {adminViewEnabled ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            <span>{adminViewEnabled ? "Desativar visão admin" : "Ativar visão admin"}</span>
+          </button>
+        )}
         <div className="flex items-center gap-3">
           <Avatar className="h-8 w-8">
             {avatarUrl ? <AvatarImage src={avatarUrl} alt={userName} className="object-cover" /> : null}
