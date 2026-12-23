@@ -3,12 +3,17 @@ import { asc, eq } from "drizzle-orm"
 import { db, profiles } from "@/lib/db"
 import { toProfile } from "@/lib/db/mappers"
 import { verifyToken } from "@/lib/auth/jwt"
-import { AUTH_COOKIE } from "@/lib/auth/cookies"
+import { AUTH_COOKIE, ADMIN_VIEW_COOKIE } from "@/lib/auth/cookies"
 import type { Profile, UserRole } from "@/lib/types/database"
 
 export interface AuthUser {
   id: string
   email: string
+}
+
+export async function getAdminViewEnabled(): Promise<boolean> {
+  const cookieStore = await cookies()
+  return cookieStore.get(ADMIN_VIEW_COOKIE)?.value === "1"
 }
 
 export async function getSession(): Promise<AuthUser | null> {
