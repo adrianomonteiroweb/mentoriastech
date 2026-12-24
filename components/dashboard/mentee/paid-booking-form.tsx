@@ -268,13 +268,13 @@ export function PaidBookingForm() {
               <div className="mt-2 flex flex-wrap gap-1.5 text-xs text-muted-foreground">
                 {result.booking.session_date && (
                   <Badge variant="outline" className="gap-1">
-                    <CalendarDays className="h-3 w-3" />
+                    <CalendarDays className="h-4 w-4" />
                     {formatDate(result.booking.session_date)}
                   </Badge>
                 )}
                 {result.booking.start_time && (
                   <Badge variant="outline" className="gap-1">
-                    <Clock className="h-3 w-3" />
+                    <Clock className="h-4 w-4" />
                     {result.booking.start_time.substring(0, 5)}
                   </Badge>
                 )}
@@ -450,7 +450,7 @@ export function PaidBookingForm() {
                 <span className="font-medium">{slot.dayName}</span>
                 <span className="text-xs text-muted-foreground">{formatDate(slot.date)}</span>
                 <span className="ml-auto flex items-center gap-1 text-xs">
-                  <Clock className="h-3 w-3" />
+                  <Clock className="h-4 w-4" />
                   {slot.startTime}
                 </span>
               </button>

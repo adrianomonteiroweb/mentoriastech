@@ -25,8 +25,8 @@ const STATUS_META: Record<
   { label: string; className: string }
 > = {
   pending: { label: "Na fila", className: "border-border text-muted-foreground" },
-  processing: { label: "Processando…", className: "border-blue-500/40 text-blue-400" },
-  done: { label: "Pronta", className: "border-green-500/40 text-green-400" },
+  processing: { label: "Processando…", className: "border-primary/60 text-primary" },
+  done: { label: "Pronta", className: "border-success/60 text-success" },
   failed: { label: "Falhou", className: "border-destructive/40 text-destructive" },
 }
 
@@ -114,7 +114,7 @@ export function BookingTranscription({
           </h4>
           {statusMeta && (
             <span
-              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusMeta.className}`}
+              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${statusMeta.className}`}
             >
               {statusMeta.label}
             </span>
@@ -127,7 +127,7 @@ export function BookingTranscription({
           onClick={handleGenerate}
           disabled={loading}
         >
-          {loading && <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />}
+          {loading && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
           {status === "done" ? "Regenerar" : "Gerar agora"}
         </Button>
       </div>
@@ -157,7 +157,7 @@ export function BookingTranscription({
       {transcript && (
         <details className="rounded-md border border-border bg-background/50 p-3">
           <summary className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-muted-foreground">
-            <FileText className="h-3.5 w-3.5" />
+            <FileText className="h-4 w-4" />
             Transcrição completa
           </summary>
           <p className="mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed text-foreground">

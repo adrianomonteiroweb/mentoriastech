@@ -57,7 +57,7 @@ export default function RecuperarSenhaPage() {
         <button
           type="button"
           onClick={() => setSent(false)}
-          className="text-sm text-primary hover:underline"
+          className="font-bold text-primary underline decoration-2 underline-offset-4"
         >
           Não recebi — tentar novamente
         </button>

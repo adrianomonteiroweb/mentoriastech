@@ -279,7 +279,7 @@ export function CompanyHub() {
                 <span className="flex items-center gap-2">
                   {section.title}
                   {form.docs[section.key] && (
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       Preenchido
                     </Badge>
                   )}
@@ -335,7 +335,7 @@ export function CompanyHub() {
 
       {companies.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center">
-          <Building2 className="mx-auto h-8 w-8 text-muted-foreground/50" aria-hidden="true" />
+          <Building2 className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
           <p className="mt-2 text-base text-muted-foreground">
             Nenhuma empresa fictícia ainda. Crie a primeira para publicar vagas.
           </p>
@@ -361,7 +361,7 @@ export function CompanyHub() {
                         href="/admin/sprints/templates"
                         className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/20 transition-colors"
                       >
-                        <ClipboardList className="h-3 w-3" aria-hidden="true" />
+                        <ClipboardList className="h-4 w-4" aria-hidden="true" />
                         {templateCounts.get(company.id)} {templateCounts.get(company.id) === 1 ? "vaga" : "vagas"}
                       </Link>
                     )}

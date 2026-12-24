@@ -49,21 +49,21 @@ function SuggestedJobCard({ job }: { job: ApiSuggestedJob }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="outline" className="text-[10px]">
+          <Badge variant="outline" className="text-xs">
             {WORK_MODEL_LABELS[job.job_type] || job.job_type}
           </Badge>
-          <Badge variant="outline" className="text-[10px]">
+          <Badge variant="outline" className="text-xs">
             {JOB_LEVEL_LABELS[job.level] || job.level}
           </Badge>
           {job.salary_range && (
-            <Badge variant="outline" className="text-[10px]">
+            <Badge variant="outline" className="text-xs">
               {job.salary_range}
             </Badge>
           )}
         </div>
 
         {job.location && (
-          <span className="text-[10px] text-muted-foreground">{job.location}</span>
+          <span className="text-xs text-muted-foreground">{job.location}</span>
         )}
 
         <Button
@@ -74,12 +74,12 @@ function SuggestedJobCard({ job }: { job: ApiSuggestedJob }) {
           onClick={handleAdd}
         >
           {adding ? (
-            <Loader2 className="h-3 w-3 animate-spin mr-1" />
+            <Loader2 className="h-4 w-4 animate-spin mr-1" />
           ) : added ? (
             "Ja adicionada"
           ) : (
             <>
-              <Plus className="h-3 w-3 mr-1" />
+              <Plus className="h-4 w-4 mr-1" />
               Adicionar ao meu painel
             </>
           )}
@@ -122,8 +122,8 @@ export function SuggestedJobsColumn({ variant }: { variant: "column" | "accordio
   if (untracked.length === 0 && jobs.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2 py-6 text-center">
-        <Briefcase className="h-6 w-6 text-muted-foreground/50" />
-        <p className="text-[10px] text-muted-foreground">
+        <Briefcase className="h-6 w-6 text-muted-foreground" />
+        <p className="text-xs text-muted-foreground">
           Nenhuma vaga sugerida no momento.
         </p>
       </div>

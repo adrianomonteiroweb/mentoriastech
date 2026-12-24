@@ -23,7 +23,7 @@ export function WhatsAppFallback({
       asChild
       variant="outline"
       className={cn(
-        "min-h-11 w-fit border-[#25D366]/40 text-[#4ade80] hover:bg-[#25D366]/10 hover:text-[#4ade80]",
+        "min-h-11 w-fit border-success text-success hover:bg-success-soft hover:text-success",
         className,
       )}
     >

@@ -5,8 +5,8 @@
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f8fafc",
-  "theme_color": "#f8fafc",
+  "background_color": "#f2f5fc",
+  "theme_color": "#f2f5fc",
   "lang": "pt-BR",
   "scope": "/",
   "icons": [
@@ -24,14 +24,9 @@
       "url": "/#booking"
     },
     {
-      "name": "Conteúdos",
-      "short_name": "Conteúdos",
-      "url": "/content"
-    },
-    {
-      "name": "Vagas",
-      "short_name": "Vagas",
-      "url": "/jobs"
+      "name": "Minhas Mentorias",
+      "short_name": "Minhas Mentorias",
+      "url": "/minhas-mentorias"
     }
   ]
 }

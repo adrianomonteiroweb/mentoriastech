@@ -1,12 +1,15 @@
 import Link from "next/link"
 import { EloMascot } from "@/components/elo-mascot"
-import { SiteLogo } from "@/components/site-logo"
+import { SiteFooter } from "@/components/site-footer"
+import { SiteHeader } from "@/components/site-header"
+import { ARTIGOSTECH_URL, JOBSTECH_URL } from "@/lib/products"
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
+    <>
+    <SiteHeader />
+    <main id="conteudo" tabIndex={-1} className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-12">
       <div className="flex max-w-md flex-col items-center gap-6 text-center">
-        <SiteLogo size="md" />
         <EloMascot pose="lupa" height={180} priority />
 
         <div className="space-y-2">
@@ -22,30 +25,32 @@ export default function NotFound() {
         <nav className="flex flex-wrap justify-center gap-3" aria-label="Links úteis">
           <Link
             href="/"
-            className="rounded-full border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/20"
+            className="btn btn-primary"
           >
             Início
           </Link>
           <Link
-            href="/jobs"
-            className="rounded-full border border-border bg-secondary/70 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+            href={JOBSTECH_URL}
+            className="btn"
           >
-            Vagas
+            Vagas na JobsTech
           </Link>
           <Link
-            href="/content"
-            className="rounded-full border border-border bg-secondary/70 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+            href={ARTIGOSTECH_URL}
+            className="btn"
           >
-            Conteúdos
+            Conteúdos na ArtigosTech
           </Link>
           <Link
             href="/ferramentas"
-            className="rounded-full border border-border bg-secondary/70 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+            className="btn"
           >
             Ferramentas
           </Link>
         </nav>
       </div>
     </main>
+    <SiteFooter />
+    </>
   )
 }

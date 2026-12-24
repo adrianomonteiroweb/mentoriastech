@@ -23,7 +23,7 @@ export interface WorkspaceEntry {
 /** Ícone por extensão (mesma lógica usada nas abas), com cores do tema. */
 export function fileIcon(name: string) {
   if (name.endsWith(".json"))
-    return <FileJson className="h-4 w-4 shrink-0 text-yellow-500/90" aria-hidden="true" />
+    return <FileJson className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
   if (/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(name))
     return <FileCode className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
   return <File className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -151,11 +151,11 @@ export function FileTree({
             {node.isFolder ? (
               <>
                 {isCollapsed ? (
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 ) : (
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 )}
-                <Folder className="h-4 w-4 shrink-0 text-primary/70" aria-hidden="true" />
+                <Folder className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
               </>
             ) : (
               <span className="ml-[18px] flex shrink-0">{fileIcon(node.name)}</span>
@@ -174,7 +174,7 @@ export function FileTree({
                     onClick={() => onCreate(node.path, false)}
                     aria-label={`Novo arquivo em ${node.name}`}
                   >
-                    <FilePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <FilePlus className="h-4 w-4" aria-hidden="true" />
                   </Button>
                   <Button
                     variant="ghost"
@@ -183,7 +183,7 @@ export function FileTree({
                     onClick={() => onCreate(node.path, true)}
                     aria-label={`Nova pasta em ${node.name}`}
                   >
-                    <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <FolderPlus className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </>
               )}
@@ -194,7 +194,7 @@ export function FileTree({
                 onClick={() => onDelete(node.path, node.isFolder)}
                 aria-label={`Excluir ${node.name}`}
               >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
               </Button>
             </span>
           )}
@@ -219,7 +219,7 @@ export function FileTree({
             className="h-9 flex-1 text-xs"
             onClick={() => onCreate(null, false)}
           >
-            <FilePlus className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+            <FilePlus className="h-4 w-4 mr-1" aria-hidden="true" />
             Arquivo
           </Button>
           <Button
@@ -228,7 +228,7 @@ export function FileTree({
             className="h-9 flex-1 text-xs"
             onClick={() => onCreate(null, true)}
           >
-            <FolderPlus className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+            <FolderPlus className="h-4 w-4 mr-1" aria-hidden="true" />
             Pasta
           </Button>
         </div>

@@ -48,9 +48,9 @@ export function MoveStageDropdown({ opportunityId, currentStage, compact }: Prop
           className={compact ? "h-7 text-xs px-2" : ""}
         >
           {moving ? (
-            <Loader2 className="h-3 w-3 animate-spin mr-1" />
+            <Loader2 className="h-4 w-4 animate-spin mr-1" />
           ) : (
-            <ChevronDown className="h-3 w-3 mr-1" />
+            <ChevronDown className="h-4 w-4 mr-1" />
           )}
           Mover para
         </Button>

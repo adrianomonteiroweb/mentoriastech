@@ -32,7 +32,7 @@ function NoteSection({ title, content }: { title: string; content: string | null
 
   return (
     <div className="flex flex-col gap-1.5">
-      <h4 className="text-sm font-semibold uppercase tracking-wider text-primary">
+      <h4 className="text-sm font-semibold text-primary">
         {title}
       </h4>
       <p className="text-base text-foreground whitespace-pre-wrap leading-relaxed">
@@ -67,13 +67,13 @@ export function NotesTab({ booking }: NotesTabProps) {
         <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-primary">
+            <h4 className="text-sm font-semibold text-primary">
               Resumo gerado por IA
             </h4>
           </div>
           {aiSummary.map((s) => (
             <div key={s.key} className="flex flex-col gap-1">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-semibold text-muted-foreground">
                 {s.label}
               </span>
               <p className="text-base text-foreground whitespace-pre-wrap leading-relaxed">
@@ -100,7 +100,7 @@ export function NotesTab({ booking }: NotesTabProps) {
         <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <GraduationCap className="h-5 w-5 text-primary" aria-hidden="true" />
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-primary">
+            <h4 className="text-sm font-semibold text-primary">
               Notas do Mentor
             </h4>
           </div>

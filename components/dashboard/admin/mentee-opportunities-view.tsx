@@ -86,13 +86,13 @@ const STAGE_LABELS: Record<string, string> = {
 }
 
 const STAGE_COLORS: Record<string, string> = {
-  evaluating: "text-blue-400 border-blue-500/40",
-  preparing_application: "text-amber-400 border-amber-500/40",
-  resume_sent: "text-cyan-400 border-cyan-500/40",
-  in_conversation: "text-purple-400 border-purple-500/40",
-  interviews: "text-orange-400 border-orange-500/40",
-  offer: "text-green-400 border-green-500/40",
-  finalized: "text-gray-400 border-gray-500/40",
+  evaluating: "text-primary border-primary/60",
+  preparing_application: "text-warning border-warning/60",
+  resume_sent: "text-chart-3 border-chart-3/60",
+  in_conversation: "text-chart-4 border-chart-4/60",
+  interviews: "text-brand border-brand/60",
+  offer: "text-success border-success/60",
+  finalized: "text-muted-foreground border-input",
 }
 
 const PRIORITY_LABELS: Record<string, string> = {
@@ -223,7 +223,7 @@ function MenteeSelector({
                   <span className="text-sm font-medium text-foreground truncate">
                     {m.full_name || "Sem nome"}
                   </span>
-                  <span className="text-[10px] text-muted-foreground truncate">
+                  <span className="text-xs text-muted-foreground truncate">
                     {m.email}
                     {m.seniority && ` · ${m.seniority}`}
                   </span>
@@ -264,7 +264,7 @@ function OpportunityRow({
             <span className="text-sm font-semibold text-foreground truncate">
               {opp.company_name}
             </span>
-            <Badge variant="outline" className={`text-[10px] ${stageColor}`}>
+            <Badge variant="outline" className={`text-xs ${stageColor}`}>
               {STAGE_LABELS[opp.status] || opp.status}
             </Badge>
           </div>
@@ -277,12 +277,12 @@ function OpportunityRow({
 
         <div className="flex items-center gap-3 flex-shrink-0 text-xs text-muted-foreground">
           {totalCount > 0 && (
-            <span className="text-[10px]">{checkedCount}/{totalCount}</span>
+            <span className="text-xs">{checkedCount}/{totalCount}</span>
           )}
-          <Badge variant="outline" className="text-[10px]">
+          <Badge variant="outline" className="text-xs">
             {PRIORITY_LABELS[opp.priority] || opp.priority}
           </Badge>
-          <span className="text-[10px] w-12 text-right">
+          <span className="text-xs w-12 text-right">
             {daysSince(opp.updated_at)}
           </span>
         </div>
@@ -313,7 +313,7 @@ function PipelineSummary({ opportunities }: { opportunities: Opportunity[] }) {
           if (count === 0) return null
           const color = STAGE_COLORS[key] || ""
           return (
-            <Badge key={key} variant="outline" className={`text-[10px] ${color}`}>
+            <Badge key={key} variant="outline" className={`text-xs ${color}`}>
               {label}: {count}
             </Badge>
           )
@@ -403,24 +403,24 @@ function OpportunityDetailPanel({
             </h3>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="outline" className={`text-[10px] ${stageColor}`}>
+            <Badge variant="outline" className={`text-xs ${stageColor}`}>
               {STAGE_LABELS[o.status] || o.status}
             </Badge>
-            <Badge variant="outline" className="text-[10px]">
+            <Badge variant="outline" className="text-xs">
               {PRIORITY_LABELS[o.priority] || o.priority}
             </Badge>
-            {o.work_model && <span className="text-[10px] text-muted-foreground">{o.work_model}</span>}
-            {o.job_level && <span className="text-[10px] text-muted-foreground">· {o.job_level}</span>}
+            {o.work_model && <span className="text-xs text-muted-foreground">{o.work_model}</span>}
+            {o.job_level && <span className="text-xs text-muted-foreground">· {o.job_level}</span>}
           </div>
           <div className="flex flex-wrap gap-2 mt-1">
             {o.company_linkedin_url && (
               <a href={o.company_linkedin_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                <Linkedin className="h-3 w-3" /> Empresa
+                <Linkedin className="h-4 w-4" /> Empresa
               </a>
             )}
             {o.url && (
               <a href={o.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                <ExternalLink className="h-3 w-3" /> Vaga
+                <ExternalLink className="h-4 w-4" /> Vaga
               </a>
             )}
           </div>
@@ -461,7 +461,7 @@ function OpportunityDetailPanel({
           <div className="flex flex-col gap-1">
             {o.checklist.map((item) => (
               <div key={item.id} className="flex items-center gap-2 text-xs">
-                <span className={item.checked ? "text-green-400" : "text-muted-foreground"}>
+                <span className={item.checked ? "text-success" : "text-muted-foreground"}>
                   {item.checked ? "✓" : "○"}
                 </span>
                 <span className={item.checked ? "text-muted-foreground line-through" : "text-foreground"}>
@@ -490,9 +490,9 @@ function OpportunityDetailPanel({
           className="self-end"
         >
           {sending ? (
-            <Loader2 className="h-3 w-3 animate-spin mr-1" />
+            <Loader2 className="h-4 w-4 animate-spin mr-1" />
           ) : (
-            <Send className="h-3 w-3 mr-1" />
+            <Send className="h-4 w-4 mr-1" />
           )}
           Enviar comentario
         </Button>
@@ -505,7 +505,7 @@ function OpportunityDetailPanel({
           onClick={() => setShowEvents((v) => !v)}
           className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground mb-2"
         >
-          {showEvents ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+          {showEvents ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           Timeline ({o.events?.length || 0} eventos)
         </button>
 
@@ -524,22 +524,22 @@ function OpportunityDetailPanel({
                     <span className={`font-medium ${isMentor ? "text-primary" : "text-foreground"}`}>
                       {ev.title || EVENT_LABELS[ev.event_type] || ev.event_type}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {formatDate(ev.occurred_at)}
                     </span>
                   </div>
                   {ev.event_type === "stage_change" && ev.from_status && ev.to_status && (
-                    <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                    <span className="text-xs text-muted-foreground flex items-center gap-1">
                       {STAGE_LABELS[ev.from_status] || ev.from_status}
                       <ArrowRight className="h-2.5 w-2.5" />
                       {STAGE_LABELS[ev.to_status] || ev.to_status}
                     </span>
                   )}
                   {ev.body && (
-                    <p className="text-xs text-foreground/80 whitespace-pre-wrap mt-0.5">{ev.body}</p>
+                    <p className="text-xs text-foreground whitespace-pre-wrap mt-0.5">{ev.body}</p>
                   )}
                   {isMentor && ev.author_name && (
-                    <span className="text-[10px] text-primary">— {ev.author_name}</span>
+                    <span className="text-xs text-primary">— {ev.author_name}</span>
                   )}
                 </div>
               )
@@ -611,7 +611,7 @@ function MenteeOpportunitiesPanel({
             <span className="text-sm font-semibold text-foreground truncate">
               {mentee.full_name || "Mentorado"}
             </span>
-            <span className="text-[10px] text-muted-foreground truncate">
+            <span className="text-xs text-muted-foreground truncate">
               {mentee.email}
               {mentee.seniority && ` · ${mentee.seniority}`}
               {mentee.career_focus && ` · ${mentee.career_focus}`}
@@ -638,7 +638,7 @@ function MenteeOpportunitiesPanel({
       {/* Content */}
       {opportunities.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-secondary/30 p-8 text-center">
-          <Users className="h-8 w-8 text-muted-foreground/50" />
+          <Users className="h-8 w-8 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
             Este mentorado ainda nao tem oportunidades cadastradas.
           </p>

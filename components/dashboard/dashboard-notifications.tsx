@@ -42,7 +42,7 @@ export function DashboardNotifications() {
         >
           <Bell className="h-4 w-4" />
           {items.length > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground">
               {items.length}
             </span>
           )}
@@ -72,7 +72,7 @@ export function DashboardNotifications() {
               >
                 <div className="mb-1 flex items-center justify-between gap-2">
                   <p className="text-sm font-medium">{item.title}</p>
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-xs">
                     Novo
                   </Badge>
                 </div>

@@ -16,7 +16,7 @@ export default async function DadosPage() {
     <MentoriasShell email={session.email} title="Dados">
       <div className="mx-auto max-w-2xl px-4 py-6">
         <section aria-label="Dados opcionais do perfil">
-          <h2 className="text-base font-semibold text-muted-foreground mb-3">
+          <h2 className="title-display text-2xl text-muted-foreground mb-3">
             Dados Opcionais
           </h2>
           <ProfileAssets />

@@ -75,14 +75,14 @@ export function MaterialsStep({
         {hasResume && !changing ? (
           <div className="flex min-h-14 items-center gap-3 rounded-xl border border-primary/40 bg-primary/5 px-4">
             <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-            <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+            <span className="min-w-0 flex-1 truncate text-base font-bold text-foreground">
               {materials.resumeName || "Currículo enviado"}
             </span>
             <button
               type="button"
               onClick={() => setChanging(true)}
               disabled={loading}
-              className="min-h-11 px-2 text-sm font-medium text-primary hover:underline"
+              className="min-h-11 px-2 font-bold text-primary underline decoration-2 underline-offset-4"
             >
               Trocar
             </button>
@@ -103,14 +103,14 @@ export function MaterialsStep({
                     resumeName: resume.label,
                   })
                 }}
-                className="min-h-12 truncate rounded-xl border border-border px-4 text-left text-sm font-medium text-foreground hover:border-primary/50"
+                className="min-h-12 truncate rounded-xl border-2 border-input px-4 text-left text-sm font-medium text-foreground hover:border-primary/50"
               >
                 Usar {resume.label}
               </button>
             ))}
             <label
               htmlFor="materials-resume"
-              className="flex min-h-16 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-primary/50 bg-primary/5 px-4 text-base font-medium text-primary focus-within:ring-2 focus-within:ring-ring hover:bg-primary/10"
+              className="flex min-h-16 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary bg-accent px-4 text-base font-medium text-primary focus-within:ring-2 focus-within:ring-ring hover:bg-primary/10"
             >
               <FileUp className="h-5 w-5" aria-hidden="true" />
               Escolher PDF
@@ -173,7 +173,7 @@ export function MaterialsStep({
         <button
           type="button"
           onClick={() => setShowLinks(true)}
-          className="flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-primary hover:underline"
+          className="flex min-h-11 items-center gap-1.5 self-start font-bold text-primary underline decoration-2 underline-offset-4"
         >
           <ChevronDown className="h-4 w-4" aria-hidden="true" />
           Adicionar GitHub ou portfólio (opcional)
@@ -195,7 +195,7 @@ export function MaterialsStep({
           type="button"
           onClick={onSaveForLater}
           disabled={loading}
-          className="min-h-11 px-3 text-sm font-medium text-primary hover:underline"
+          className="min-h-11 px-3 font-bold text-primary underline decoration-2 underline-offset-4"
         >
           Salvar e terminar depois
         </button>

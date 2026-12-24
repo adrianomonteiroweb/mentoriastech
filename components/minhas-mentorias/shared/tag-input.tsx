@@ -35,7 +35,7 @@ export function TagInput({ label, placeholder, values, onChange }: TagInputProps
             }
           }}
           placeholder={placeholder}
-          className="min-h-11 flex-1 rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          className="min-h-11 flex-1 rounded-xl border-2 border-input bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground"
         />
         <Button type="button" variant="outline" size="sm" onClick={add} disabled={!draft.trim()}>
           <Plus className="h-4 w-4" />
@@ -54,7 +54,7 @@ export function TagInput({ label, placeholder, values, onChange }: TagInputProps
                 aria-label={`Remover ${value}`}
                 onClick={() => onChange(values.filter((x) => x !== value))}
               >
-                <X className="h-3 w-3" />
+                <X className="h-4 w-4" />
               </button>
             </span>
           ))}

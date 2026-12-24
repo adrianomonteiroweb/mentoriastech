@@ -23,14 +23,11 @@ pnpm lint         # Linting
 
 ```
 app/
-  page.tsx                    # Landing page (hero, temas, booking, mentores, FAQ)
+  page.tsx                    # Landing page (hero, temas, booking, mentores, produtos, FAQ)
   layout.tsx                  # Root layout (fonts, metadata)
   globals.css                 # Estilos globais
   schedule/page.tsx           # Agenda semanal pública
-  content/
-    page.tsx                  # Biblioteca de conteúdos pública + PIX
-    [id]/page.tsx             # Detalhe do conteúdo (PDF/video/artigo)
-  jobs/page.tsx               # curadoria de vagas público + PIX
+  acessibilidade/page.tsx     # Recursos de leitura para baixa visão
   minhas-mentorias/
     page.tsx                  # Login do mentorado
     historico/page.tsx        # Aba Início: próximas mentorias e histórico
@@ -102,8 +99,11 @@ app/
       mentees/page.tsx        # Buscar mentorados
 components/
   booking/                    # Wizard de mentoria (unified-booking-form + steps/) e materiais
-  elo-mascot.tsx              # Mascote Elo-26 (poses em public/images/elo)
-  landing/                    # Seções da home (temas, FAQ)
+  elo-mascot.tsx              # Mascote Elo-27 (poses em public/images/elo)
+  landing/                    # Seções da home (temas, produtos, FAQ)
+  reading-prefs.tsx           # Painel Aa: tema, tamanho do texto, espaçamento e foco
+  site-header.tsx             # Cabeçalho único das páginas públicas
+  product-logo.tsx            # Logos da JobsTech e da ArtigosTech
   profile-header.tsx          # Avatar e bio
   social-links.tsx            # Links sociais
   pix-qrcode.tsx              # QR Code PIX para doações
@@ -117,6 +117,8 @@ components/
     mentee/                   # Componentes mentee (booking history, paid form)
     hr/                       # Componentes HR (job form)
 lib/
+  products.ts                 # JobsTech e ArtigosTech: nome, texto e endereço
+  prefs-script.ts             # Aplica tema e texto antes da primeira pintura
   utils.ts                    # cn() utility
   booking/request-limit.ts    # Limite de solicitações gratuitas
   booking/drafts.ts           # Rascunho, reserva do horário e envio da solicitação
@@ -141,6 +143,10 @@ docs/
 middleware.ts                 # Refresh token + proteção de rotas
 ```
 
+## Produtos
+
+Vagas e conteúdos públicos ficam na JobsTech (`jobstech.com.br`) e na ArtigosTech (`artigostech.com.br`), que usam este mesmo banco. `/jobs` e `/content` não existem mais aqui e redirecionam para lá (`next.config.mjs`). O painel, as APIs e o esquema do banco continuam neste projeto.
+
 ## Convenções
 
 ### Código
@@ -155,7 +161,11 @@ middleware.ts                 # Refresh token + proteção de rotas
 
 - Usar componentes shadcn/ui existentes em `components/ui/` antes de criar novos
 - Tailwind CSS para styling — não usar CSS modules ou styled-components
-- Dark theme padrão: background `#0d1117`, primary blue `#3B82F6`
+- Identidade igual à da ArtigosTech e da JobsTech. Temas claro, escuro e alto contraste em `app/globals.css`; sem escolha da pessoa, vale o do aparelho
+- Cores sempre por token (`primary`, `brand`, `success`, `warning`, `destructive`, `chart-*`, `muted-foreground`). Nada de `amber-500` ou hex nas telas
+- Baixa visão: texto com contraste de 4,5:1 ou mais, campo e foco com 3:1, nada abaixo de 14px (`text-xs`), tamanhos em rem, alvo de toque de 44px na área pública, estado nunca só por cor
+- Fontes: Atkinson Hyperlegible Next no texto, Bricolage Grotesque nos títulos (`title-display`), Atkinson Hyperlegible Mono em código
+- Mascote: Elo-27
 - Mobile-first responsive design
 
 ### Segurança

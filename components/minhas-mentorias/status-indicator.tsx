@@ -17,22 +17,22 @@ const STATUS_CONFIG: Record<
   pending: {
     label: "Pendente",
     icon: Hourglass,
-    className: "text-amber-700 dark:text-amber-500 bg-amber-500/10 border-amber-500/30",
+    className: "text-warning bg-warning-soft border-warning/60",
   },
   confirmed: {
     label: "Confirmado",
     icon: CheckCircle2,
-    className: "text-blue-500 bg-blue-500/10 border-blue-500/30",
+    className: "text-primary bg-primary/10 border-primary/60",
   },
   payment_pending: {
     label: "Aguardando Pgto",
     icon: CreditCard,
-    className: "text-orange-500 bg-orange-500/10 border-orange-500/30",
+    className: "text-brand bg-brand-soft border-brand/60",
   },
   paid: {
     label: "Pago",
     icon: CreditCard,
-    className: "text-emerald-500 bg-emerald-500/10 border-emerald-500/30",
+    className: "text-success bg-success-soft border-success/60",
   },
   scheduled: {
     label: "Agendado",
@@ -42,12 +42,12 @@ const STATUS_CONFIG: Record<
   completed: {
     label: "Concluído",
     icon: CircleDot,
-    className: "text-emerald-500 bg-emerald-500/10 border-emerald-500/30",
+    className: "text-success bg-success-soft border-success/60",
   },
   cancelled: {
     label: "Cancelado",
     icon: XCircle,
-    className: "text-red-500 bg-red-500/10 border-red-500/30",
+    className: "text-destructive bg-destructive/10 border-destructive/60",
   },
 }
 
@@ -69,7 +69,7 @@ export function StatusIndicator({ status, size = "sm" }: StatusIndicatorProps) {
       )}
       aria-label={`Status: ${config.label}`}
     >
-      <Icon className={cn("shrink-0", size === "sm" ? "h-3 w-3" : "h-3.5 w-3.5")} aria-hidden="true" />
+      <Icon className={cn("shrink-0", size === "sm" ? "h-4 w-4" : "h-4 w-4")} aria-hidden="true" />
       {config.label}
     </span>
   )

@@ -127,7 +127,7 @@ export function TrackingAnalytics({ refreshKey, period, onPeriodChange }: Tracki
               <CardContent>
                 <div className="text-2xl font-bold">{row?.totalViews ?? 0}</div>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  <Users className="h-3 w-3" />
+                  <Users className="h-4 w-4" />
                   {row?.uniqueVisitors ?? 0} únicos
                 </p>
               </CardContent>
@@ -191,7 +191,7 @@ export function TrackingAnalytics({ refreshKey, period, onPeriodChange }: Tracki
                   <div className="flex items-center gap-3 shrink-0 ml-2">
                     <span className="font-semibold">{row.totalViews}</span>
                     <span className="text-muted-foreground flex items-center gap-1">
-                      <Users className="h-3 w-3" />
+                      <Users className="h-4 w-4" />
                       {row.uniqueVisitors}
                     </span>
                   </div>
@@ -215,7 +215,7 @@ export function TrackingAnalytics({ refreshKey, period, onPeriodChange }: Tracki
                   <div className="flex items-center gap-3">
                     <span className="font-semibold">{row.totalViews}</span>
                     <span className="text-muted-foreground flex items-center gap-1">
-                      <Users className="h-3 w-3" />
+                      <Users className="h-4 w-4" />
                       {row.uniqueVisitors}
                     </span>
                   </div>
@@ -239,7 +239,7 @@ export function TrackingAnalytics({ refreshKey, period, onPeriodChange }: Tracki
                   <div className="flex items-center gap-3">
                     <span className="font-semibold">{row.totalViews}</span>
                     <span className="text-muted-foreground flex items-center gap-1">
-                      <Users className="h-3 w-3" />
+                      <Users className="h-4 w-4" />
                       {row.uniqueVisitors}
                     </span>
                   </div>

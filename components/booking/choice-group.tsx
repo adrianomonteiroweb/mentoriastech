@@ -72,11 +72,11 @@ export function Choice({
       onClick={(event) => onSelect(event.detail > 0)}
       className={cn(
         "min-h-14 text-left transition-colors",
-        !bare && "rounded-2xl border p-4",
+        !bare && "rounded-2xl border-2 p-4",
         !bare &&
           (selected
-            ? "border-primary bg-primary/5 ring-1 ring-primary"
-            : "border-border bg-card hover:border-primary/50"),
+            ? "border-primary bg-accent font-bold ring-2 ring-primary"
+            : "border-input bg-card hover:border-primary hover:bg-muted"),
         className,
       )}
     >

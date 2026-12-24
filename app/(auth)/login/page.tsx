@@ -39,7 +39,7 @@ function LoginForm() {
   return (
     <div className="w-full max-w-sm flex flex-col gap-6">
       <div className="text-center">
-        <h1 className="text-xl font-semibold text-foreground">Entrar</h1>
+        <h1 className="title-display text-3xl sm:text-4xl">Entrar</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Acesse sua conta de mentorado
         </p>
@@ -49,7 +49,7 @@ function LoginForm() {
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="email"
-            className="text-xs font-medium uppercase tracking-wider text-muted-foreground"
+            className="font-bold text-foreground"
           >
             E-mail
           </label>
@@ -60,14 +60,14 @@ function LoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="seu@email.com"
-            className="rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
+            className="rounded-xl border-2 border-input bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground transition-colors"
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="password"
-            className="text-xs font-medium uppercase tracking-wider text-muted-foreground"
+            className="font-bold text-foreground"
           >
             Senha
           </label>
@@ -78,7 +78,7 @@ function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Sua senha"
-            className="rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
+            className="rounded-xl border-2 border-input bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground transition-colors"
           />
         </div>
 
@@ -87,7 +87,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center justify-center gap-2 min-h-12 rounded-xl bg-primary px-6 py-3 text-lg font-bold text-primary-foreground transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -100,7 +100,7 @@ function LoginForm() {
 
       <p className="text-center text-sm text-muted-foreground">
         Ainda nao tem conta?{" "}
-        <Link href="/register" className="text-primary hover:underline">
+        <Link href="/register" className="font-bold text-primary underline decoration-2 underline-offset-4">
           Criar conta
         </Link>
       </p>
@@ -117,7 +117,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4">
+    <main id="conteudo" tabIndex={-1} className="flex min-h-[80vh] flex-col items-center justify-center px-4">
       <Suspense
         fallback={
           <div className="flex items-center gap-2 text-muted-foreground">

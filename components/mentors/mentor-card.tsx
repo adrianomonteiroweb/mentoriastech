@@ -36,8 +36,8 @@ function TopicChips({
           key={chip.key}
           className={
             chip.isPaid
-              ? "rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300"
-              : "rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary"
+              ? "rounded-full border border-warning/60 bg-warning-soft px-2.5 py-0.5 text-xs font-medium text-warning"
+              : "rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary"
           }
         >
           {chip.label}
@@ -56,8 +56,8 @@ function NextDateBadge({
 }) {
   if (variant === "sheet") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400">
-        <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 text-sm text-success">
+        <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
         {formatNextDate(date, "long")}
       </span>
     );
@@ -79,9 +79,9 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
 
   return (
     <>
-      <li className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+      <li className="flex flex-col gap-4 surface-card p-5">
         <div className="flex items-center gap-3">
-          <Avatar className="h-14 w-14 shrink-0">
+          <Avatar className="h-20 w-20 shrink-0">
             {mentor.avatar_url && (
               <AvatarImage
                 src={mentor.avatar_url}
@@ -93,7 +93,7 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <h3 className="font-semibold leading-snug text-card-foreground">
+            <h3 className="text-xl font-bold leading-snug text-card-foreground">
               {mentor.name}
             </h3>
             {mentor.availableDays.length > 0 && (
@@ -109,9 +109,9 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`LinkedIn de ${mentor.name}`}
-                className="flex h-11 w-9 items-center justify-center text-muted-foreground hover:text-primary"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-foreground hover:text-primary"
               >
-                <Linkedin className="h-4 w-4" aria-hidden="true" />
+                <Linkedin className="h-5 w-5" aria-hidden="true" />
               </a>
             )}
             {mentor.instagram_url && (
@@ -120,16 +120,16 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Instagram de ${mentor.name}`}
-                className="flex h-11 w-9 items-center justify-center text-muted-foreground hover:text-primary"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-foreground hover:text-primary"
               >
-                <Instagram className="h-4 w-4" aria-hidden="true" />
+                <Instagram className="h-5 w-5" aria-hidden="true" />
               </a>
             )}
           </div>
         </div>
 
         {mentor.bio && (
-          <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+          <p className="line-clamp-3 text-base leading-relaxed text-muted-foreground">
             {mentor.bio}
           </p>
         )}
@@ -138,11 +138,11 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
           <NextDateBadge date={mentor.nextAvailableDate} />
         )}
 
-        <div className="mt-auto flex gap-2">
+        <div className="mt-auto flex flex-wrap gap-2">
           <Link
             href={`/?mentor=${mentor.id}#booking`}
             aria-label={`Agendar mentoria com ${mentor.name}`}
-            className="flex min-h-11 flex-1 items-center justify-center rounded-xl bg-primary/10 px-3 text-sm font-semibold text-accent-foreground transition-colors hover:bg-primary/20"
+            className="flex btn btn-primary flex-1"
           >
             Agendar
           </Link>
@@ -150,7 +150,7 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
             type="button"
             onClick={() => setOpen(true)}
             aria-label={`Ver detalhes de ${mentor.name}`}
-            className="flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            className="btn flex-1"
           >
             Ver detalhes
           </button>
@@ -196,7 +196,7 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
                   >
-                    <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Linkedin className="h-4 w-4" aria-hidden="true" />
                     LinkedIn
                   </a>
                 )}
@@ -205,9 +205,9 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
                     href={mentor.instagram_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-pink-500"
+                    className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
                   >
-                    <Instagram className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Instagram className="h-4 w-4" aria-hidden="true" />
                     Instagram
                   </a>
                 )}
@@ -246,7 +246,7 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
           {mentor.bio && (
             <div className="mb-4">
               <p className="text-sm font-medium text-foreground mb-1">Sobre</p>
-              <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-line">
+              <p className="text-base leading-relaxed text-muted-foreground whitespace-pre-line">
                 {mentor.bio}
               </p>
             </div>
@@ -267,7 +267,7 @@ export function MentorCard({ mentor }: { mentor: PublicMentor }) {
             href={`/?mentor=${mentor.id}#booking`}
             onClick={() => setOpen(false)}
             aria-label={`Agendar mentoria com ${mentor.name}`}
-            className="flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            className="flex btn btn-primary w-full"
           >
             <CalendarDays className="h-4 w-4" aria-hidden="true" />
             Agendar com {firstName}

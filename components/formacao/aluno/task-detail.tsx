@@ -110,7 +110,7 @@ export function TaskDetail({
         href="/formacao/turma"
         className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />
+        <ArrowLeft className="h-4 w-4" />
         Voltar para a turma
       </Link>
 
@@ -145,8 +145,8 @@ export function TaskDetail({
 
       {/* Por que importa */}
       {tarefa.motivo && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">
+        <div className="rounded-xl border border-warning/60 bg-warning-soft p-4">
+          <p className="text-xs font-semibold text-warning">
             Por que isso importa
           </p>
           <p className="mt-1 text-sm">{tarefa.motivo}</p>
@@ -177,7 +177,7 @@ export function TaskDetail({
                   className="flex w-full items-start gap-2 text-left text-sm"
                 >
                   {c.concluido ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                   ) : (
                     <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                   )}
@@ -233,7 +233,7 @@ export function TaskDetail({
                   href={e.arquivoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 block text-sm text-primary hover:underline"
+                  className="mt-1 block font-bold text-primary underline decoration-2 underline-offset-4"
                 >
                   Abrir arquivo enviado
                 </a>
@@ -242,7 +242,7 @@ export function TaskDetail({
                   href={e.conteudo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 block break-all text-sm text-primary hover:underline"
+                  className="mt-1 block break-all font-bold text-primary underline decoration-2 underline-offset-4"
                 >
                   {e.conteudo}
                 </a>
@@ -273,10 +273,10 @@ export function TaskDetail({
 
 function RewardBanner() {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 duration-500 animate-in fade-in zoom-in">
-      <PartyPopper className="h-6 w-6 animate-bounce text-emerald-500" />
+    <div className="flex items-center gap-3 rounded-xl border border-success/60 bg-success-soft p-4 duration-500 animate-in fade-in zoom-in">
+      <PartyPopper className="h-6 w-6 animate-bounce text-success" />
       <div>
-        <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+        <p className="text-sm font-semibold text-success">
           Tarefa concluída e aprovada!
         </p>
         <p className="text-xs text-muted-foreground">

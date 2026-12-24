@@ -32,9 +32,9 @@ import {
 } from "@/components/ui/select";
 
 const PRESENCA_OPTIONS = [
-  { value: "presente", label: "Presente", icon: CheckCircle2, cls: "text-emerald-500" },
-  { value: "atrasado", label: "Atrasado", icon: Clock, cls: "text-amber-500" },
-  { value: "ausente", label: "Ausente", icon: XCircle, cls: "text-red-500" },
+  { value: "presente", label: "Presente", icon: CheckCircle2, cls: "text-success" },
+  { value: "atrasado", label: "Atrasado", icon: Clock, cls: "text-warning" },
+  { value: "ausente", label: "Ausente", icon: XCircle, cls: "text-destructive" },
   { value: "pendente", label: "Pendente", icon: Circle, cls: "text-muted-foreground" },
 ] as const;
 
@@ -154,7 +154,7 @@ export function EncontroCondutor({ context }: { context: EncontroCondutorContext
       </Button>
 
       {/* Liberar próxima etapa */}
-      <div className="rounded-lg border border-border bg-card p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm font-semibold">Liberar próxima etapa</p>
@@ -242,7 +242,7 @@ function MembroSection({
   const presencaAtual = membro.presenca?.presenca ?? "pendente";
 
   return (
-    <div className="rounded-lg border border-border bg-card p-4">
+    <div className="rounded-2xl border border-border bg-card p-4">
       {/* Header do membro */}
       <div className="flex items-center gap-3">
         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-xs font-semibold">
@@ -270,7 +270,7 @@ function MembroSection({
               {PRESENCA_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
                   <span className={`flex items-center gap-1.5 ${opt.cls}`}>
-                    <opt.icon className="h-3 w-3" />
+                    <opt.icon className="h-4 w-4" />
                     {opt.label}
                   </span>
                 </SelectItem>
@@ -284,44 +284,44 @@ function MembroSection({
       {membro.daily ? (
         <div className="mt-3 rounded-md bg-secondary/50 p-3">
           <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <MessageSquare className="h-3 w-3" />
+            <MessageSquare className="h-4 w-4" />
             Daily registrada
           </p>
           <div className="grid gap-2 text-xs sm:grid-cols-2">
             {membro.daily.concluidoPt && (
               <div>
-                <span className="font-medium text-emerald-500">Concluído:</span>{" "}
+                <span className="font-medium text-success">Concluído:</span>{" "}
                 {membro.daily.concluidoPt}
               </div>
             )}
             {membro.daily.andamentoPt && (
               <div>
-                <span className="font-medium text-blue-500">Andamento:</span>{" "}
+                <span className="font-medium text-primary">Andamento:</span>{" "}
                 {membro.daily.andamentoPt}
               </div>
             )}
             {membro.daily.proximoPt && (
               <div>
-                <span className="font-medium text-amber-500">Próximo:</span>{" "}
+                <span className="font-medium text-warning">Próximo:</span>{" "}
                 {membro.daily.proximoPt}
               </div>
             )}
             {membro.daily.bloqueioPt && (
               <div>
-                <span className="font-medium text-red-500">Bloqueio:</span>{" "}
+                <span className="font-medium text-destructive">Bloqueio:</span>{" "}
                 {membro.daily.bloqueioPt}
               </div>
             )}
             {membro.daily.ajudaPt && (
               <div className="sm:col-span-2">
-                <span className="font-medium text-purple-500">Ajuda:</span>{" "}
+                <span className="font-medium text-chart-4">Ajuda:</span>{" "}
                 {membro.daily.ajudaPt}
               </div>
             )}
           </div>
         </div>
       ) : (
-        <p className="mt-3 text-xs text-muted-foreground/60">
+        <p className="mt-3 text-xs text-muted-foreground">
           Daily não registrada ainda.
         </p>
       )}
@@ -330,7 +330,7 @@ function MembroSection({
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <div>
           <label className="mb-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
-            <MessageSquare className="h-3 w-3" />
+            <MessageSquare className="h-4 w-4" />
             Fala em PT (doc)
           </label>
           <Textarea
@@ -343,7 +343,7 @@ function MembroSection({
         </div>
         <div>
           <label className="mb-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
-            <Languages className="h-3 w-3" />
+            <Languages className="h-4 w-4" />
             Versão em inglês
           </label>
           <Textarea

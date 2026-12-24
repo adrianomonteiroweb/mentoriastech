@@ -173,7 +173,7 @@ export function JobAlertsTable({ refreshKey = 0 }: JobAlertsTableProps) {
                       )}
                       {item.is_international && (
                         <Badge variant="outline" className="gap-1 text-xs">
-                          <Globe className="h-3 w-3" /> Intl
+                          <Globe className="h-4 w-4" /> Intl
                         </Badge>
                       )}
                       {WORK_MODEL_BADGES[item.work_model] && (
@@ -183,7 +183,7 @@ export function JobAlertsTable({ refreshKey = 0 }: JobAlertsTableProps) {
                       )}
                       {item.work_model !== "remote" && item.cities.length > 0 && (
                         <Badge variant="secondary" className="gap-1 text-xs">
-                          <MapPin className="h-3 w-3" />
+                          <MapPin className="h-4 w-4" />
                           {item.cities.length} cidade{item.cities.length !== 1 ? "s" : ""}
                         </Badge>
                       )}
@@ -199,7 +199,7 @@ export function JobAlertsTable({ refreshKey = 0 }: JobAlertsTableProps) {
                   </TableCell>
                   <TableCell>
                     {item.enabled ? (
-                      <Badge className="bg-green-500/10 text-green-600">Ativo</Badge>
+                      <Badge className="bg-success-soft text-success">Ativo</Badge>
                     ) : (
                       <Badge variant="outline" className="text-muted-foreground">
                         Pausado

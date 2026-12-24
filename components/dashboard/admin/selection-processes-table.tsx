@@ -78,7 +78,7 @@ export function SelectionProcessesTable({ refreshKey = 0 }: SelectionProcessesTa
                 </TableCell>
                 <TableCell>
                   <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <Users className="h-3 w-3" />
+                    <Users className="h-4 w-4" />
                     {process.candidate_count ?? 0}
                   </span>
                 </TableCell>
@@ -89,7 +89,7 @@ export function SelectionProcessesTable({ refreshKey = 0 }: SelectionProcessesTa
                   <div className="flex flex-wrap gap-1">
                     <Button size="sm" variant="outline" className="h-7 text-xs" asChild>
                       <Link href={`/admin/selection-processes/${process.id}`}>
-                        Ver detalhes <ArrowRight className="h-3 w-3 ml-1" />
+                        Ver detalhes <ArrowRight className="h-4 w-4 ml-1" />
                       </Link>
                     </Button>
                     <Button
@@ -98,7 +98,7 @@ export function SelectionProcessesTable({ refreshKey = 0 }: SelectionProcessesTa
                       className="h-7 text-xs text-destructive"
                       onClick={() => deleteProcess(process.id)}
                     >
-                      <Trash2 className="h-3 w-3 mr-1" /> Remover
+                      <Trash2 className="h-4 w-4 mr-1" /> Remover
                     </Button>
                   </div>
                 </TableCell>

@@ -37,16 +37,16 @@ export function BookingStepper({
   return (
     <div ref={rootRef} className="flex scroll-mt-24 flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <div className="flex items-center flex-wrap justify-between gap-x-3 text-base text-muted-foreground">
           <span>
             Passo {currentStep + 1} de {steps.length}
           </span>
-          <span className="font-medium text-foreground">{steps[currentStep]}</span>
+          <span className="font-bold text-foreground">{steps[currentStep]}</span>
         </div>
         <Progress
           value={((currentStep + 1) / steps.length) * 100}
           aria-label="Progresso da solicitação"
-          className="h-1.5"
+          className="h-2.5 border border-input"
         />
       </div>
 

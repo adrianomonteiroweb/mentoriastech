@@ -21,15 +21,15 @@ export function SprintHeader({ sprint }: { sprint: SimSprintApi }) {
   const progress = total > 0 ? Math.round((done / total) * 100) : 0
 
   return (
-    <header className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+    <header className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h1 className="text-lg md:text-xl font-bold text-foreground">
+          <h1 className="title-display text-2xl sm:text-3xl">
             {sprint.title}
           </h1>
           {sprint.objective && (
             <p className="mt-0.5 text-sm text-muted-foreground line-clamp-2">
-              <Target className="inline h-3.5 w-3.5 mr-1" aria-hidden="true" />
+              <Target className="inline h-4 w-4 mr-1" aria-hidden="true" />
               {sprint.objective}
             </p>
           )}

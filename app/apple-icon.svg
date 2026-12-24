@@ -1,18 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="180" y2="180" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#0d1117"/>
-      <stop offset="1" stop-color="#161b22"/>
-    </linearGradient>
-    <linearGradient id="fg" x1="0" y1="0" x2="180" y2="180" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#60a5fa"/>
-      <stop offset="1" stop-color="#3b82f6"/>
-    </linearGradient>
-  </defs>
-  <rect width="180" height="180" fill="url(#bg)"/>
-  <g fill="none" stroke="url(#fg)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 53 56 L 33 90 L 53 124"/>
-    <path d="M 98 56 L 82 124"/>
-    <path d="M 127 56 L 147 90 L 127 124"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="64" height="64">
+  <rect width="512" height="512" fill="#07172e"/>
+  <path transform="translate(64.78 108.99) scale(3.8168)" d="M33.05 50.76 3.16 38.99V25.45L33.05 13.68V25.23L13.15 31.96V32.26L33.05 39.21ZM35.72 62.74 53.26 4.88H64.5L46.97 62.74ZM67.17 50.76V39.21L87.07 32.26V31.96L67.17 25.23V13.68L97.06 25.45V38.99Z" fill="#72bdff"/>
+  <rect x="188.8" y="375.41" width="134.4" height="22" rx="11" fill="#ffb169"/>
 </svg>

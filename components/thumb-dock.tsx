@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Briefcase, LayoutGrid } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { JOBSTECH_URL } from "@/lib/products";
 import { trackPageEvent } from "@/lib/track-page";
 
 /**
@@ -12,7 +13,7 @@ import { trackPageEvent } from "@/lib/track-page";
  * o formulário. Oculto em telas grandes (lg:hidden), onde não há polegar.
  */
 const NAV = [
-  { label: "Vagas", href: "/jobs", icon: Briefcase },
+  { label: "Vagas", href: JOBSTECH_URL, icon: Briefcase },
   { label: "Temas", href: "/#temas", icon: LayoutGrid },
 ];
 
@@ -32,8 +33,9 @@ export function ThumbDock() {
 
   return (
     <div
+      data-chrome="hide-on-focus"
       className={cn(
-        "fixed inset-x-0 bottom-0 z-50 transition-all duration-300 lg:hidden",
+        "bottom-dock fixed inset-x-0 bottom-0 z-50 transition-all duration-300 lg:hidden",
         hidden
           ? "pointer-events-none translate-y-full opacity-0"
           : "translate-y-0 opacity-100",
@@ -42,17 +44,17 @@ export function ThumbDock() {
       <div className="mx-auto max-w-lg px-3 pb-[calc(env(safe-area-inset-bottom)+0.6rem)] pt-2">
         <nav
           aria-label="Ações rápidas"
-          className="flex items-stretch gap-1.5 rounded-2xl border border-border bg-card/95 p-1.5 shadow-lg shadow-black/20 backdrop-blur-md"
+          className="flex items-stretch gap-1.5 rounded-2xl border-2 border-input bg-card p-1.5 shadow-lg shadow-black/20"
         >
           {NAV.map((item) => (
             <Link
               key={item.label}
               href={item.href}
               onClick={() => trackPageEvent("click", "dock_nav")}
-              className="flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              className="flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span className="text-xs font-medium leading-none">
+              <span className="text-xs font-bold leading-none">
                 {item.label}
               </span>
             </Link>
@@ -60,7 +62,7 @@ export function ThumbDock() {
           <a
             href="#booking"
             onClick={() => trackPageEvent("click", "dock_cta")}
-            className="flex min-h-12 flex-[2.2] items-center justify-center gap-1.5 rounded-xl bg-primary px-2.5 text-center text-sm font-semibold leading-tight text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+            className="flex min-h-12 flex-[2.2] items-center justify-center gap-1.5 rounded-xl bg-primary px-2.5 text-center text-base font-bold leading-tight text-primary-foreground shadow-sm transition-colors hover:underline hover:decoration-2 hover:underline-offset-4"
           >
             Agendar mentoria
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />

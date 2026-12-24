@@ -114,7 +114,7 @@ export function AddMenteeToSelectionProcessDialog({
                     <span className="flex items-center gap-2">
                       {process.company} — {process.position}
                       {process.status === "closed" && (
-                        <Badge variant="outline" className="text-[10px]">Encerrado</Badge>
+                        <Badge variant="outline" className="text-xs">Encerrado</Badge>
                       )}
                     </span>
                   </SelectItem>
@@ -124,7 +124,7 @@ export function AddMenteeToSelectionProcessDialog({
           )}
 
           {success && (
-            <p className="flex items-center gap-1.5 text-sm text-emerald-500">
+            <p className="flex items-center gap-1.5 text-sm text-success">
               <CheckCircle2 className="h-4 w-4" /> {success}
             </p>
           )}

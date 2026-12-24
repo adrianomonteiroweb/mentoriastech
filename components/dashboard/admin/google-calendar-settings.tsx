@@ -156,13 +156,13 @@ export function GoogleCalendarSettings() {
                 Conectado{status.email ? ` como ${status.email}` : ""}, mas a conexão não está funcionando.
               </span>
               {status.health_error && (
-                <span className="text-xs text-destructive/90">{status.health_error}</span>
+                <span className="text-xs text-destructive">{status.health_error}</span>
               )}
             </div>
           </div>
         ) : connected ? (
           <div className="flex flex-col gap-1">
-            <p className="flex items-center gap-2 text-sm text-green-500">
+            <p className="flex items-center gap-2 text-sm text-success">
               <CheckCircle2 className="h-4 w-4" />
               Conectado{status?.email ? ` como ${status.email}` : ""}
             </p>
@@ -179,7 +179,7 @@ export function GoogleCalendarSettings() {
         )}
 
         {message && (
-          <p className={`text-sm ${isError ? "text-destructive" : "text-green-500"}`}>
+          <p className={`text-sm ${isError ? "text-destructive" : "text-success"}`}>
             {message}
           </p>
         )}
@@ -229,7 +229,7 @@ export function GoogleCalendarSettings() {
                 onClick={copyRedirectUri}
                 aria-label="Copiar URI de redirecionamento"
               >
-                {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+                {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
               </Button>
             </div>
           </div>

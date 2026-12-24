@@ -54,7 +54,7 @@ export function TrilhaClient({ email }: Props) {
             ))}
 
             {tracks.length > activeEnrollments.length && (
-              <details className="rounded-lg border border-border bg-card p-4">
+              <details className="rounded-2xl border border-border bg-card p-4">
                 <summary className="cursor-pointer text-sm font-medium text-foreground">
                   Inscrever-se em outra trilha
                 </summary>
@@ -78,7 +78,7 @@ export function TrilhaClient({ email }: Props) {
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <Route className="h-6 w-6" />
               </div>
-              <h1 className="text-xl font-semibold text-foreground">
+              <h1 className="title-display text-3xl sm:text-4xl">
                 Comece sua trilha
               </h1>
               <p className="text-sm text-muted-foreground">
@@ -88,7 +88,7 @@ export function TrilhaClient({ email }: Props) {
             </div>
 
             {tracks.length > 0 ? (
-              <div className="rounded-lg border border-border bg-card p-5">
+              <div className="rounded-2xl border border-border bg-card p-5">
                 <TrilhaEnrollForm
                   tracks={tracks}
                   mode="authenticated"

@@ -51,7 +51,7 @@ export function FaqSection() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
       />
       <div className="flex items-center gap-4">
-        <h2 id="faq-title" className="flex-1 text-2xl font-bold tracking-tight text-foreground">
+        <h2 id="faq-title" className="title-display flex-1 text-3xl">
           Perguntas frequentes
         </h2>
         <EloMascot pose="duvida" height={88} />
@@ -59,7 +59,7 @@ export function FaqSection() {
       <Accordion type="single" collapsible className="mt-2">
         {FAQ_ITEMS.map((item) => (
           <AccordionItem key={item.question} value={item.question}>
-            <AccordionTrigger className="gap-4 text-left leading-snug hover:no-underline">
+            <AccordionTrigger className="gap-4 text-left text-lg font-bold leading-snug hover:no-underline">
               {item.question}
             </AccordionTrigger>
             <AccordionContent className="pr-8 text-base leading-relaxed text-muted-foreground">

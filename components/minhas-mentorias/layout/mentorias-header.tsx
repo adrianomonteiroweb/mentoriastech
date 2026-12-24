@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { Home, LogOut, User } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
+import { ReadingControls } from "@/components/theme-toggle"
 import { cn } from "@/lib/utils"
 
 const DESKTOP_NAV = [
@@ -50,22 +51,28 @@ export function MentoriasHeader({ email, title = "Minhas Mentorias" }: Mentorias
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
+    <header
+      data-chrome="hide-on-focus"
+      className="site-header sticky top-0 z-40 border-b-2 border-border bg-card"
+    >
       <div className="mx-auto max-w-2xl px-4">
-        <div className="flex h-14 items-center justify-between">
-          <div className="flex flex-col">
-            <h1 className="text-lg font-semibold text-foreground">{title}</h1>
-            <p className="text-sm text-muted-foreground leading-none">{email}</p>
+        <div className="flex min-h-16 flex-wrap items-center justify-between gap-2 py-2">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <h1 className="title-display text-2xl">{title}</h1>
+            <p className="break-all text-sm leading-tight text-muted-foreground">{email}</p>
           </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+          <ReadingControls />
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 min-h-[44px] text-sm text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-input px-3 min-h-[44px] text-sm font-bold hover:bg-muted"
             aria-label="Sair da conta"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Sair</span>
           </button>
+          </div>
         </div>
 
         <nav
@@ -80,9 +87,9 @@ export function MentoriasHeader({ email, title = "Minhas Mentorias" }: Mentorias
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-t-md border-b-2 transition-colors",
+                  "inline-flex items-center gap-1.5 px-3 py-2 text-base font-semibold rounded-t-md border-b-4 transition-colors",
                   isActive
-                    ? "border-primary text-primary"
+                    ? "border-brand font-bold text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
                 )}
               >

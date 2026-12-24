@@ -38,9 +38,9 @@ const TOPIC_ICONS: LucideIcon[] = [
 ]
 
 const RANK_COLORS = [
-  "text-yellow-400",
-  "text-gray-300",
-  "text-amber-600",
+  "text-warning",
+  "text-muted-foreground",
+  "text-warning",
 ]
 
 function getIconForTopic(index: number): LucideIcon {
@@ -66,7 +66,7 @@ export function TopicRanking() {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center gap-2 pb-3">
-        <Trophy className="h-5 w-5 text-yellow-400" />
+        <Trophy className="h-5 w-5 text-warning" />
         <CardTitle className="text-base">Ranking de Temas</CardTitle>
       </CardHeader>
       <CardContent>
@@ -96,13 +96,13 @@ export function TopicRanking() {
                   <span className={`w-5 text-center text-xs font-bold ${rankColor}`}>
                     {index + 1}
                   </span>
-                  <Icon className={`h-4 w-4 shrink-0 ${index === 0 ? "text-yellow-400" : "text-muted-foreground"}`} />
+                  <Icon className={`h-4 w-4 shrink-0 ${index === 0 ? "text-warning" : "text-muted-foreground"}`} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-sm truncate">{topic.topicName}</span>
                       <Badge
                         variant={topic.category === "paid" ? "default" : "outline"}
-                        className="text-[9px] px-1 py-0 h-4 shrink-0"
+                        className="text-xs px-1 py-0 h-4 shrink-0"
                       >
                         {topic.category === "paid" ? "Pago" : "Gratuito"}
                       </Badge>
@@ -111,11 +111,11 @@ export function TopicRanking() {
                       <div
                         className={`h-full rounded-full transition-all ${
                           index === 0
-                            ? "bg-yellow-400"
+                            ? "bg-warning"
                             : index === 1
-                              ? "bg-gray-300"
+                              ? "bg-muted-foreground"
                               : index === 2
-                                ? "bg-amber-600"
+                                ? "bg-warning"
                                 : "bg-primary/50"
                         }`}
                         style={{ width: `${barWidth}%` }}

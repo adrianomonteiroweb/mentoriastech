@@ -91,7 +91,7 @@ export function BookingTasksView({ bookingId }: { bookingId: string }) {
   if (!tasks || tasks.length === 0) {
     return (
       <div className="py-8 text-center">
-        <CheckSquare className="mx-auto h-8 w-8 text-muted-foreground/50 mb-2" aria-hidden="true" />
+        <CheckSquare className="mx-auto h-8 w-8 text-muted-foreground mb-2" aria-hidden="true" />
         <p className="text-base text-muted-foreground">
           Nenhuma tarefa registrada para esta sessão.
         </p>
@@ -122,7 +122,7 @@ export function BookingTasksView({ bookingId }: { bookingId: string }) {
               {togglingId === task.id ? (
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-hidden="true" />
               ) : task.completed ? (
-                <CheckSquare className="h-5 w-5 text-emerald-500" aria-hidden="true" />
+                <CheckSquare className="h-5 w-5 text-success" aria-hidden="true" />
               ) : (
                 <Square className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
               )}
@@ -158,9 +158,9 @@ export function BookingTasksView({ bookingId }: { bookingId: string }) {
                   className="flex items-start gap-3 rounded-lg bg-secondary/30 px-3 py-2.5"
                 >
                   <div className="mt-0.5 shrink-0">
-                    {item.type === "comment" && <MessageSquare className="h-4 w-4 text-amber-500" aria-hidden="true" />}
-                    {item.type === "audio" && <Mic className="h-4 w-4 text-green-500" aria-hidden="true" />}
-                    {item.type === "file" && <Paperclip className="h-4 w-4 text-blue-500" aria-hidden="true" />}
+                    {item.type === "comment" && <MessageSquare className="h-4 w-4 text-warning" aria-hidden="true" />}
+                    {item.type === "audio" && <Mic className="h-4 w-4 text-success" aria-hidden="true" />}
+                    {item.type === "file" && <Paperclip className="h-4 w-4 text-primary" aria-hidden="true" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     {item.title && (
@@ -198,7 +198,7 @@ export function BookingTasksView({ bookingId }: { bookingId: string }) {
                       className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/10 px-2.5 min-h-[40px] text-sm text-primary hover:bg-primary/20 shrink-0 transition-colors"
                       aria-label={`Baixar ${item.title || "arquivo"}`}
                     >
-                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Download className="h-4 w-4" aria-hidden="true" />
                       Baixar
                     </a>
                   )}

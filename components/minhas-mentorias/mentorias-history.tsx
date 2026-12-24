@@ -80,10 +80,10 @@ export function MentoriasHistory({ email, bookings, draft, limitMessage }: Props
           totalCompleted={totalCompleted}
         />
 
-        <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 flex gap-3">
-          <AlertTriangle className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="flex flex-col gap-1 text-sm text-amber-800 dark:text-amber-200">
-            <p className="font-semibold text-amber-900 dark:text-amber-100">Como ler estas anotações</p>
+        <div className="rounded-lg border border-warning/60 bg-warning-soft p-4 flex gap-3">
+          <AlertTriangle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="flex flex-col gap-1 text-sm text-warning">
+            <p className="font-semibold text-warning">Como ler estas anotações</p>
             <p className="leading-relaxed">
               Trate este registro como um <strong>guia</strong>: leia com calma e
               verifique se há erros ou interpretações equivocadas. Use os botões de
@@ -93,7 +93,7 @@ export function MentoriasHistory({ email, bookings, draft, limitMessage }: Props
         </div>
 
         <section aria-label="Histórico de sessões">
-          <h2 className="text-base font-semibold text-muted-foreground mb-3">
+          <h2 className="title-display text-2xl text-muted-foreground mb-3">
             Histórico
           </h2>
 
@@ -111,7 +111,7 @@ export function MentoriasHistory({ email, bookings, draft, limitMessage }: Props
             <div className="flex flex-col gap-6">
               {Array.from(monthGroups.entries()).map(([month, items]) => (
                 <div key={month} className="flex flex-col gap-2">
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                  <h3 className="text-sm font-semibold text-muted-foreground">
                     {formatMonthLabel(month)}
                   </h3>
                   <div className="flex flex-col gap-2">

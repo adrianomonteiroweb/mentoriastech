@@ -1,17 +1,39 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import {
+  Atkinson_Hyperlegible_Mono,
+  Atkinson_Hyperlegible_Next,
+  Bricolage_Grotesque,
+} from 'next/font/google'
 
 import 'react-phone-number-input/style.css'
 import './globals.css'
 import { PWARegister } from '@/components/pwa-register'
 import { InstallPrompt } from '@/components/install-prompt'
-import { ThemeProvider } from '@/components/theme-provider'
-import { ThemeColorMeta, ThemeToggle } from '@/components/theme-toggle'
+import { ReadingPrefsProvider } from '@/components/reading-prefs'
 import { Toaster } from '@/components/ui/sonner'
+import { PREFS_SCRIPT } from '@/lib/prefs-script'
 import { SITE_URL } from '@/lib/site'
 
-const _geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
-const _geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
+// Atkinson Hyperlegible foi desenhada pelo Braille Institute para baixa visão:
+// diferencia I, l e 1. A Bricolage é a letra dos títulos dos posts.
+const atkinson = Atkinson_Hyperlegible_Next({
+  subsets: ['latin'],
+  variable: '--font-atkinson-next',
+  display: 'swap',
+  adjustFontFallback: false,
+})
+const atkinsonMono = Atkinson_Hyperlegible_Mono({
+  subsets: ['latin'],
+  variable: '--font-atkinson-mono',
+  display: 'swap',
+  adjustFontFallback: false,
+  preload: false,
+})
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  variable: '--font-bricolage',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -49,13 +71,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
-    { media: '(prefers-color-scheme: dark)', color: '#1a2a44' },
+    { media: '(prefers-color-scheme: light)', color: '#f2f5fc' },
+    { media: '(prefers-color-scheme: dark)', color: '#07172e' },
   ],
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 5,
-  userScalable: true,
   viewportFit: 'cover',
 }
 
@@ -66,7 +86,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
-      <body className={`${_geistSans.variable} ${_geistMono.variable} font-sans antialiased`}>
+      <body className={`${atkinson.variable} ${atkinsonMono.variable} ${bricolage.variable} font-sans antialiased`}>
+        <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
         {/* JSON-LD renderizado no body, conforme o padrão do Next.js. */}
         <script
           type="application/ld+json"
@@ -97,20 +118,12 @@ export default function RootLayout({
             }),
           }}
         />
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-          storageKey="mentoriastech-theme"
-        >
-          <ThemeColorMeta />
+        <ReadingPrefsProvider>
           {children}
-          <ThemeToggle />
           <PWARegister />
           <InstallPrompt />
           <Toaster richColors closeButton position="top-right" />
-        </ThemeProvider>
+        </ReadingPrefsProvider>
       </body>
     </html>
   )

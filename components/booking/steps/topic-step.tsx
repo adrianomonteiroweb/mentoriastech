@@ -123,7 +123,7 @@ export function TopicStep({
         <button
           type="button"
           onClick={onShowAll}
-          className="min-h-11 self-center rounded-lg px-3 text-sm font-medium text-primary hover:underline"
+          className="min-h-11 self-center rounded-lg px-3 font-bold text-primary underline decoration-2 underline-offset-4"
         >
           Ver todos os temas
         </button>
@@ -185,7 +185,7 @@ function FreeTopicCard({
               {mentors.slice(0, 3).map((option) => (
                 <Avatar key={option.mentorId} className="h-6 w-6 border-2 border-card">
                   {option.avatarUrl && <AvatarImage src={option.avatarUrl} alt="" />}
-                  <AvatarFallback className="bg-primary/15 text-[9px] font-semibold text-primary">
+                  <AvatarFallback className="bg-primary/15 text-xs font-semibold text-primary">
                     {getInitials(option.mentorName)}
                   </AvatarFallback>
                 </Avatar>
@@ -233,7 +233,7 @@ function PaidTopicCard({ topic, isSelected, tabbable, onSelect }: TopicCardProps
         type="button"
         onClick={() => setDetailsOpen(true)}
         aria-label={`Ver mais detalhes sobre ${topic.name}`}
-        className="flex min-h-11 items-center gap-1.5 px-4 pb-1 text-sm font-medium text-primary hover:underline focus-visible:ring-inset focus-visible:ring-offset-0"
+        className="flex min-h-11 items-center gap-1.5 px-4 pb-1 font-bold text-primary underline decoration-2 underline-offset-4 focus-visible:ring-inset focus-visible:ring-offset-0"
       >
         <Info className="h-4 w-4" aria-hidden="true" />
         Ver mais detalhes

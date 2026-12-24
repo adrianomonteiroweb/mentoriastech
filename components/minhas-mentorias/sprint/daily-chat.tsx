@@ -57,21 +57,21 @@ const KIND_META: Record<
     icon: ClipboardList,
     placeholder: "O que você fez e o que fará hoje…",
     hint: "Sua daily: documente avanços e o próximo passo. Não precisa de resposta.",
-    tone: "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/30",
+    tone: "text-primary bg-primary/10 border-primary/60",
   },
   impediment: {
     label: "Impedimento",
     icon: AlertTriangle,
     placeholder: "O que está te travando? Descreva o bloqueio…",
     hint: "Algo te bloqueia? Sinalize cedo — o Tech Lead recebe no inbox.",
-    tone: "text-red-600 dark:text-red-400 bg-red-500/10 border-red-500/30",
+    tone: "text-destructive bg-destructive/10 border-destructive/60",
   },
   doubt: {
     label: "Dúvida",
     icon: HelpCircle,
     placeholder: "Sua pergunta ao Tech Lead…",
     hint: "Uma pergunta pontual pro Tech Lead — aparece no inbox dele.",
-    tone: "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30",
+    tone: "text-warning bg-warning-soft border-warning/60",
   },
 }
 
@@ -83,7 +83,7 @@ function KindBadge({ kind }: { kind: SimDailyMessageKind }) {
   const Icon = meta.icon
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${meta.tone}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs font-semibold ${meta.tone}`}
     >
       <Icon className="h-2.5 w-2.5" aria-hidden="true" />
       {meta.label}
@@ -225,7 +225,7 @@ export function DailyChat({
   return (
     <div className={`flex flex-col gap-3 ${fill ? "h-full" : ""}`}>
       <div
-        className={`flex flex-col gap-3 overflow-y-auto rounded-xl border border-border bg-card p-3 ${
+        className={`flex flex-col gap-3 overflow-y-auto rounded-2xl border border-border bg-card p-3 ${
           fill ? "min-h-0 flex-1" : "max-h-[55vh] min-h-[200px]"
         }`}
         role="log"
@@ -238,7 +238,7 @@ export function DailyChat({
         ) : messages.length === 0 ? (
           <div className="py-8 text-center">
             <MessageSquarePlus
-              className="mx-auto h-8 w-8 text-muted-foreground/50"
+              className="mx-auto h-8 w-8 text-muted-foreground"
               aria-hidden="true"
             />
             <p className="mt-2 text-base text-muted-foreground">
@@ -288,14 +288,14 @@ export function DailyChat({
                       <p
                         className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
                           message.score_event.delta > 0
-                            ? "bg-green-500/10 text-green-600 dark:text-green-400"
-                            : "bg-red-500/10 text-red-600 dark:text-red-400"
+                            ? "bg-success-soft text-success"
+                            : "bg-destructive/10 text-destructive"
                         }`}
                       >
                         {message.score_event.delta > 0 ? (
-                          <TrendingUp className="h-3 w-3" aria-hidden="true" />
+                          <TrendingUp className="h-4 w-4" aria-hidden="true" />
                         ) : (
-                          <TrendingDown className="h-3 w-3" aria-hidden="true" />
+                          <TrendingDown className="h-4 w-4" aria-hidden="true" />
                         )}
                         {message.score_event.delta > 0 ? "+" : ""}
                         {message.score_event.delta} ·{" "}
@@ -312,7 +312,7 @@ export function DailyChat({
       </div>
 
       {!disabled && (
-        <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+        <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-3">
           {role === "mentee" && (
             <div className="flex flex-col gap-1.5">
               <div
@@ -336,13 +336,13 @@ export function DailyChat({
                           : "border border-transparent text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Icon className="h-4 w-4" aria-hidden="true" />
                       {meta.label}
                     </button>
                   )
                 })}
               </div>
-              <p className="px-1 text-[11px] text-muted-foreground">
+              <p className="px-1 text-xs text-muted-foreground">
                 {KIND_META[kind].hint}
               </p>
             </div>

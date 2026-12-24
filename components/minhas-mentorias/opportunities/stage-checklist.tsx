@@ -46,7 +46,7 @@ export function StageChecklist({ opportunityId, items }: Props) {
         </p>
       )}
       {checked === total && total > 0 && (
-        <p className="text-xs text-green-400">
+        <p className="text-xs text-success">
           Tudo pronto! Voce pode avancar para a proxima etapa.
         </p>
       )}

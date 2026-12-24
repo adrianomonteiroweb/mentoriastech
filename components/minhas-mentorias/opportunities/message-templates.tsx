@@ -55,12 +55,12 @@ function TemplateCard({
           >
             {copied ? (
               <>
-                <Check className="h-3 w-3 mr-1 text-green-400" />
+                <Check className="h-4 w-4 mr-1 text-success" />
                 Copiado
               </>
             ) : (
               <>
-                <Copy className="h-3 w-3 mr-1" />
+                <Copy className="h-4 w-4 mr-1" />
                 Copiar
               </>
             )}

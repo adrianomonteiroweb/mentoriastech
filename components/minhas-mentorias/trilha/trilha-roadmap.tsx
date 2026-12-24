@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import {
   CalendarDays,
   CheckCircle2,
@@ -14,6 +13,7 @@ import {
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
+import { contentUrl } from "@/lib/products"
 import { cn } from "@/lib/utils"
 import type {
   TrackEnrollmentWithDetails,
@@ -24,12 +24,12 @@ const STATUS_META: Record<
   TrackPhaseStatus,
   { label: string; icon: typeof Circle; className: string }
 > = {
-  locked: { label: "Bloqueada", icon: Lock, className: "text-muted-foreground/60" },
+  locked: { label: "Bloqueada", icon: Lock, className: "text-muted-foreground" },
   pending: { label: "A agendar", icon: Circle, className: "text-primary" },
   scheduled: { label: "Agendada", icon: CalendarDays, className: "text-primary" },
-  in_progress: { label: "Em andamento", icon: Clock, className: "text-amber-400" },
-  completed: { label: "Concluída", icon: CheckCircle2, className: "text-emerald-400" },
-  skipped: { label: "Pulada", icon: Circle, className: "text-muted-foreground/40" },
+  in_progress: { label: "Em andamento", icon: Clock, className: "text-warning" },
+  completed: { label: "Concluída", icon: CheckCircle2, className: "text-success" },
+  skipped: { label: "Pulada", icon: Circle, className: "text-muted-foreground" },
 }
 
 function formatDate(date: string | null): string {
@@ -54,8 +54,8 @@ export function TrilhaRoadmap({
   return (
     <div className="flex flex-col gap-5">
       {enrollment.status === "pending" && (
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
-          <p className="text-sm font-medium text-amber-300">
+        <div className="rounded-lg border border-warning/60 bg-warning-soft p-4">
+          <p className="text-sm font-medium text-warning">
             Inscrição pendente
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -65,7 +65,7 @@ export function TrilhaRoadmap({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
         {enrollment.track?.cover_image_url && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -79,7 +79,7 @@ export function TrilhaRoadmap({
         <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-foreground">
+            <h2 className="title-display text-2xl">
               {enrollment.track?.title || "Trilha"}
             </h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
@@ -107,7 +107,7 @@ export function TrilhaRoadmap({
           return (
             <li
               key={phase.id}
-              className="rounded-lg border border-border bg-card p-4"
+              className="rounded-2xl border border-border bg-card p-4"
             >
               <div className="flex items-start gap-3">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-foreground">
@@ -124,7 +124,7 @@ export function TrilhaRoadmap({
                         meta.className,
                       )}
                     >
-                      <Icon className="h-3.5 w-3.5" />
+                      <Icon className="h-4 w-4" />
                       {meta.label}
                     </span>
                   </div>
@@ -134,7 +134,7 @@ export function TrilhaRoadmap({
                     <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                       {phase.booking.session_date && (
                         <span className="inline-flex items-center gap-1">
-                          <CalendarDays className="h-3.5 w-3.5" />
+                          <CalendarDays className="h-4 w-4" />
                           {formatDate(phase.booking.session_date)}
                           {phase.booking.start_time
                             ? ` às ${phase.booking.start_time.slice(0, 5)}`
@@ -146,9 +146,9 @@ export function TrilhaRoadmap({
                           href={phase.booking.google_meet_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-primary hover:underline"
+                          className="inline-flex items-center gap-1 font-bold text-primary underline decoration-2 underline-offset-4"
                         >
-                          <Video className="h-3.5 w-3.5" />
+                          <Video className="h-4 w-4" />
                           Entrar na chamada
                         </a>
                       )}
@@ -173,14 +173,14 @@ export function TrilhaRoadmap({
                   {phase.content.length > 0 && (
                     <div className="mt-3 flex flex-col gap-1.5">
                       {phase.content.map((item) => (
-                        <Link
+                        <a
                           key={item.id}
-                          href={`/content/${item.id}`}
+                          href={contentUrl(item.id)}
                           className="inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-primary"
                         >
-                          <FileText className="h-3.5 w-3.5" />
+                          <FileText className="h-4 w-4" />
                           {item.title}
-                        </Link>
+                        </a>
                       ))}
                     </div>
                   )}
@@ -193,7 +193,7 @@ export function TrilhaRoadmap({
 
       {enrollment.target_international && (
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Globe className="h-3.5 w-3.5 text-primary" />
+          <Globe className="h-4 w-4 text-primary" />
           Trilha preparada para vagas internacionais.
         </p>
       )}

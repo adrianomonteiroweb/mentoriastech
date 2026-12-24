@@ -41,10 +41,10 @@ function PanelContent({ email }: { email: string }) {
               href="/minhas-mentorias/historico"
               className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary mb-1"
             >
-              <ArrowLeft className="h-3 w-3" />
+              <ArrowLeft className="h-4 w-4" />
               Voltar para Minhas Mentorias
             </Link>
-            <h1 className="text-2xl font-semibold text-foreground">
+            <h1 className="title-display text-3xl sm:text-4xl">
               Painel de Oportunidades
             </h1>
             <p className="text-xs text-muted-foreground">

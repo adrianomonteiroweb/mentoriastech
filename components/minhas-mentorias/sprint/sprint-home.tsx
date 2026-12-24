@@ -56,7 +56,7 @@ export function SprintHome({ email }: Props) {
     <MentoriasShell email={email} title="Simulador de Sprint">
       <div className="mx-auto max-w-2xl px-4 py-6 flex flex-col gap-6">
         <section aria-label="Sobre o simulador">
-          <h2 className="text-xl font-bold text-foreground">
+          <h2 className="title-display text-2xl">
             Trabalhe como dev em uma empresa fictícia
           </h2>
           <p className="mt-1 text-base text-muted-foreground leading-relaxed">
@@ -81,7 +81,7 @@ export function SprintHome({ email }: Props) {
             )}
 
             <section aria-label="Vagas abertas" className="flex flex-col gap-3">
-              <h2 className="text-base font-semibold text-muted-foreground">
+              <h2 className="title-display text-2xl text-muted-foreground">
                 Vagas abertas
               </h2>
               <JobPostings
@@ -96,7 +96,7 @@ export function SprintHome({ email }: Props) {
                 aria-label="Candidaturas anteriores"
                 className="flex flex-col gap-3"
               >
-                <h2 className="text-base font-semibold text-muted-foreground">
+                <h2 className="title-display text-2xl text-muted-foreground">
                   Candidaturas anteriores
                 </h2>
                 {applications
@@ -115,7 +115,7 @@ export function SprintHome({ email }: Props) {
                 aria-label="Sprints concluídas"
                 className="flex flex-col gap-3"
               >
-                <h2 className="text-base font-semibold text-muted-foreground flex items-center gap-2">
+                <h2 className="title-display text-2xl text-muted-foreground flex items-center gap-2">
                   <History className="h-4 w-4" aria-hidden="true" />
                   Sprints anteriores
                 </h2>

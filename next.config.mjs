@@ -10,6 +10,19 @@ const DISABLED_MENTEE_TOOLS = [
   "sprint",
 ]
 
+const JOBSTECH_URL = "https://jobstech.com.br"
+const ARTIGOSTECH_URL = "https://artigostech.com.br"
+
+// Vagas e conteúdos viraram produtos próprios. Os dois sites aceitam os ids
+// antigos, então links já compartilhados continuam funcionando.
+const MOVED_PAGES = [
+  ["/jobs/insights", `${JOBSTECH_URL}/radar`],
+  ["/jobs/:id", `${JOBSTECH_URL}/vagas/:id`],
+  ["/jobs", JOBSTECH_URL],
+  ["/content/:id", `${ARTIGOSTECH_URL}/c/:id`],
+  ["/content", `${ARTIGOSTECH_URL}/conteudos`],
+]
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: {
@@ -25,6 +38,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      ...MOVED_PAGES.map(([source, destination]) => ({ source, destination, permanent: true })),
       {
         source: "/minhas-mentorias/ferramentas",
         destination: "/minhas-mentorias/dados",

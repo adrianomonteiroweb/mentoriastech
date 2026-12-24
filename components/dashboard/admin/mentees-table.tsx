@@ -80,13 +80,13 @@ const ORIGIN_CATEGORY_LABEL: Record<OriginCategory, string> = {
 }
 
 const ORIGIN_CATEGORY_COLORS: Record<OriginCategory, string> = {
-  linkedin: "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-400",
-  google: "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-400",
-  ia: "border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-300",
-  palestra: "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300",
-  indicacao: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-  instagram: "border-pink-500/30 bg-pink-500/10 text-pink-700 dark:text-pink-300",
-  evento: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  linkedin: "border-primary/60 bg-primary/10 text-primary",
+  google: "border-primary/60 bg-primary/10 text-primary",
+  ia: "border-chart-4/60 bg-chart-4/10 text-chart-4",
+  palestra: "border-chart-4/60 bg-chart-4/10 text-chart-4",
+  indicacao: "border-success/60 bg-success-soft text-success",
+  instagram: "border-chart-5/60 bg-chart-5/10 text-chart-5",
+  evento: "border-warning/60 bg-warning-soft text-warning",
 }
 
 function WhatsAppLink({ mentee }: { mentee: Profile }) {
@@ -102,9 +102,9 @@ function WhatsAppLink({ mentee }: { mentee: Profile }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Abrir conversa com ${mentee.full_name || mentee.email || "mentorado"} no WhatsApp`}
-      className="inline-flex max-w-[160px] items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-500 transition-colors hover:bg-emerald-500/20"
+      className="inline-flex max-w-[160px] items-center gap-1.5 rounded-md border border-success/60 bg-success-soft px-2.5 py-1 text-xs font-medium text-success transition-colors hover:bg-success-soft"
     >
-      <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+      <MessageCircle className="h-4 w-4 shrink-0" />
       <span className="truncate">{mentee.whatsapp}</span>
     </a>
   )
@@ -120,9 +120,9 @@ function SelectionProcessesBadge({ mentee }: { mentee: Profile }) {
     <Badge
       variant="outline"
       title={title}
-      className="w-fit gap-1 border-amber-500/30 bg-amber-500/10 text-[10px] text-amber-500"
+      className="w-fit gap-1 border-warning/60 bg-warning-soft text-xs text-warning"
     >
-      <Award className="h-3 w-3" />
+      <Award className="h-4 w-4" />
       {processes.length} processo{processes.length === 1 ? "" : "s"} seletivo{processes.length === 1 ? "" : "s"}
     </Badge>
   )
@@ -140,7 +140,7 @@ function OriginBadge({ mentee }: { mentee: Profile }) {
     <Badge
       variant="outline"
       title={title}
-      className={`w-fit text-[10px] ${ORIGIN_CATEGORY_COLORS[mentee.origin_category]}`}
+      className={`w-fit text-xs ${ORIGIN_CATEGORY_COLORS[mentee.origin_category]}`}
     >
       {label}
     </Badge>
@@ -724,7 +724,7 @@ export function MenteesTable({
                   </p>
                 </div>
                 {(m.booking_count ?? 0) > 0 && (
-                  <Badge variant="secondary" className="shrink-0 text-[10px]">
+                  <Badge variant="secondary" className="shrink-0 text-xs">
                     {m.booking_count}
                   </Badge>
                 )}
@@ -733,12 +733,12 @@ export function MenteesTable({
                 <OriginBadge mentee={m} />
                 {showSelectionProcesses && <SelectionProcessesBadge mentee={m} />}
                 {m.career_status && (
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-xs">
                     {CAREER_STATUS_LABEL[m.career_status]}
                   </Badge>
                 )}
                 {m.seniority && (
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-xs">
                     {SENIORITY_LABEL[m.seniority]}
                   </Badge>
                 )}
@@ -792,7 +792,7 @@ export function MenteesTable({
                       <div className="flex flex-wrap gap-1">
                         <OriginBadge mentee={m} />
                         {(m.booking_count ?? 0) > 0 && (
-                          <Badge variant="secondary" className="w-fit text-[10px]">
+                          <Badge variant="secondary" className="w-fit text-xs">
                             {m.booking_count} mentoria{m.booking_count === 1 ? "" : "s"}
                           </Badge>
                         )}
@@ -809,18 +809,18 @@ export function MenteesTable({
                       <div className="flex flex-col gap-1">
                         <div className="flex flex-wrap gap-1">
                           {m.career_status && (
-                            <Badge variant="outline" className="text-[10px]">
+                            <Badge variant="outline" className="text-xs">
                               {CAREER_STATUS_LABEL[m.career_status]}
                             </Badge>
                           )}
                           {m.seniority && (
-                            <Badge variant="outline" className="text-[10px]">
+                            <Badge variant="outline" className="text-xs">
                               {SENIORITY_LABEL[m.seniority]}
                             </Badge>
                           )}
                         </div>
                         {m.career_focus && (
-                          <span className="text-[11px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             {m.career_focus}
                           </span>
                         )}
@@ -846,7 +846,7 @@ export function MenteesTable({
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                         >
-                          <ExternalLink className="h-3 w-3" />
+                          <ExternalLink className="h-4 w-4" />
                           GitHub
                         </a>
                       ) : null}
@@ -857,7 +857,7 @@ export function MenteesTable({
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                         >
-                          <ExternalLink className="h-3 w-3" />
+                          <ExternalLink className="h-4 w-4" />
                           Portfólio
                         </a>
                       ) : null}
@@ -868,7 +868,7 @@ export function MenteesTable({
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary hover:underline"
                         >
-                          <Download className="h-3 w-3" />
+                          <Download className="h-4 w-4" />
                           Currículo
                         </a>
                       ) : null}
@@ -881,7 +881,7 @@ export function MenteesTable({
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
                         <Button size="sm" variant="outline" className="h-7 text-xs" title="Detalhes" onClick={() => setSelectedMentee(m)}>
-                          <Eye className="h-3 w-3 sm:mr-1" />
+                          <Eye className="h-4 w-4 sm:mr-1" />
                           <span className="hidden sm:inline">Detalhes</span>
                         </Button>
                         <Button
@@ -891,12 +891,12 @@ export function MenteesTable({
                           title="Histórico"
                           onClick={() => openHistory(m)}
                         >
-                          <ClipboardList className="h-3 w-3 sm:mr-1" />
+                          <ClipboardList className="h-4 w-4 sm:mr-1" />
                           <span className="hidden sm:inline">Histórico</span>
                           {(m.booking_count ?? 0) > 0 && (
                             <Badge
                               variant="secondary"
-                              className="ml-1 h-4 min-w-[16px] px-1 text-[10px]"
+                              className="ml-1 h-4 min-w-[16px] px-1 text-xs"
                             >
                               {m.booking_count}
                             </Badge>
@@ -968,7 +968,7 @@ export function MenteesTable({
                             className="flex items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs hover:bg-muted/50"
                           >
                             <span className="truncate">{sp.company} — {sp.position}</span>
-                            <Badge variant={sp.status === "open" ? "default" : "outline"} className="shrink-0 text-[10px]">
+                            <Badge variant={sp.status === "open" ? "default" : "outline"} className="shrink-0 text-xs">
                               {sp.status === "open" ? "Aberto" : "Encerrado"}
                             </Badge>
                           </Link>
@@ -1022,7 +1022,7 @@ export function MenteesTable({
                         <ClipboardList className="h-4 w-4" />
                         Histórico
                         {(selectedMentee.booking_count ?? 0) > 0 && (
-                          <Badge variant="secondary" className="ml-1 h-5 min-w-5 px-1 text-[10px]">
+                          <Badge variant="secondary" className="ml-1 h-5 min-w-5 px-1 text-xs">
                             {selectedMentee.booking_count}
                           </Badge>
                         )}
@@ -1135,7 +1135,7 @@ export function MenteesTable({
                     rel="noopener noreferrer"
                     className="inline-flex w-fit items-center gap-1.5 text-xs text-primary hover:underline"
                   >
-                    <Download className="h-3.5 w-3.5" />
+                    <Download className="h-4 w-4" />
                     Ver / baixar currículo atual
                   </a>
                   {!editingMentee?.resume_markdown && (
@@ -1148,9 +1148,9 @@ export function MenteesTable({
                       onClick={handleExtractResume}
                     >
                       {extractingResume ? (
-                        <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                        <Loader2 className="h-4 w-4 animate-spin mr-1" />
                       ) : (
-                        <FileText className="h-3 w-3 mr-1" />
+                        <FileText className="h-4 w-4 mr-1" />
                       )}
                       {extractingResume ? "Extraindo…" : "Extrair dados"}
                     </Button>
@@ -1176,9 +1176,9 @@ export function MenteesTable({
                   className="shrink-0"
                 >
                   {uploadingResume ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <Upload className="h-3.5 w-3.5" />
+                    <Upload className="h-4 w-4" />
                   )}
                   <span className="ml-1">{uploadingResume ? "Enviando…" : "Enviar"}</span>
                 </Button>

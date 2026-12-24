@@ -168,7 +168,7 @@ export function TurmasDashboard({
             <Link
               key={t.id}
               href={`/formacao/instrutor/turma/${t.id}`}
-              className="group rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+              className="group rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="font-medium group-hover:text-primary">
@@ -185,11 +185,11 @@ export function TurmasDashboard({
               )}
               <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
-                  <Users className="h-3.5 w-3.5" />
+                  <Users className="h-4 w-4" />
                   {t.totalMembros}/5 alunos
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <CalendarDays className="h-3.5 w-3.5" />
+                  <CalendarDays className="h-4 w-4" />
                   {t.totalEncontros} encontros
                 </span>
                 <span>Fase {t.faseAtual}</span>

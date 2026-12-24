@@ -49,22 +49,22 @@ export function OpportunityCard({ opportunity, showStage, compact }: Props) {
         {/* Badges */}
         <div className="flex flex-wrap items-center gap-1.5">
           {showStage && stage && (
-            <Badge variant="outline" className={`text-[10px] ${stage.color} ${stage.borderColor}`}>
+            <Badge variant="outline" className={`text-xs ${stage.color} ${stage.borderColor}`}>
               {stage.shortLabel}
             </Badge>
           )}
           {o.work_model && (
-            <Badge variant="outline" className="text-[10px]">
+            <Badge variant="outline" className="text-xs">
               {WORK_MODEL_LABELS[o.work_model] || o.work_model}
             </Badge>
           )}
           {o.job_level && (
-            <Badge variant="outline" className="text-[10px]">
+            <Badge variant="outline" className="text-xs">
               {JOB_LEVEL_LABELS[o.job_level] || o.job_level}
             </Badge>
           )}
           {o.status === "finalized" && o.finalization_type && (
-            <Badge variant="outline" className="text-[10px] text-gray-400 border-gray-500/40">
+            <Badge variant="outline" className="text-xs text-muted-foreground border-input">
               {FINALIZATION_LABELS[o.finalization_type] || o.finalization_type}
             </Badge>
           )}
@@ -74,7 +74,7 @@ export function OpportunityCard({ opportunity, showStage, compact }: Props) {
         {o.status !== "finalized" && (
           <div className="flex items-center justify-between gap-2">
             {totalCount > 0 && (
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {checkedCount}/{totalCount} passos
               </span>
             )}

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic"
 import { Loader2 } from "lucide-react"
-import { useTheme } from "next-themes"
+import { useReadingPrefs } from "@/components/reading-prefs"
 
 // Monaco é client-only: dynamic import com ssr desabilitado.
 // Servimos o Monaco da própria origem (public/monaco/vs, gerado por
@@ -184,8 +184,8 @@ interface Props {
 }
 
 export function CodeEditor({ path, value, readOnly, onChange, compact, theme }: Props) {
-  const { resolvedTheme } = useTheme()
-  const monacoTheme = theme ?? (resolvedTheme === "light" ? "light" : "vs-dark")
+  const { activeTheme } = useReadingPrefs()
+  const monacoTheme = theme ?? (activeTheme === "claro" ? "light" : "vs-dark")
 
   return (
     <MonacoEditor

@@ -84,12 +84,12 @@ export default function MinhasMentoriasPage() {
       </form>
 
       <div className="flex flex-col gap-3 text-center text-sm">
-        <Link href={passwordHref} className="text-primary hover:underline">
+        <Link href={passwordHref} className="font-bold text-primary underline decoration-2 underline-offset-4">
           Esqueci minha senha
         </Link>
         <p className="text-muted-foreground">
           Primeiro acesso?{" "}
-          <Link href={passwordHref} className="font-medium text-primary hover:underline">
+          <Link href={passwordHref} className="font-bold text-primary underline decoration-2 underline-offset-4">
             Crie sua senha
           </Link>
         </p>

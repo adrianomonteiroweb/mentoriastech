@@ -15,10 +15,10 @@ import { useOpportunities } from "./opportunities-context"
 import type { TodayAction } from "./types"
 
 const URGENCY_STYLES = {
-  critical: "border-l-red-500",
-  high: "border-l-orange-500",
-  medium: "border-l-amber-500",
-  low: "border-l-blue-500",
+  critical: "border-l-destructive",
+  high: "border-l-brand",
+  medium: "border-l-warning",
+  low: "border-l-primary",
 }
 
 const TYPE_ICONS = {

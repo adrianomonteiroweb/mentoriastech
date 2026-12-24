@@ -140,7 +140,7 @@ export function ContentSuggestions() {
                   rel="noopener noreferrer"
                   className="mt-1 inline-flex items-center gap-1 text-sm text-primary hover:underline"
                 >
-                  <ExternalLink className="h-3.5 w-3.5" /> Abrir link
+                  <ExternalLink className="h-4 w-4" /> Abrir link
                 </a>
               )}
 
@@ -157,7 +157,7 @@ export function ContentSuggestions() {
                     disabled={busyId === s.id}
                     onClick={() => updateStatus(s.id, "reviewed")}
                   >
-                    <CheckCircle2 className="mr-1 h-3 w-3" /> Revisada
+                    <CheckCircle2 className="mr-1 h-4 w-4" /> Revisada
                   </Button>
                 )}
                 {s.status !== "approved" && (
@@ -168,7 +168,7 @@ export function ContentSuggestions() {
                     disabled={busyId === s.id}
                     onClick={() => updateStatus(s.id, "approved")}
                   >
-                    <CheckCircle2 className="mr-1 h-3 w-3" /> Aprovar
+                    <CheckCircle2 className="mr-1 h-4 w-4" /> Aprovar
                   </Button>
                 )}
                 {s.status !== "archived" && (
@@ -179,7 +179,7 @@ export function ContentSuggestions() {
                     disabled={busyId === s.id}
                     onClick={() => updateStatus(s.id, "archived")}
                   >
-                    <Archive className="mr-1 h-3 w-3" /> Arquivar
+                    <Archive className="mr-1 h-4 w-4" /> Arquivar
                   </Button>
                 )}
                 <Button
@@ -189,7 +189,7 @@ export function ContentSuggestions() {
                   disabled={busyId === s.id}
                   onClick={() => remove(s.id)}
                 >
-                  <Trash2 className="mr-1 h-3 w-3" /> Remover
+                  <Trash2 className="mr-1 h-4 w-4" /> Remover
                 </Button>
               </div>
             </li>

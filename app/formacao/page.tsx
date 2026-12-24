@@ -52,7 +52,7 @@ export default async function FormacaoPage() {
         </p>
       </div>
 
-      <div className="w-full rounded-xl border border-border bg-card p-5 text-left">
+      <div className="w-full rounded-2xl border border-border bg-card p-5 text-left">
         {estado.tipo === "sem_sessao" && (
           <div className="space-y-3">
             <p className="text-sm text-foreground">
@@ -60,7 +60,7 @@ export default async function FormacaoPage() {
             </p>
             <Link
               href="/minhas-mentorias"
-              className="inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              className="inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:underline hover:decoration-2 hover:underline-offset-4"
             >
               Acessar minha conta
             </Link>
@@ -84,7 +84,7 @@ export default async function FormacaoPage() {
 
         {estado.tipo === "aguardando" && (
           <div className="flex items-start gap-3">
-            <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+            <Clock className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">
                 {estado.turmaNome}

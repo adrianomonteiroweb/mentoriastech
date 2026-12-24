@@ -44,10 +44,10 @@ export function DonateWidget() {
   }
 
   return (
-    <div className="rounded-lg border border-border bg-card p-5">
+    <div className="rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-col items-center gap-4">
         <div className="flex items-center gap-2 text-center">
-          <Heart className="h-5 w-5 text-rose-400" />
+          <Heart className="h-5 w-5 text-chart-5" />
           <h3 className="text-base font-semibold text-foreground">
             Gostou do projeto? Apoie com qualquer valor.
           </h3>

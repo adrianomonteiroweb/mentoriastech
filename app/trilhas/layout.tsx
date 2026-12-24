@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { PublicNav } from "@/components/public-nav"
+import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { SITE_URL } from "@/lib/site"
 
@@ -24,7 +24,7 @@ export default function TrilhasLayout({
 }) {
   return (
     <>
-      <PublicNav />
+      <SiteHeader />
       {children}
       <SiteFooter />
     </>

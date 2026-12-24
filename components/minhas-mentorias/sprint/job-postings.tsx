@@ -83,7 +83,7 @@ export function JobPostings({ vagas, disabled, onApplied }: Props) {
                       {vaga.title}
                     </h3>
                     <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
-                      <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                       {vaga.company?.name}
                     </p>
                   </div>
@@ -100,7 +100,7 @@ export function JobPostings({ vagas, disabled, onApplied }: Props) {
 
                 <div className="flex items-center justify-between gap-2">
                   <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                    <CalendarDays className="h-4 w-4" aria-hidden="true" />
                     {vaga.duration_days} dias · Nível {vaga.level}
                   </p>
                   <Button

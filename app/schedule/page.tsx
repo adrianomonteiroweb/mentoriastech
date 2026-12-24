@@ -174,7 +174,7 @@ export default function SchedulePage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center px-4">
+      <main id="conteudo" tabIndex={-1} className="flex min-h-screen flex-col items-center justify-center px-4">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
       </main>
     )
@@ -186,17 +186,17 @@ export default function SchedulePage() {
   const weekEnd = weekStart ? addDaysISO(weekStart, 6) : undefined
 
   return (
-    <main className="flex min-h-screen flex-col items-center px-4 py-12 md:py-20">
+    <main id="conteudo" tabIndex={-1} className="flex min-h-screen flex-col items-center px-4 py-12 md:py-20">
       <div className="w-full max-w-lg flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <Link
             href="/"
             className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors w-fit"
           >
-            <ArrowLeft className="h-3 w-3" />
+            <ArrowLeft className="h-4 w-4" />
             Voltar
           </Link>
-          <h1 className="text-xl font-semibold text-foreground">Agenda de mentorias</h1>
+          <h1 className="title-display text-3xl sm:text-4xl">Agenda de mentorias</h1>
           {weekStart && weekEnd && (
             <p className="text-sm text-muted-foreground">
               {formatDate(weekStart)} a {formatDate(weekEnd)}
@@ -212,7 +212,7 @@ export default function SchedulePage() {
               disabled={currentIdx <= 0}
               className="flex items-center gap-1 rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeft className="h-4 w-4" />
               Semana anterior
             </button>
             <span className="text-xs text-muted-foreground">
@@ -227,7 +227,7 @@ export default function SchedulePage() {
               className="flex items-center gap-1 rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Próxima semana
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         )}
@@ -247,7 +247,7 @@ export default function SchedulePage() {
                   <span className="text-xs text-muted-foreground">{formatDate(slot.date)}</span>
                 </div>
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Clock className="h-3 w-3" />
+                  <Clock className="h-4 w-4" />
                   {slot.startTime}
                 </div>
               </div>
@@ -255,12 +255,12 @@ export default function SchedulePage() {
               {slot.isAvailable ? (
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-xs text-primary font-medium">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <CheckCircle2 className="h-4 w-4" />
                     Horário disponível
                   </span>
                   <Link
                     href="/#booking"
-                    className="text-xs font-medium text-primary hover:underline"
+                    className="text-xs font-bold text-primary underline decoration-2 underline-offset-4"
                   >
                     Agendar
                   </Link>
@@ -273,11 +273,11 @@ export default function SchedulePage() {
                       className="flex items-center gap-3 rounded-lg bg-secondary/50 px-3 py-2"
                     >
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <BookOpen className="h-3 w-3" />
+                        <BookOpen className="h-4 w-4" />
                         <span>{booking.topic}</span>
                       </div>
                       <div className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <User className="h-3 w-3" />
+                        <User className="h-4 w-4" />
                         <span>{booking.firstName}</span>
                       </div>
                     </div>
@@ -294,10 +294,10 @@ export default function SchedulePage() {
           )}
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <p className="text-xs text-muted-foreground text-center">
             Quer agendar uma mentoria gratuita?{" "}
-            <Link href="/" className="text-primary hover:underline font-medium">
+            <Link href="/" className="font-bold text-primary underline decoration-2 underline-offset-4 font-medium">
               Acesse a página principal
             </Link>{" "}
             e preencha o formulário.

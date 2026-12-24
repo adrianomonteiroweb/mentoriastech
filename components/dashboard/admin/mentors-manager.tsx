@@ -134,7 +134,7 @@ export function MentorsManager({ currentUserId }: { currentUserId: string }) {
                     {mentor.topics_count} tema(s) ativo(s) · {mentor.bookings_count} agendamento(s)
                   </span>
                   {!mentor.avatar_url && (
-                    <span className="text-xs text-amber-500">Sem foto: aparece com iniciais na home.</span>
+                    <span className="text-xs text-warning">Sem foto: aparece com iniciais na home.</span>
                   )}
                 </div>
                 {!isSelf && mentor.role === "mentor" && (

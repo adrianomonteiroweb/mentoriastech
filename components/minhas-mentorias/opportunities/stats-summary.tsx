@@ -25,14 +25,14 @@ export function StatsSummary({ stats }: Props) {
         return (
           <div
             key={item.key}
-            className="flex min-w-[100px] flex-1 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2"
+            className="flex min-w-[100px] flex-1 items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2"
           >
             <Icon className="h-4 w-4 text-primary flex-shrink-0" />
             <div className="flex flex-col">
               <span className="text-lg font-semibold text-foreground leading-tight">
                 {value}
               </span>
-              <span className="text-[10px] text-muted-foreground">{item.label}</span>
+              <span className="text-xs text-muted-foreground">{item.label}</span>
             </div>
           </div>
         )

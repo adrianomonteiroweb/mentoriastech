@@ -87,9 +87,9 @@ function RenderedMarkdown({ markdown }: { markdown: string }) {
       {blocks.map((block: ResumeBlock, i) => {
         switch (block.type) {
           case "h1":
-            return <h2 key={i} className="text-xl font-semibold text-foreground">{block.text}</h2>
+            return <h2 key={i} className="title-display text-2xl">{block.text}</h2>
           case "h2":
-            return <h3 key={i} className="mt-3 border-b border-primary/40 pb-1 text-xs font-semibold uppercase tracking-wider text-primary">{block.text}</h3>
+            return <h3 key={i} className="mt-3 border-b border-primary/40 pb-1 text-xs font-semibold text-primary">{block.text}</h3>
           case "h3":
             return <h4 key={i} className="mt-2 text-sm font-semibold text-foreground">{block.text}</h4>
           case "bullet":
@@ -178,7 +178,7 @@ function TagInput({
             }
           }}
           placeholder={placeholder}
-          className="min-h-11 flex-1 rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          className="min-h-11 flex-1 rounded-xl border-2 border-input bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground"
         />
         <Button type="button" variant="outline" size="sm" onClick={add} disabled={!draft.trim()}>
           <Plus className="h-4 w-4" />
@@ -190,7 +190,7 @@ function TagInput({
             <span key={v} className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs text-primary">
               {v}
               <button type="button" aria-label={`Remover ${v}`} onClick={() => onChange(values.filter((x) => x !== v))}>
-                <X className="h-3 w-3" />
+                <X className="h-4 w-4" />
               </button>
             </span>
           ))}
@@ -415,10 +415,10 @@ export function StudyPlanPanel({ email }: Props) {
             href="/minhas-mentorias/historico"
             className="inline-flex w-fit items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" />
             Voltar para Minhas Mentorias
           </Link>
-          <h1 className="mt-1 flex items-center gap-2 text-2xl font-semibold text-foreground">
+          <h1 className="title-display mt-1 flex items-center gap-2 text-3xl sm:text-4xl">
             <BookOpenCheck className="h-6 w-6 text-primary" />
             Plano de Estudos
           </h1>
@@ -489,7 +489,7 @@ export function StudyPlanPanel({ email }: Props) {
               {STEP_LABELS.map((label, i) => (
                 <div key={label} className="flex flex-1 flex-col gap-1">
                   <div className={`h-1.5 rounded-full ${i <= step ? "bg-primary" : "bg-secondary"}`} />
-                  <span className={`text-[10px] ${i === step ? "font-semibold text-primary" : "text-muted-foreground"}`}>{label}</span>
+                  <span className={`text-xs ${i === step ? "font-semibold text-primary" : "text-muted-foreground"}`}>{label}</span>
                 </div>
               ))}
             </div>
@@ -650,15 +650,15 @@ export function StudyPlanPanel({ email }: Props) {
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Button variant="ghost" size="sm" onClick={() => { setActive(null); setPhase("list") }}>
-                <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Meus planos
+                <ArrowLeft className="mr-1 h-4 w-4" /> Meus planos
               </Button>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" onClick={copyPlan}>
-                  {copied ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   <span className="ml-1">{copied ? "Copiado" : "Copiar"}</span>
                 </Button>
                 <Button size="sm" variant="outline" onClick={regenerate} disabled={regenerating}>
-                  {regenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+                  {regenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                   <span className="ml-1">Regenerar</span>
                 </Button>
               </div>

@@ -81,7 +81,7 @@ export function ToolsGrid() {
                     {tool.title}
                   </h3>
                   {tool.badge && (
-                    <span className="text-[10px] font-bold uppercase tracking-widest bg-primary/15 text-primary px-1.5 py-0.5 rounded-full">
+                    <span className="text-xs font-bold st bg-primary/15 text-primary px-1.5 py-0.5 rounded-full">
                       {tool.badge}
                     </span>
                   )}

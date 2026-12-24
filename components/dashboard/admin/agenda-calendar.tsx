@@ -23,13 +23,13 @@ const STATUS_LABELS: Record<BookingStatus, string> = {
 }
 
 const STATUS_COLORS: Record<BookingStatus, string> = {
-  pending: "border-yellow-500/30 bg-yellow-500/10 text-yellow-700 dark:text-yellow-300",
-  confirmed: "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300",
-  payment_pending: "border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-300",
-  paid: "border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-300",
+  pending: "border-warning/60 bg-warning-soft text-warning",
+  confirmed: "border-primary/60 bg-primary/10 text-primary",
+  payment_pending: "border-brand/60 bg-brand-soft text-brand",
+  paid: "border-success/60 bg-success-soft text-success",
   scheduled: "border-primary/30 bg-primary/10 text-primary",
-  completed: "border-emerald-600/30 bg-emerald-600/10 text-emerald-700 dark:text-emerald-300",
-  cancelled: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
+  completed: "border-success/60 bg-success-soft text-success",
+  cancelled: "border-destructive/60 bg-destructive/10 text-destructive",
 }
 
 const DAY_FORMATTER = new Intl.DateTimeFormat("pt-BR", {
@@ -234,7 +234,7 @@ export function AgendaCalendar() {
                       <div className={isToday ? "text-sm font-semibold text-primary" : "text-sm font-semibold"}>
                         {DAY_FORMATTER.format(day)}
                       </div>
-                      <div className="text-[10px] text-muted-foreground">
+                      <div className="text-xs text-muted-foreground">
                         {(bookingsByDay.get(iso) || []).length} agend.
                       </div>
                     </div>
@@ -243,7 +243,7 @@ export function AgendaCalendar() {
 
                 {displayHours.map((hour) => (
                   <div key={hour} className="contents">
-                    <div className="border-b border-border px-2 py-2 text-right text-[11px] text-muted-foreground">
+                    <div className="border-b border-border px-2 py-2 text-right text-xs text-muted-foreground">
                       {String(hour).padStart(2, "0")}:00
                     </div>
                     {weekDays.map((day) => {
@@ -278,7 +278,7 @@ export function AgendaCalendar() {
                       <h3 className="text-sm font-semibold text-foreground">
                         {DAY_FORMATTER.format(day)}
                       </h3>
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-xs">
                         {dayBookings.length}
                       </Badge>
                     </div>
@@ -324,7 +324,7 @@ function BookingPill({ booking }: { booking: BookingWithRelations }) {
   return (
     <Link
       href={`/admin/bookings?booking_id=${booking.id}`}
-      className={`block rounded-md border px-2 py-1.5 text-[11px] transition-colors hover:bg-background/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${STATUS_COLORS[booking.status]}`}
+      className={`block rounded-md border px-2 py-1.5 text-xs transition-colors hover:bg-background/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${STATUS_COLORS[booking.status]}`}
       title="Abrir este agendamento"
     >
       <div className="mb-0.5 flex items-center justify-between gap-2">
@@ -334,7 +334,7 @@ function BookingPill({ booking }: { booking: BookingWithRelations }) {
       <div className="truncate font-medium text-foreground">{getBookingName(booking)}</div>
       <div className="truncate text-muted-foreground">{getBookingTopic(booking)}</div>
       {requestedLabel && (
-        <div className="mt-1 truncate text-[10px] text-muted-foreground">
+        <div className="mt-1 truncate text-xs text-muted-foreground">
           Solicitado: {requestedLabel}
         </div>
       )}

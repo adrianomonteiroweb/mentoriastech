@@ -124,7 +124,7 @@ export function SelectionProcessView({ token }: SelectionProcessViewProps) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center p-4">
         <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-6 py-8 text-center">
-          <h2 className="text-lg font-semibold">Link invalido</h2>
+          <h2 className="title-display text-2xl">Link invalido</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             {error || "Este link nao existe ou foi revogado."}
           </p>
@@ -139,7 +139,7 @@ export function SelectionProcessView({ token }: SelectionProcessViewProps) {
     <div className="flex flex-col gap-4 p-3 sm:gap-6 sm:p-4 md:p-6">
       <div className="rounded-lg border p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="w-full break-words text-base font-semibold sm:w-auto sm:text-lg">
+          <h2 className="title-display w-full break-words text-2xl sm:w-auto">
             {process.company} — {process.position}
           </h2>
           <Badge variant={process.status === "open" ? "default" : "outline"}>
@@ -202,10 +202,10 @@ export function SelectionProcessView({ token }: SelectionProcessViewProps) {
                             href={`https://wa.me/${whatsappNumber}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-1 inline-flex min-h-8 w-fit items-center gap-1.5 text-xs text-primary hover:underline"
+                            className="mt-1 inline-flex min-h-8 w-fit items-center gap-1.5 text-xs font-bold text-primary underline decoration-2 underline-offset-4"
                             aria-label={`Abrir WhatsApp de ${profile.full_name || "candidato"}`}
                           >
-                            <MessageCircle className="h-3.5 w-3.5" />
+                            <MessageCircle className="h-4 w-4" />
                             {profile.whatsapp}
                           </a>
                         )}
@@ -213,7 +213,7 @@ export function SelectionProcessView({ token }: SelectionProcessViewProps) {
                     </div>
 
                     <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
-                      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                      <p className="text-xs font-medium text-muted-foreground">
                         Pontuacao
                       </p>
                       <ChecklistPopover
@@ -226,7 +226,7 @@ export function SelectionProcessView({ token }: SelectionProcessViewProps) {
                     </div>
 
                     <div className="mt-3 border-t pt-3">
-                      <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                      <p className="mb-1.5 text-xs font-medium text-muted-foreground">
                         Observacoes
                       </p>
                       {isEdit ? (
@@ -252,17 +252,17 @@ export function SelectionProcessView({ token }: SelectionProcessViewProps) {
                       <div className="mt-3 flex flex-wrap gap-2 border-t pt-3">
                         {profile?.resume_url && (
                           <a href={profile.resume_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 rounded-md border px-2.5 text-xs text-primary hover:bg-accent">
-                            <FileText className="h-3.5 w-3.5" /> Curriculo
+                            <FileText className="h-4 w-4" /> Curriculo
                           </a>
                         )}
                         {profile?.linkedin_url && (
                           <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 rounded-md border px-2.5 text-xs text-primary hover:bg-accent">
-                            <Linkedin className="h-3.5 w-3.5" /> LinkedIn
+                            <Linkedin className="h-4 w-4" /> LinkedIn
                           </a>
                         )}
                         {profile?.portfolio_url && (
                           <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 rounded-md border px-2.5 text-xs text-primary hover:bg-accent">
-                            <ExternalLink className="h-3.5 w-3.5" /> Portfolio
+                            <ExternalLink className="h-4 w-4" /> Portfolio
                           </a>
                         )}
                       </div>
@@ -306,8 +306,8 @@ export function SelectionProcessView({ token }: SelectionProcessViewProps) {
                                 aria-label={copiedCandidateId === candidate.id ? "Email copiado" : `Copiar email de ${profile.full_name || "candidato"}`}
                               >
                                 {copiedCandidateId === candidate.id
-                                  ? <Check className="h-3.5 w-3.5" />
-                                  : <Copy className="h-3.5 w-3.5" />}
+                                  ? <Check className="h-4 w-4" />
+                                  : <Copy className="h-4 w-4" />}
                               </button>
                             </div>
                           )}
@@ -316,10 +316,10 @@ export function SelectionProcessView({ token }: SelectionProcessViewProps) {
                               href={`https://wa.me/${whatsappNumber}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex w-fit items-center gap-1 text-xs text-primary hover:underline"
+                              className="inline-flex w-fit items-center gap-1 text-xs font-bold text-primary underline decoration-2 underline-offset-4"
                               aria-label={`Abrir WhatsApp de ${profile.full_name || "candidato"}`}
                             >
-                              <MessageCircle className="h-3 w-3" />
+                              <MessageCircle className="h-4 w-4" />
                               {profile.whatsapp}
                             </a>
                           )}
@@ -356,18 +356,18 @@ export function SelectionProcessView({ token }: SelectionProcessViewProps) {
                       <TableCell>
                         <div className="flex flex-col gap-1">
                           {profile?.resume_url && (
-                            <a href={profile.resume_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                              <FileText className="h-3 w-3" /> Curriculo
+                            <a href={profile.resume_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-primary underline decoration-2 underline-offset-4">
+                              <FileText className="h-4 w-4" /> Curriculo
                             </a>
                           )}
                           {profile?.linkedin_url && (
-                            <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                              <Linkedin className="h-3 w-3" /> LinkedIn
+                            <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-primary underline decoration-2 underline-offset-4">
+                              <Linkedin className="h-4 w-4" /> LinkedIn
                             </a>
                           )}
                           {profile?.portfolio_url && (
-                            <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                              <ExternalLink className="h-3 w-3" /> Portfolio
+                            <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-primary underline decoration-2 underline-offset-4">
+                              <ExternalLink className="h-4 w-4" /> Portfolio
                             </a>
                           )}
                           {!profile?.resume_url && !profile?.linkedin_url && !profile?.portfolio_url && (

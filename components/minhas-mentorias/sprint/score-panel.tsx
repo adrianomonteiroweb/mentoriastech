@@ -56,7 +56,7 @@ export function ScorePanel({ endpoint, finalScore, finalFeedback }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <div
-        className="flex flex-col items-center gap-1 rounded-xl border border-border bg-card p-6"
+        className="flex flex-col items-center gap-1 rounded-2xl border border-border bg-card p-6"
         aria-live="polite"
       >
         <Award className="h-8 w-8 text-primary" aria-hidden="true" />
@@ -107,19 +107,19 @@ export function ScorePanel({ endpoint, finalScore, finalFeedback }: Props) {
           data.events.map((event) => (
             <div
               key={event.id}
-              className="flex items-start gap-3 rounded-lg border border-border bg-card p-3"
+              className="flex items-start gap-3 rounded-2xl border border-border bg-card p-3"
             >
               <span
                 className={`flex h-9 w-14 shrink-0 items-center justify-center gap-0.5 rounded-full text-sm font-bold tabular-nums ${
                   event.delta > 0
-                    ? "bg-green-500/10 text-green-600 dark:text-green-400"
-                    : "bg-red-500/10 text-red-600 dark:text-red-400"
+                    ? "bg-success-soft text-success"
+                    : "bg-destructive/10 text-destructive"
                 }`}
               >
                 {event.delta > 0 ? (
-                  <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                  <TrendingUp className="h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <TrendingDown className="h-4 w-4" aria-hidden="true" />
                 )}
                 {event.delta > 0 ? "+" : ""}
                 {event.delta}

@@ -379,7 +379,7 @@ export function MenteeHistoryDialog({ mentee, open, onClose }: MenteeHistoryDial
                       </span>
                     )}
                     {b.mentoring_topics?.name && (
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-xs">
                         {b.mentoring_topics.name}
                       </Badge>
                     )}
@@ -411,13 +411,13 @@ export function MenteeHistoryDialog({ mentee, open, onClose }: MenteeHistoryDial
                     ))}
                     {!!b.mentorship_checklist?.length && (
                       <div className="mb-2">
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1">
                           Checklist
                         </p>
                         <div className="flex flex-col gap-1">
                           {b.mentorship_checklist.map((item) => (
                             <div key={item.id} className="flex items-center gap-2 text-xs text-foreground">
-                              <Badge variant="outline" className="h-5 px-1.5 text-[10px]">
+                              <Badge variant="outline" className="h-5 px-1.5 text-xs">
                                 {item.checked ? "OK" : "Pendente"}
                               </Badge>
                               <span className={item.checked ? "" : "text-muted-foreground"}>
@@ -432,15 +432,15 @@ export function MenteeHistoryDialog({ mentee, open, onClose }: MenteeHistoryDial
                       <p className="text-xs text-muted-foreground italic">Nenhuma anotacao registrada.</p>
                     )}
                     <div className="mt-2 border-t border-border pt-2">
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1">
-                        <CheckCircle2 className="h-3 w-3" />
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1">
+                        <CheckCircle2 className="h-4 w-4" />
                         Tarefas
                       </p>
                       <BookingTasksManager bookingId={b.id} />
                     </div>
                     <div className="mt-2 border-t border-border pt-2">
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1">
-                        <Paperclip className="h-3 w-3" />
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1">
+                        <Paperclip className="h-4 w-4" />
                         Materiais
                       </p>
                       <BookingAttachments bookingId={b.id} />
@@ -494,7 +494,7 @@ function SessionFormFields({
           {isNew ? "Nova sessao" : "Editando sessao"}
         </p>
         <Button type="button" size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={onCancel}>
-          <X className="h-3.5 w-3.5" />
+          <X className="h-4 w-4" />
         </Button>
       </div>
 
@@ -502,7 +502,7 @@ function SessionFormFields({
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1">
-          <Label className="text-[10px]">Data</Label>
+          <Label className="text-xs">Data</Label>
           <Input
             type="date"
             value={form.session_date}
@@ -512,7 +512,7 @@ function SessionFormFields({
           />
         </div>
         <div className="flex flex-col gap-1">
-          <Label className="text-[10px]">Horario</Label>
+          <Label className="text-xs">Horario</Label>
           <Input
             type="time"
             value={form.start_time}
@@ -521,7 +521,7 @@ function SessionFormFields({
           />
         </div>
         <div className="flex flex-col gap-1">
-          <Label className="text-[10px]">Tema</Label>
+          <Label className="text-xs">Tema</Label>
           <Select
             value={form.topic_id || "none"}
             onValueChange={(v) => onUpdate("topic_id", v === "none" ? "" : v)}
@@ -538,7 +538,7 @@ function SessionFormFields({
       </div>
 
       <div className="flex flex-col gap-1">
-        <Label className="text-[10px]">Duvidas e temas abordados</Label>
+        <Label className="text-xs">Duvidas e temas abordados</Label>
         <Textarea
           value={form.topics_discussed}
           onChange={(e) => onUpdate("topics_discussed", e.target.value)}
@@ -547,7 +547,7 @@ function SessionFormFields({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-[10px]">Pontos positivos</Label>
+        <Label className="text-xs">Pontos positivos</Label>
         <Textarea
           value={form.mentee_strengths}
           onChange={(e) => onUpdate("mentee_strengths", e.target.value)}
@@ -556,7 +556,7 @@ function SessionFormFields({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-[10px]">Pontos a desenvolver</Label>
+        <Label className="text-xs">Pontos a desenvolver</Label>
         <Textarea
           value={form.mentee_growth_areas}
           onChange={(e) => onUpdate("mentee_growth_areas", e.target.value)}
@@ -565,7 +565,7 @@ function SessionFormFields({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-[10px]">Anotacoes do mentor</Label>
+        <Label className="text-xs">Anotacoes do mentor</Label>
         <Textarea
           value={form.admin_notes}
           onChange={(e) => onUpdate("admin_notes", e.target.value)}
@@ -581,7 +581,7 @@ function SessionFormFields({
           Cancelar
         </Button>
         <Button type="submit" size="sm" disabled={saving} className="text-xs h-7">
-          {saving && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
+          {saving && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
           {isNew ? "Criar sessao" : "Salvar"}
         </Button>
       </div>
@@ -603,7 +603,7 @@ function AutosaveIndicator({ autosave }: { autosave: AutosaveState }) {
     },
     queued: {
       Icon: WifiOff,
-      className: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-200",
+      className: "border-warning/60 bg-warning-soft text-warning",
     },
     synced: {
       Icon: CheckCircle2,
@@ -619,7 +619,7 @@ function AutosaveIndicator({ autosave }: { autosave: AutosaveState }) {
 
   return (
     <div className={`flex items-center gap-2 rounded-md border px-3 py-2 text-xs ${config.className}`}>
-      <Icon className={`h-3.5 w-3.5 ${autosave.status === "saving" ? "animate-spin" : ""}`} />
+      <Icon className={`h-4 w-4 ${autosave.status === "saving" ? "animate-spin" : ""}`} />
       <span>{autosave.message}</span>
     </div>
   )
@@ -628,7 +628,7 @@ function AutosaveIndicator({ autosave }: { autosave: AutosaveState }) {
 function SectionView({ label, text }: { label: string; text: string }) {
   return (
     <div className="mb-2">
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-0.5">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-0.5">
         {label}
       </p>
       <p className="text-xs text-foreground whitespace-pre-line">{text}</p>

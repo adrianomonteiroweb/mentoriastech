@@ -8,9 +8,9 @@ import type { TopContent, TopJob } from "@/lib/types/database"
 import { useMentorFilter } from "@/components/dashboard/admin/mentor-filter"
 
 const RANK_BAR = [
-  "bg-yellow-400",
-  "bg-gray-300",
-  "bg-amber-600",
+  "bg-warning",
+  "bg-muted-foreground",
+  "bg-warning",
 ] as const
 
 function rankBar(index: number) {
@@ -97,11 +97,11 @@ export function TopEngagement() {
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-0.5 text-xs text-muted-foreground tabular-nums">
                       <span className="inline-flex items-center gap-1">
-                        <Eye className="h-3 w-3" />
+                        <Eye className="h-4 w-4" />
                         {job.views}
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <MousePointerClick className="h-3 w-3" />
+                        <MousePointerClick className="h-4 w-4" />
                         {job.clicks}
                       </span>
                     </div>
@@ -144,7 +144,7 @@ export function TopEngagement() {
                       </div>
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums">
-                      <Eye className="h-3 w-3" />
+                      <Eye className="h-4 w-4" />
                       {item.views}
                     </span>
                   </div>

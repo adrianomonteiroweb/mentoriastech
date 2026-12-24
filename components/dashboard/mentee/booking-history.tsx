@@ -63,7 +63,7 @@ export function BookingHistory() {
           <CardContent className="flex items-center gap-4 py-4">
             <div className="flex flex-1 flex-col gap-1">
               <div className="flex items-center gap-2">
-                <BookOpen className="h-3.5 w-3.5 text-primary" />
+                <BookOpen className="h-4 w-4 text-primary" />
                 <span className="text-sm font-medium">
                   {b.mentoring_topics?.name || "Mentoria"}
                 </span>
@@ -71,13 +71,13 @@ export function BookingHistory() {
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 {b.session_date && (
                   <span className="flex items-center gap-1">
-                    <CalendarDays className="h-3 w-3" />
+                    <CalendarDays className="h-4 w-4" />
                     {b.session_date.split("-").reverse().join("/")}
                   </span>
                 )}
                 {b.start_time && (
                   <span className="flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
+                    <Clock className="h-4 w-4" />
                     {b.start_time.substring(0, 5)}
                   </span>
                 )}

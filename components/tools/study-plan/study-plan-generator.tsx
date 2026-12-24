@@ -261,10 +261,10 @@ export function StudyPlanGenerator() {
           Ferramentas
         </Link>
         <div className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
-          <Sparkles className="h-3.5 w-3.5" />
+          <Sparkles className="h-4 w-4" />
           Plano de estudos por vaga
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="title-display text-3xl sm:text-4xl">
           Cole uma vaga, receba seu plano de estudos.
         </h1>
         <p className="text-base leading-relaxed text-muted-foreground">
@@ -307,7 +307,7 @@ export function StudyPlanGenerator() {
                     className="ml-0.5 rounded-full p-0.5 hover:bg-background"
                     aria-label="Remover vaga selecionada"
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-4 w-4" />
                   </button>
                 </Badge>
               </div>
@@ -353,7 +353,7 @@ export function StudyPlanGenerator() {
               </button>
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <div className="mt-4 grid gap-4 rounded-lg border border-border bg-card p-4 sm:grid-cols-2">
+              <div className="mt-4 grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="name" className="text-xs text-muted-foreground">
                     Seu nome (opcional)
@@ -396,7 +396,7 @@ export function StudyPlanGenerator() {
                     onValueChange={([v]) => setHoursPerWeek(v)}
                     className="py-2"
                   />
-                  <div className="flex justify-between text-[10px] text-muted-foreground">
+                  <div className="flex justify-between text-xs text-muted-foreground">
                     <span>5h</span>
                     <span>15h (padrão)</span>
                     <span>40h</span>
@@ -438,11 +438,11 @@ export function StudyPlanGenerator() {
             <p className="text-xs text-muted-foreground">
               Próximo passo: você marca seu nível em cada requisito antes de gerar o
               plano. Dica:{" "}
-              <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px]">
+              <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-xs">
                 ⌘/Ctrl
               </kbd>{" "}
               +{" "}
-              <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px]">
+              <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-xs">
                 Enter
               </kbd>
               .
@@ -452,7 +452,7 @@ export function StudyPlanGenerator() {
           {status === "extracting" && (
             <div
               aria-live="polite"
-              className="flex items-center gap-3 rounded-lg border border-border bg-card p-5 text-sm text-muted-foreground"
+              className="flex items-center gap-3 rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground"
             >
               <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" />
               Lendo a vaga e extraindo os requisitos…
@@ -466,13 +466,13 @@ export function StudyPlanGenerator() {
 
 function AnalyzingCard({ stepIdx }: { stepIdx: number }) {
   return (
-    <div aria-live="polite" className="rounded-lg border border-border bg-card p-5">
+    <div aria-live="polite" className="rounded-2xl border border-border bg-card p-5">
       <p className="mb-3 text-sm font-medium text-foreground">Montando seu plano com IA…</p>
       <ol className="flex flex-col gap-2 text-sm">
         {STEPS.map((s, i) => (
           <li key={s} className="flex items-center gap-2">
             {i < stepIdx ? (
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
                 ✓
               </span>
             ) : i === stepIdx ? (
@@ -573,11 +573,11 @@ function AssessView({
     <div className="flex flex-col gap-6">
       <Card>
         <CardContent className="p-6">
-          <div className="mb-1 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            <ListChecks className="h-3.5 w-3.5" />
+          <div className="mb-1 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <ListChecks className="h-4 w-4" />
             Requisitos identificados
           </div>
-          <h2 className="text-xl font-semibold text-foreground">
+          <h2 className="title-display text-2xl">
             {vaga?.titulo || "Vaga"}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -607,7 +607,7 @@ function AssessView({
           Gerar plano de estudos
         </Button>
         <Button variant="outline" onClick={onBack} className="gap-2">
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-4 w-4" />
           Voltar
         </Button>
       </div>
@@ -666,10 +666,10 @@ function ReadyView({
     <div className="flex flex-col gap-6">
       <Card>
         <CardContent className="p-6">
-          <div className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="mb-1 text-xs font-medium text-muted-foreground">
             Plano pronto
           </div>
-          <h2 className="text-xl font-semibold text-foreground">{plan.vaga.titulo}</h2>
+          <h2 className="title-display text-2xl">{plan.vaga.titulo}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {[plan.vaga.empresa, plan.vaga.local, plan.vaga.modelo]
               .filter(Boolean)
@@ -700,7 +700,7 @@ function ReadyView({
               Baixar planilha (.xlsx)
             </Button>
             <Button variant="outline" onClick={onReset} className="gap-2">
-              <RefreshCw className="h-3.5 w-3.5" />
+              <RefreshCw className="h-4 w-4" />
               Gerar outro
             </Button>
           </div>
@@ -764,14 +764,14 @@ function ReadyView({
           <ul className="flex flex-col gap-2 text-sm">
             {materiais.slice(0, 6).map((m, i) => (
               <li key={`${m.competencia}-${i}`} className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                <span className="text-xs font-medium text-muted-foreground">
                   {m.tipo}
                 </span>
                 <a
                   href={m.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-foreground underline-offset-4 hover:text-primary hover:underline"
+                  className="text-foreground underline-offset-4 hover:font-bold text-primary underline decoration-2 underline-offset-4"
                 >
                   {m.titulo}
                 </a>
@@ -798,7 +798,7 @@ const NIVEL_BADGE_LABEL: Record<NivelUsuario, string> = {
 
 function NivelBadge({ nivel }: { nivel: NivelUsuario }) {
   return (
-    <span className="rounded-full border border-border bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-secondary-foreground">
+    <span className="rounded-full border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-secondary-foreground">
       {NIVEL_BADGE_LABEL[nivel]}
     </span>
   )

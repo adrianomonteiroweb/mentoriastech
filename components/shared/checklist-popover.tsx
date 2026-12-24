@@ -46,7 +46,7 @@ export function ChecklistPopover({
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
-          {saving && <Loader2 className="h-3 w-3 animate-spin" />}
+          {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           {calculateSelectionProcessScore(checklist)}/{SELECTION_PROCESS_CHECKLIST_MAX_SCORE} pontos
         </Button>
       </PopoverTrigger>

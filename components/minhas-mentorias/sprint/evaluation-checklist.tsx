@@ -45,8 +45,8 @@ export function EvaluationChecklist({
             key={result.ruleId}
             className={`flex items-start gap-2 rounded-lg px-3 py-2 text-sm ${
               result.passed
-                ? "bg-green-500/10 text-green-700 dark:text-green-400"
-                : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400"
+                ? "bg-success-soft text-success"
+                : "bg-warning-soft text-warning"
             }`}
           >
             {result.passed ? (

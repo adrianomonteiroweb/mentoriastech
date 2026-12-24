@@ -1,10 +1,10 @@
-const CACHE_NAME = "mentoriastech-v2"
+const CACHE_NAME = "mentoriastech-v3"
 const OFFLINE_URL = "/offline.html"
-const PRECACHE = ["/", "/content", "/jobs", "/schedule", OFFLINE_URL, "/images/elo/erro.webp"]
+const PRECACHE = ["/", "/schedule", OFFLINE_URL, "/images/elo/erro.webp"]
 
 // Só páginas públicas entram no cache. Áreas com login (Minhas Mentorias, painéis)
 // nunca são gravadas: têm dados pessoais e o aparelho pode ser compartilhado.
-const PUBLIC_PAGES = ["/content", "/jobs", "/schedule", "/sobre"]
+const PUBLIC_PAGES = ["/schedule", "/sobre", "/acessibilidade"]
 const STATIC_FILES = ["/images/", "/icons/"]
 
 function isCacheable(pathname) {

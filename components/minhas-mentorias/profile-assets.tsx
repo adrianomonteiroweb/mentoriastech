@@ -221,7 +221,7 @@ export function ProfileAssets() {
                         {resume.label}
                       </span>
                       {resume.is_default && (
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-xs">
                           Padrao
                         </Badge>
                       )}
@@ -234,7 +234,7 @@ export function ProfileAssets() {
                   </div>
                   <Button asChild size="sm" variant="outline" className="shrink-0">
                     <a href={resume.download_url} target="_blank" rel="noopener noreferrer">
-                      <Download className="h-3.5 w-3.5" />
+                      <Download className="h-4 w-4" />
                       <span className="ml-1">Baixar</span>
                     </a>
                   </Button>
@@ -284,7 +284,7 @@ export function ProfileAssets() {
           </div>
         </div>
 
-        {notice && <p className="text-sm text-green-500">{notice}</p>}
+        {notice && <p className="text-sm text-success">{notice}</p>}
         {error && <p className="text-sm text-destructive">{error}</p>}
       </CardContent>
     </Card>

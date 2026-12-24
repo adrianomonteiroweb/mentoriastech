@@ -3,7 +3,7 @@ import { getStageLabel } from "@/lib/booking/topic-catalog"
 import type { MenteeBookingItem } from "@/lib/db/mentee-bookings"
 
 const LINK_CLASS =
-  "inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/50"
+  "inline-flex min-h-11 items-center gap-2 rounded-2xl border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/50"
 
 /** Respostas e materiais que o mentorado enviou para esta mentoria. */
 export function BookingMaterials({ booking }: { booking: MenteeBookingItem }) {
@@ -20,7 +20,7 @@ export function BookingMaterials({ booking }: { booking: MenteeBookingItem }) {
     <section aria-labelledby="materiais-enviados" className="flex flex-col gap-3">
       <h4
         id="materiais-enviados"
-        className="text-sm font-semibold uppercase tracking-wider text-primary"
+        className="text-sm font-semibold text-primary"
       >
         O que você enviou
       </h4>

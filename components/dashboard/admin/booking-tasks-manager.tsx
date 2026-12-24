@@ -142,7 +142,7 @@ export function BookingTasksManager({ bookingId }: { bookingId: string }) {
   if (loading) {
     return (
       <div className="flex items-center gap-2 text-xs text-muted-foreground py-2">
-        <Loader2 className="h-3 w-3 animate-spin" />
+        <Loader2 className="h-4 w-4 animate-spin" />
         Carregando tarefas...
       </div>
     )
@@ -159,7 +159,7 @@ export function BookingTasksManager({ bookingId }: { bookingId: string }) {
               className="shrink-0"
             >
               {task.completed ? (
-                <CheckSquare className="h-4 w-4 text-green-500" />
+                <CheckSquare className="h-4 w-4 text-success" />
               ) : (
                 <Square className="h-4 w-4 text-muted-foreground" />
               )}
@@ -170,7 +170,7 @@ export function BookingTasksManager({ bookingId }: { bookingId: string }) {
               {task.title}
             </span>
             {task.items.length > 0 && (
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {task.items.length} item{task.items.length !== 1 ? "s" : ""}
               </span>
             )}
@@ -180,9 +180,9 @@ export function BookingTasksManager({ bookingId }: { bookingId: string }) {
               className="p-0.5 text-muted-foreground hover:text-foreground"
             >
               {expandedId === task.id ? (
-                <ChevronUp className="h-3.5 w-3.5" />
+                <ChevronUp className="h-4 w-4" />
               ) : (
-                <ChevronDown className="h-3.5 w-3.5" />
+                <ChevronDown className="h-4 w-4" />
               )}
             </button>
             <button
@@ -190,7 +190,7 @@ export function BookingTasksManager({ bookingId }: { bookingId: string }) {
               onClick={() => deleteTaskHandler(task.id)}
               className="p-0.5 text-muted-foreground hover:text-destructive"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-4 w-4" />
             </button>
           </div>
 
@@ -220,7 +220,7 @@ export function BookingTasksManager({ bookingId }: { bookingId: string }) {
           disabled={adding || !newTitle.trim()}
           className="h-8 text-xs shrink-0"
         >
-          {adding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5 mr-1" />}
+          {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4 mr-1" />}
           Adicionar
         </Button>
       </div>
@@ -254,9 +254,9 @@ export function TaskItemsPanel({
       {items.map((item) => (
         <div key={item.id} className="flex items-start gap-2 rounded-md bg-secondary/30 px-2.5 py-1.5">
           <div className="mt-0.5">
-            {item.type === "comment" && <MessageSquare className="h-3.5 w-3.5 text-amber-500" />}
-            {item.type === "audio" && <Mic className="h-3.5 w-3.5 text-green-500" />}
-            {item.type === "file" && <Paperclip className="h-3.5 w-3.5 text-blue-500" />}
+            {item.type === "comment" && <MessageSquare className="h-4 w-4 text-warning" />}
+            {item.type === "audio" && <Mic className="h-4 w-4 text-success" />}
+            {item.type === "file" && <Paperclip className="h-4 w-4 text-primary" />}
           </div>
           <div className="flex-1 min-w-0">
             {item.title && <p className="text-xs font-medium truncate">{item.title}</p>}
@@ -266,7 +266,7 @@ export function TaskItemsPanel({
             {item.type === "audio" && item.fileUrl && (
               <div className="flex flex-col gap-1 mt-1">
                 {item.durationSeconds != null && (
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     Duracao: {formatDuration(item.durationSeconds)}
                   </span>
                 )}
@@ -281,7 +281,7 @@ export function TaskItemsPanel({
               </div>
             )}
             {item.type === "file" && item.fileSizeBytes && (
-              <span className="text-[10px] text-muted-foreground">{formatBytes(item.fileSizeBytes)}</span>
+              <span className="text-xs text-muted-foreground">{formatBytes(item.fileSizeBytes)}</span>
             )}
           </div>
           {item.fileUrl && item.type === "file" && (
@@ -289,9 +289,9 @@ export function TaskItemsPanel({
               href={item.fileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/10 px-2 py-1 text-[10px] text-primary hover:bg-primary/20 shrink-0"
+              className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/10 px-2 py-1 text-xs text-primary hover:bg-primary/20 shrink-0"
             >
-              <Download className="h-3 w-3" />
+              <Download className="h-4 w-4" />
             </a>
           )}
           <button
@@ -299,7 +299,7 @@ export function TaskItemsPanel({
             onClick={() => deleteItem(item.id)}
             className="p-0.5 text-muted-foreground hover:text-destructive shrink-0 mt-0.5"
           >
-            <Trash2 className="h-3 w-3" />
+            <Trash2 className="h-4 w-4" />
           </button>
         </div>
       ))}
@@ -311,9 +311,9 @@ export function TaskItemsPanel({
             size="sm"
             variant="outline"
             onClick={() => setMode("comment")}
-            className="h-7 text-[10px] px-2"
+            className="h-7 text-xs px-2"
           >
-            <MessageSquare className="h-3 w-3 mr-1" />
+            <MessageSquare className="h-4 w-4 mr-1" />
             Comentario
           </Button>
           <Button
@@ -321,9 +321,9 @@ export function TaskItemsPanel({
             size="sm"
             variant="outline"
             onClick={() => setMode("file")}
-            className="h-7 text-[10px] px-2"
+            className="h-7 text-xs px-2"
           >
-            <FileUp className="h-3 w-3 mr-1" />
+            <FileUp className="h-4 w-4 mr-1" />
             Arquivo
           </Button>
           <Button
@@ -331,9 +331,9 @@ export function TaskItemsPanel({
             size="sm"
             variant="outline"
             onClick={() => setMode("audio")}
-            className="h-7 text-[10px] px-2"
+            className="h-7 text-xs px-2"
           >
-            <Mic className="h-3 w-3 mr-1 text-green-500" />
+            <Mic className="h-4 w-4 mr-1 text-success" />
             Audio
           </Button>
         </div>
@@ -399,11 +399,11 @@ function CommentForm({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-2">
+    <div className="flex flex-col gap-2 rounded-md border border-warning/60 bg-warning-soft p-2">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-medium">Novo comentario</p>
+        <p className="text-xs font-medium">Novo comentario</p>
         <Button type="button" size="sm" variant="ghost" className="h-5 w-5 p-0" onClick={onCancel}>
-          <X className="h-3 w-3" />
+          <X className="h-4 w-4" />
         </Button>
       </div>
       <Textarea
@@ -419,7 +419,7 @@ function CommentForm({
         disabled={saving || !content.trim()}
         className="h-7 text-xs w-fit"
       >
-        {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
+        {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
         Salvar
       </Button>
     </div>
@@ -469,16 +469,16 @@ function FileUploadForm({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-blue-500/30 bg-blue-500/5 p-2">
+    <div className="flex flex-col gap-2 rounded-md border border-primary/60 bg-primary/5 p-2">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-medium">Enviar arquivo</p>
+        <p className="text-xs font-medium">Enviar arquivo</p>
         <Button type="button" size="sm" variant="ghost" className="h-5 w-5 p-0" onClick={onCancel}>
-          <X className="h-3 w-3" />
+          <X className="h-4 w-4" />
         </Button>
       </div>
       {uploading ? (
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          <Loader2 className="h-4 w-4 animate-spin" />
           Enviando...
         </div>
       ) : (
@@ -646,27 +646,27 @@ function TaskAudioRecorder({
   const timerDisplay = `${mm}:${ss.toString().padStart(2, "0")}`
 
   return (
-    <div className="rounded-md border border-green-500/30 bg-green-500/5 p-2 grid gap-2">
+    <div className="rounded-md border border-success/60 bg-success-soft p-2 grid gap-2">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-medium">Gravar audio</p>
+        <p className="text-xs font-medium">Gravar audio</p>
         <Button type="button" size="sm" variant="ghost" className="h-5 w-5 p-0" onClick={() => { cleanup(); onCancel() }}>
-          <X className="h-3 w-3" />
+          <X className="h-4 w-4" />
         </Button>
       </div>
 
       {state === "idle" && (
-        <Button type="button" size="sm" variant="outline" onClick={startRecording} className="text-[10px] h-7 w-fit">
-          <Mic className="h-3 w-3 mr-1 text-green-500" />
+        <Button type="button" size="sm" variant="outline" onClick={startRecording} className="text-xs h-7 w-fit">
+          <Mic className="h-4 w-4 mr-1 text-success" />
           Iniciar gravacao
         </Button>
       )}
 
       {state === "recording" && (
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+          <span className="h-2 w-2 rounded-full bg-destructive animate-pulse" />
           <span className="text-xs font-mono font-medium tabular-nums">{timerDisplay}</span>
-          <Button type="button" size="sm" variant="destructive" onClick={stopRecording} className="text-[10px] h-6">
-            <MicOff className="h-3 w-3 mr-1" />
+          <Button type="button" size="sm" variant="destructive" onClick={stopRecording} className="text-xs h-6">
+            <MicOff className="h-4 w-4 mr-1" />
             Parar
           </Button>
         </div>
@@ -681,12 +681,12 @@ function TaskAudioRecorder({
             preload="metadata"
             onLoadedMetadata={(e) => fixInfiniteAudioDuration(e.currentTarget)}
           />
-          <p className="text-[10px] text-muted-foreground">Duracao: {timerDisplay}</p>
+          <p className="text-xs text-muted-foreground">Duracao: {timerDisplay}</p>
           <div className="flex gap-2">
-            <Button type="button" size="sm" variant="ghost" onClick={discard} className="text-[10px] h-6">
+            <Button type="button" size="sm" variant="ghost" onClick={discard} className="text-xs h-6">
               Descartar
             </Button>
-            <Button type="button" size="sm" onClick={upload} className="text-[10px] h-6">
+            <Button type="button" size="sm" onClick={upload} className="text-xs h-6">
               Enviar audio
             </Button>
           </div>
@@ -694,13 +694,13 @@ function TaskAudioRecorder({
       )}
 
       {state === "uploading" && (
-        <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-          <Loader2 className="h-3 w-3 animate-spin" />
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" />
           Enviando audio...
         </div>
       )}
 
-      {error && <p className="text-[10px] text-destructive">{error}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
   )
 }

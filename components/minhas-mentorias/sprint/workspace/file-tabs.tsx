@@ -37,7 +37,7 @@ export function FileTabs({ tabs, activePath, onActivate, onClose }: Props) {
               role="tab"
               aria-selected={active}
               onClick={() => onActivate(path)}
-              className="whitespace-nowrap text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+              className="whitespace-nowrap text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
               title={path}
             >
               {name}
@@ -48,7 +48,7 @@ export function FileTabs({ tabs, activePath, onActivate, onClose }: Props) {
               className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label={`Fechar ${name}`}
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         )

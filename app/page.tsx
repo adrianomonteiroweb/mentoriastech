@@ -3,10 +3,10 @@ import { MentorshipRequestTabs } from "@/components/booking/mentorship-request-t
 import { FormacaoDevBanner } from "@/components/formacao/formacao-dev-banner";
 import { HeroSection } from "@/components/hero-section";
 import { FaqSection } from "@/components/landing/faq-section";
+import { ProductsSection } from "@/components/landing/products-section";
 import { TopicsSection } from "@/components/landing/topics-section";
 import { MentorsSection } from "@/components/mentors/mentors-section";
 import { PageViewTracker } from "@/components/page-view-tracker";
-import { PlatformLinks } from "@/components/platform-links";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThumbDock } from "@/components/thumb-dock";
@@ -48,7 +48,7 @@ export default async function Page() {
       <PageViewTracker path="/" />
       <SiteHeader />
 
-      <main className="pb-6">
+      <main id="conteudo" tabIndex={-1} className="pb-6">
         {isFormacaoPreviewEnabled() && <FormacaoDevBanner />}
 
         <HeroSection />
@@ -60,11 +60,11 @@ export default async function Page() {
           aria-labelledby="booking-title"
           className="mx-auto w-full max-w-5xl scroll-mt-20 px-4 py-8 sm:px-6"
         >
-          <h2 id="booking-title" className="text-2xl font-bold tracking-tight text-foreground">
+          <h2 id="booking-title" className="title-display text-3xl">
             Agende sua mentoria
           </h2>
-          <p className="mb-5 mt-1 text-muted-foreground">Leva cerca de 2 minutos.</p>
-          <div className="rounded-3xl border border-border bg-card p-4 sm:p-6">
+          <p className="mb-5 mt-2 text-lg text-muted-foreground">Leva cerca de 2 minutos.</p>
+          <div className="surface-card p-4 sm:p-6">
             <Suspense fallback={<BookingSkeleton />}>
               <MentorshipRequestTabs />
             </Suspense>
@@ -73,9 +73,9 @@ export default async function Page() {
 
         <MentorsSection mentors={mentors} />
 
-        <FaqSection />
+        <ProductsSection />
 
-        <PlatformLinks />
+        <FaqSection />
       </main>
 
       <SiteFooter />

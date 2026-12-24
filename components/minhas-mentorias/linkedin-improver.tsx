@@ -82,8 +82,8 @@ const SEVERITY_META: Record<
   },
   important: {
     label: "Importante",
-    accent: "border-l-amber-500",
-    badge: "bg-amber-500/10 text-amber-400",
+    accent: "border-l-warning",
+    badge: "bg-warning-soft text-warning",
   },
   bonus: {
     label: "Bônus",
@@ -96,14 +96,14 @@ const STATUS_META: Record<
   ChecklistStatus,
   { label: string; className: string; icon: typeof CheckCircle2 }
 > = {
-  ok: { label: "OK", className: "text-emerald-400", icon: CheckCircle2 },
-  partial: { label: "Parcial", className: "text-amber-400", icon: MinusCircle },
+  ok: { label: "OK", className: "text-success", icon: CheckCircle2 },
+  partial: { label: "Parcial", className: "text-warning", icon: MinusCircle },
   missing: { label: "Falta", className: "text-destructive", icon: AlertCircle },
 };
 
 function scoreColor(score: number) {
-  if (score >= 75) return "text-emerald-400";
-  if (score >= 50) return "text-amber-400";
+  if (score >= 75) return "text-success";
+  if (score >= 50) return "text-warning";
   return "text-destructive";
 }
 
@@ -111,7 +111,7 @@ function ScoreMeter({ label, score }: { label: string; score: number }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        <span className="text-xs font-medium text-muted-foreground">
           {label}
         </span>
         <span className={`text-2xl font-bold ${scoreColor(score)}`}>
@@ -132,7 +132,7 @@ function RenderedMarkdown({ markdown }: { markdown: string }) {
         switch (block.type) {
           case "h1":
             return (
-              <h2 key={i} className="text-base font-semibold text-foreground">
+              <h2 key={i} className="title-display text-2xl">
                 {block.text}
               </h2>
             );
@@ -185,11 +185,11 @@ function ChecklistView({ items }: { items: LinkedInChecklistItem[] }) {
                     {item.label}
                   </span>
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase ${severity.badge}`}
+                    className={`rounded-full px-1.5 py-0.5 text-xs font-semibold ${severity.badge}`}
                   >
                     {severity.label}
                   </span>
-                  <span className="text-[10px] uppercase text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {item.section}
                   </span>
                 </div>
@@ -214,7 +214,7 @@ function SeverityLegend() {
         <span className="h-2.5 w-2.5 rounded-full bg-destructive" /> Crítico
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> Importante
+        <span className="h-2.5 w-2.5 rounded-full bg-warning" /> Importante
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/50" /> Bônus
@@ -240,7 +240,7 @@ function SelectField({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+        className="rounded-xl border-2 border-input bg-card px-3 py-2.5 text-base text-foreground"
       >
         <option value="">Selecione...</option>
         {options.map((opt) => (
@@ -450,10 +450,10 @@ export function LinkedInImprover({
             href={resolvedBackHref}
             className="inline-flex w-fit items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" />
             {resolvedBackLabel}
           </Link>
-          <h1 className="mt-1 text-2xl font-semibold text-foreground">
+          <h1 className="title-display mt-1 text-3xl sm:text-4xl">
             Melhorar perfil LinkedIn com IA{isPublic ? " grátis" : ""}
           </h1>
           {email && (
@@ -472,19 +472,19 @@ export function LinkedInImprover({
           <span
             className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-medium ${phase === "upload" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
           >
-            <Upload className="h-3 w-3" /> 1. Upload
+            <Upload className="h-4 w-4" /> 1. Upload
           </span>
           <span className="text-muted-foreground">&rarr;</span>
           <span
             className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-medium ${phase === "positioning" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
           >
-            <FileText className="h-3 w-3" /> 2. Posicionamento
+            <FileText className="h-4 w-4" /> 2. Posicionamento
           </span>
           <span className="text-muted-foreground">&rarr;</span>
           <span
             className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-medium ${phase === "result" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}
           >
-            <Sparkles className="h-3 w-3" /> 3. Resultado
+            <Sparkles className="h-4 w-4" /> 3. Resultado
           </span>
         </div>
 
@@ -561,9 +561,9 @@ export function LinkedInImprover({
                     href="/api/minhas-mentorias/linkedin/download"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex w-fit items-center gap-1.5 text-xs text-primary hover:underline"
+                    className="inline-flex w-fit items-center gap-1.5 text-xs font-bold text-primary underline decoration-2 underline-offset-4"
                   >
-                    <Download className="h-3.5 w-3.5" />
+                    <Download className="h-4 w-4" />
                     Ver PDF atual
                   </a>
                 ) : (
@@ -596,9 +596,9 @@ export function LinkedInImprover({
                       className="shrink-0"
                     >
                       {uploading ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
-                        <Upload className="h-3.5 w-3.5" />
+                        <Upload className="h-4 w-4" />
                       )}
                       <span className="ml-1">
                         {uploading
@@ -800,7 +800,7 @@ export function LinkedInImprover({
                   }}
                   disabled={analyzing}
                 >
-                  <ArrowLeft className="h-3.5 w-3.5 mr-1" />
+                  <ArrowLeft className="h-4 w-4 mr-1" />
                   Voltar
                 </Button>
               </div>
@@ -817,7 +817,7 @@ export function LinkedInImprover({
         )}
 
         {notice && (
-          <p className="flex items-center gap-1 text-sm text-green-500">
+          <p className="flex items-center gap-1 text-sm text-success">
             <CheckCircle2 className="h-4 w-4" /> {notice}
           </p>
         )}
@@ -838,7 +838,7 @@ export function LinkedInImprover({
                     variant="ghost"
                     onClick={handleRestart}
                   >
-                    <ArrowLeft className="h-3.5 w-3.5 mr-1" />
+                    <ArrowLeft className="h-4 w-4 mr-1" />
                     Nova análise
                   </Button>
                   <Button
@@ -848,9 +848,9 @@ export function LinkedInImprover({
                     onClick={handleCopy}
                   >
                     {copied ? (
-                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <CheckCircle2 className="h-4 w-4" />
                     ) : (
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-4 w-4" />
                     )}
                     <span className="ml-1">{copied ? "Copiado" : "Copiar"}</span>
                   </Button>

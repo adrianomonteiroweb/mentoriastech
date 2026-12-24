@@ -133,9 +133,9 @@ export function ShareLinksManager({ processId, open, onOpenChange }: ShareLinksM
                         onClick={() => handleCopy(link)}
                       >
                         {copiedId === link.id ? (
-                          <Check className="h-3.5 w-3.5 text-green-500" />
+                          <Check className="h-4 w-4 text-success" />
                         ) : (
-                          <Copy className="h-3.5 w-3.5" />
+                          <Copy className="h-4 w-4" />
                         )}
                       </Button>
                       <Button
@@ -146,14 +146,14 @@ export function ShareLinksManager({ processId, open, onOpenChange }: ShareLinksM
                         disabled={deletingId === link.id}
                       >
                         {deletingId === link.id ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         )}
                       </Button>
                     </div>
                   </div>
-                  <p className="mt-1.5 text-[11px] text-muted-foreground break-all font-mono leading-relaxed">
+                  <p className="mt-1.5 text-xs text-muted-foreground break-all font-mono leading-relaxed">
                     {buildUrl(link.token)}
                   </p>
                 </div>

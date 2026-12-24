@@ -115,7 +115,7 @@ export function TarefaReviewDialog({
                     href={e.arquivoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 block text-sm text-primary hover:underline"
+                    className="mt-1 block font-bold text-primary underline decoration-2 underline-offset-4"
                   >
                     Abrir arquivo
                   </a>
@@ -124,7 +124,7 @@ export function TarefaReviewDialog({
                     href={e.conteudo}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 block break-all text-sm text-primary hover:underline"
+                    className="mt-1 block break-all font-bold text-primary underline decoration-2 underline-offset-4"
                   >
                     {e.conteudo}
                   </a>

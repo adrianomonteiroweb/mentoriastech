@@ -60,7 +60,7 @@ export function KanbanCard({
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform) }}
-      className={`rounded-lg border border-border bg-card p-3 flex flex-col gap-2 ${
+      className={`rounded-2xl border border-border bg-card p-3 flex flex-col gap-2 ${
         isDragging ? "opacity-60 ring-2 ring-primary z-10 relative" : ""
       }`}
     >
@@ -80,7 +80,7 @@ export function KanbanCard({
 
       <div className="flex items-center justify-between gap-1">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Badge variant="outline" className="text-[10px] shrink-0">
+          <Badge variant="outline" className="text-xs shrink-0">
             {TASK_TYPE_LABELS[task.task_type]}
           </Badge>
           <span className="text-xs text-muted-foreground tabular-nums shrink-0">
@@ -89,9 +89,9 @@ export function KanbanCard({
           {role === "mentor" && task.solution_markdown && (
             <span
               title={task.solution_released ? "Gabarito liberado" : "Gabarito salvo (não liberado)"}
-              className={`inline-flex items-center shrink-0 ${task.solution_released ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}
+              className={`inline-flex items-center shrink-0 ${task.solution_released ? "text-success" : "text-muted-foreground"}`}
             >
-              <BookCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <BookCheck className="h-4 w-4" aria-hidden="true" />
             </span>
           )}
         </div>
@@ -105,7 +105,7 @@ export function KanbanCard({
               onClick={() => onEnterIde(task)}
               aria-label={`Abrir Task ${task.task_number} na IDE`}
             >
-              <Code2 className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+              <Code2 className="h-4 w-4 mr-1" aria-hidden="true" />
               IDE
             </Button>
           )}
@@ -119,7 +119,7 @@ export function KanbanCard({
                     className="h-9 px-2 text-xs"
                     aria-label={`Mover Task ${task.task_number}`}
                   >
-                    <ArrowRightLeft className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+                    <ArrowRightLeft className="h-4 w-4 mr-1" aria-hidden="true" />
                     Mover
                   </Button>
                 </DropdownMenuTrigger>

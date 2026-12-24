@@ -110,7 +110,7 @@ export function ContentTable({ refreshKey = 0 }: ContentTableProps) {
                 <TableCell className="hidden sm:table-cell text-xs text-muted-foreground">{item.view_count}</TableCell>
                 <TableCell className="hidden md:table-cell">
                   <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <Share2 className="h-3 w-3" />
+                    <Share2 className="h-4 w-4" />
                     {item.share_count ?? 0}
                   </span>
                 </TableCell>
@@ -120,19 +120,19 @@ export function ContentTable({ refreshKey = 0 }: ContentTableProps) {
                     className="flex items-center gap-1 text-xs"
                   >
                     {item.is_published ? (
-                      <><Eye className="h-3 w-3 text-green-500" /> <span className="text-green-500">Publicado</span></>
+                      <><Eye className="h-4 w-4 text-success" /> <span className="text-success">Publicado</span></>
                     ) : (
-                      <><EyeOff className="h-3 w-3 text-muted-foreground" /> <span className="text-muted-foreground">Rascunho</span></>
+                      <><EyeOff className="h-4 w-4 text-muted-foreground" /> <span className="text-muted-foreground">Rascunho</span></>
                     )}
                   </button>
                 </TableCell>
                 <TableCell>
                   <div className="flex gap-1">
                     <Button size="sm" variant="ghost" onClick={() => setEditingContent(item)}>
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil className="h-4 w-4" />
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => deleteItem(item.id)}>
-                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                      <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
                   </div>
                 </TableCell>

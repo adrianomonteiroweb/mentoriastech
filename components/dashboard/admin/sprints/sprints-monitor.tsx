@@ -122,7 +122,7 @@ export function SprintsMonitor({ basePath, refreshKey }: Props) {
           >
             {opt.label}
             {opt.value !== "all" && (
-              <span className="ml-1 tabular-nums text-[10px] opacity-70">
+              <span className="ml-1 tabular-nums text-xs opacity-70">
                 {rows.filter((r) => opt.value === "all" || r.status === opt.value).length}
               </span>
             )}
@@ -202,10 +202,10 @@ export function SprintsMonitor({ basePath, refreshKey }: Props) {
                   <TableCell>
                     {(row.doubt_count ?? 0) > 0 ? (
                       <span
-                        className="inline-flex items-center gap-1 rounded-full bg-yellow-500/10 px-2 py-0.5 text-xs font-medium text-yellow-600 dark:text-yellow-400"
+                        className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning"
                         title={`${row.doubt_count} dúvida(s)/impedimento(s)${(row.unread_count ?? 0) > (row.doubt_count ?? 0) ? ` · ${(row.unread_count ?? 0) - (row.doubt_count ?? 0)} daily(s)` : ""}`}
                       >
-                        <MessageCircleQuestion className="h-3 w-3" aria-hidden="true" />
+                        <MessageCircleQuestion className="h-4 w-4" aria-hidden="true" />
                         {row.doubt_count}
                       </span>
                     ) : (

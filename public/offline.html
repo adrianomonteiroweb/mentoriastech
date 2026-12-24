@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sem conexão | MentoriasTech</title>
     <style>
-      :root { color-scheme: light dark; --bg: #f8fafc; --text: #0f172a; --muted: #475569; }
+      :root { color-scheme: light dark; --bg: #f2f5fc; --text: #07172e; --muted: #3a4a66; --btn: #00489f; --btn-text: #fff; --ring: #00489f; }
       @media (prefers-color-scheme: dark) {
-        :root { --bg: #0d1117; --text: #f1f5f9; --muted: #a3b1c6; }
+        :root { --bg: #07172e; --text: #f3f9ff; --muted: #c9d8ee; --btn: #72bdff; --btn-text: #07172e; --ring: #ffb169; }
       }
       * { box-sizing: border-box; }
       body {
@@ -20,9 +20,9 @@
       p { margin: 0; max-width: 34ch; color: var(--muted); }
       button {
         min-height: 48px; margin-top: 12px; padding: 0 24px; border: 0; border-radius: 16px;
-        background: #2563eb; color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+        background: var(--btn); color: var(--btn-text); font: inherit; font-weight: 700; cursor: pointer;
       }
-      button:focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
+      button:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
     </style>
   </head>
   <body>

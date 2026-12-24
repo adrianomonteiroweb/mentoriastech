@@ -2,17 +2,19 @@ import { escapeHtml } from "@/lib/escape-html"
 import { formatWhatsAppNumber } from "@/lib/whatsapp"
 import { getTimezoneDisplay } from "@/lib/timezone"
 
-const BRAND_BG = "#0d1117"
-const BRAND_PRIMARY = "#3B82F6"
+const BRAND_BG = "#07172e"
+const BRAND_PRIMARY = "#00489f"
+/** Azul claro, para texto sobre BRAND_BG. */
+const BRAND_ON_DARK = "#72bdff"
 const BRAND_GREEN = "#eff6ff"
-const BRAND_GREEN_TEXT = "#1e40af"
+const BRAND_GREEN_TEXT = "#00489f"
 
 function baseLayout(title: string, subtitle: string, content: string) {
   return `
     <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background: #f8fafb; border-radius: 12px;">
       <div style="background: ${BRAND_BG}; border-radius: 10px; padding: 24px; margin-bottom: 24px;">
-        <h2 style="color: ${BRAND_PRIMARY}; margin: 0 0 4px 0; font-size: 20px;">${title}</h2>
-        <p style="color: #8b949e; margin: 0; font-size: 13px;">${subtitle}</p>
+        <h2 style="color: ${BRAND_ON_DARK}; margin: 0 0 4px 0; font-size: 20px;">${title}</h2>
+        <p style="color: #c9d8ee; margin: 0; font-size: 13px;">${subtitle}</p>
       </div>
       ${content}
     </div>
@@ -54,7 +56,7 @@ function typeBadge(type: string) {
   }
   const colors: Record<string, { bg: string; text: string }> = {
     free: { bg: "#ecfdf5", text: "#065f46" },
-    paid: { bg: "#eff6ff", text: "#1e40af" },
+    paid: { bg: "#eff6ff", text: "#00489f" },
     private: { bg: "#fef3c7", text: "#92400e" },
   }
   const color = colors[type] || colors.free
@@ -376,7 +378,7 @@ export function bookingScheduledEmail(params: StatusChangeParams) {
   const subject = `Mentoria agendada! - ${safeTopic}`
 
   const meetLink = params.googleMeetUrl
-    ? ` — <a href="${escapeHtml(params.googleMeetUrl)}" style="color: #3B82F6; text-decoration: none;">entrar na reunião</a>`
+    ? ` — <a href="${escapeHtml(params.googleMeetUrl)}" style="color: ${BRAND_PRIMARY}; text-decoration: none;">entrar na reunião</a>`
     : ""
 
   const rows = [
@@ -544,7 +546,7 @@ export function companyFeedbackNotificationEmail(params: CompanyFeedbackNotifica
     "Um usuário reportou uma empresa no painel de vagas",
     infoTable(rows) +
       actionBox(
-        `<strong>Ação recomendada:</strong> Acesse o <a href="${escapeHtml(params.adminUrl)}" style="color: #1e40af; text-decoration: underline;">painel administrativo</a> para analisar o feedback e decidir se as vagas da empresa devem ser removidas.`,
+        `<strong>Ação recomendada:</strong> Acesse o <a href="${escapeHtml(params.adminUrl)}" style="color: #00489f; text-decoration: underline;">painel administrativo</a> para analisar o feedback e decidir se as vagas da empresa devem ser removidas.`,
       ),
   )
 

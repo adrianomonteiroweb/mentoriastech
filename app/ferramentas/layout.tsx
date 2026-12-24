@@ -1,4 +1,4 @@
-import { PublicNav } from "@/components/public-nav"
+import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 
 export default function FerramentasLayout({
@@ -8,7 +8,7 @@ export default function FerramentasLayout({
 }) {
   return (
     <>
-      <PublicNav />
+      <SiteHeader />
       {children}
       <SiteFooter />
     </>

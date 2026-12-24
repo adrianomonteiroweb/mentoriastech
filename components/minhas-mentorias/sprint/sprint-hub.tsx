@@ -145,7 +145,7 @@ export function SprintHub({ email, sprintId }: Props) {
           </p>
           <Link
             href="/minhas-mentorias/sprint"
-            className="mt-4 inline-flex items-center gap-2 text-primary hover:underline"
+            className="mt-4 inline-flex items-center gap-2 font-bold text-primary underline decoration-2 underline-offset-4"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Voltar para vagas
@@ -264,7 +264,7 @@ export function SprintHub({ email, sprintId }: Props) {
           </TabsContent>
 
           <TabsContent value="ide" className="mt-4">
-            <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-card p-8 text-center">
+            <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card p-8 text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
                 <Code2 className="h-7 w-7 text-primary" aria-hidden="true" />
               </div>

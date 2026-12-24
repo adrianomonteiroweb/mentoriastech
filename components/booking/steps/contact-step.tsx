@@ -34,7 +34,7 @@ interface ContactStepProps {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 // 16 px evita o zoom automático do iOS ao focar o campo.
-const FIELD_CLASS = "h-12 rounded-xl text-base"
+const FIELD_CLASS = "min-h-12 rounded-xl text-base"
 
 const ORIGIN_DETAIL: Partial<
   Record<OriginCategoryValue, { label: string; placeholder: string }>
@@ -63,7 +63,7 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-foreground">
+      <label htmlFor={id} className="text-base font-bold text-foreground">
         {label}
         {optional && <span className="font-normal text-muted-foreground"> (opcional)</span>}
       </label>
@@ -197,7 +197,7 @@ export function ContactStep({
               required
               value={originCategory}
               onChange={(e) => onChangeOrigin(e.target.value as OriginCategoryValue, "")}
-              className={`${FIELD_CLASS} w-full border border-input bg-background px-3 text-foreground`}
+              className={`${FIELD_CLASS} w-full border-2 border-input bg-card px-3 text-foreground`}
             >
               <option value="">Selecione uma opção</option>
               {ORIGIN_OPTIONS.map((option) => (

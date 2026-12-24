@@ -167,7 +167,7 @@ export function TaskDetailSheet({
                       className="h-8 text-xs"
                       onClick={() => onReevaluate(task.id)}
                     >
-                      <RefreshCw className="h-3 w-3 mr-1" aria-hidden="true" />
+                      <RefreshCw className="h-4 w-4 mr-1" aria-hidden="true" />
                       Reavaliar
                     </Button>
                   )}
@@ -183,7 +183,7 @@ export function TaskDetailSheet({
                 className="mb-4 self-start"
                 onClick={() => onReevaluate(task.id)}
               >
-                <RefreshCw className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+                <RefreshCw className="h-4 w-4 mr-1" aria-hidden="true" />
                 Executar avaliação automática
               </Button>
             )}
@@ -205,12 +205,12 @@ export function TaskDetailSheet({
                   >
                     {task.solution_released ? (
                       <>
-                        <EyeOff className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+                        <EyeOff className="h-4 w-4 mr-1" aria-hidden="true" />
                         Ocultar
                       </>
                     ) : (
                       <>
-                        <Eye className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+                        <Eye className="h-4 w-4 mr-1" aria-hidden="true" />
                         Liberar
                       </>
                     )}
@@ -240,7 +240,7 @@ export function TaskDetailSheet({
                     onClick={handleSaveSolution}
                   >
                     {savingSolution && (
-                      <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
+                      <Loader2 className="h-4 w-4 mr-1 animate-spin" />
                     )}
                     Salvar gabarito
                   </Button>

@@ -54,12 +54,12 @@ export function SessionTimelineCard({
 
           <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
             <span className="flex items-center gap-1.5">
-              <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
               {formatDate(sessionDate)}
             </span>
             {startTime && (
               <span className="flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {formatTime(startTime)}
               </span>
             )}
@@ -69,13 +69,13 @@ export function SessionTimelineCard({
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
               {taskCount > 0 && (
                 <span className="flex items-center gap-1.5" aria-label={`${taskCompletedCount} de ${taskCount} tarefas concluídas`}>
-                  <CheckSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <CheckSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {taskCompletedCount}/{taskCount} tarefas
                 </span>
               )}
               {attachmentCount > 0 && (
                 <span className="flex items-center gap-1.5" aria-label={`${attachmentCount} documentos`}>
-                  <Paperclip className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <Paperclip className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {attachmentCount} {attachmentCount === 1 ? "doc" : "docs"}
                 </span>
               )}

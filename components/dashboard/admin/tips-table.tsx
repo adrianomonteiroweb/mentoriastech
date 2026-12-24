@@ -128,7 +128,7 @@ export function TipsTable({ refreshKey = 0 }: TipsTableProps) {
                       <Badge className="bg-primary/10 text-primary">Fixa</Badge>
                     )}
                     {item.is_active ? (
-                      <Badge className="bg-green-500/10 text-green-600">Ativa</Badge>
+                      <Badge className="bg-success-soft text-success">Ativa</Badge>
                     ) : (
                       <Badge variant="outline" className="text-muted-foreground">
                         Inativa

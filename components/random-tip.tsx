@@ -70,7 +70,7 @@ export function RandomTipCard({ placement, className }: RandomTipCardProps) {
 
   if (!loaded && loading) {
     return (
-      <div className="rounded-lg border border-border bg-card p-4" aria-hidden="true">
+      <div className="rounded-2xl border border-border bg-card p-4" aria-hidden="true">
         <div className="h-4 w-40 animate-pulse rounded bg-secondary" />
         <div className="mt-3 h-4 w-full animate-pulse rounded bg-secondary" />
         <div className="mt-2 h-4 w-3/4 animate-pulse rounded bg-secondary" />
@@ -99,13 +99,13 @@ export function RandomTipCard({ placement, className }: RandomTipCardProps) {
           <Lightbulb className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase text-primary">
+          <p className="text-xs font-semibold text-primary">
             {tip.is_fixed ? "Dica fixa" : LABELS[placement].heading}
           </p>
-          <h2 id={titleId} className="mt-1 text-base font-semibold leading-snug text-foreground">
+          <h2 id={titleId} className="title-display mt-1 text-2xl">
             {tip.title}
           </h2>
-          <div className="mt-2 text-sm leading-relaxed text-foreground/90 whitespace-pre-line">
+          <div className="mt-2 text-sm leading-relaxed text-foreground whitespace-pre-line">
             {tip.body.split(/(?=\d+\s*[-–—.]\s)/).map((part, i) => (
               <p key={i} className={i > 0 ? "mt-1.5" : ""}>
                 {part.trim()}

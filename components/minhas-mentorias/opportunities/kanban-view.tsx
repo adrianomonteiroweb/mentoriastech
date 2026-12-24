@@ -45,7 +45,7 @@ function MobileKanban({ groups }: { groups: Record<OpportunityStatus, ApiOpportu
       <AccordionItem value="vagas">
         <AccordionTrigger className="py-3 text-sm hover:no-underline">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-blue-500" />
+            <span className="h-2 w-2 rounded-full bg-primary" />
             <span>Vagas para voce</span>
           </div>
         </AccordionTrigger>
@@ -62,7 +62,7 @@ function MobileKanban({ groups }: { groups: Record<OpportunityStatus, ApiOpportu
               <div className="flex items-center gap-2">
                 <span className={`h-2 w-2 rounded-full ${stage.color.replace("text-", "bg-")}`} />
                 <span>{stage.label}</span>
-                <Badge variant="outline" className="text-[10px] ml-1">
+                <Badge variant="outline" className="text-xs ml-1">
                   {items.length}
                 </Badge>
               </div>
@@ -94,10 +94,10 @@ function DesktopKanban({ groups }: { groups: Record<OpportunityStatus, ApiOpport
       <div className="flex gap-3 pb-4" style={{ minWidth: `${(STAGES.length + 1) * 260}px` }}>
         {/* Coluna Vagas sugeridas */}
         <div className="flex w-[250px] flex-shrink-0 flex-col gap-2">
-          <div className="flex items-center justify-between rounded-lg px-3 py-2 bg-blue-500/10 border-blue-500/40 border">
+          <div className="flex items-center justify-between rounded-lg px-3 py-2 bg-primary/10 border-primary/60 border">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-blue-500" />
-              <span className="text-xs font-semibold text-blue-400">
+              <span className="h-2 w-2 rounded-full bg-primary" />
+              <span className="text-xs font-semibold text-primary">
                 Vagas para voce
               </span>
             </div>
@@ -119,7 +119,7 @@ function DesktopKanban({ groups }: { groups: Record<OpportunityStatus, ApiOpport
                     {stage.shortLabel}
                   </span>
                 </div>
-                <Badge variant="outline" className={`text-[10px] ${stage.color} ${stage.borderColor}`}>
+                <Badge variant="outline" className={`text-xs ${stage.color} ${stage.borderColor}`}>
                   {items.length}
                 </Badge>
               </div>
@@ -131,7 +131,7 @@ function DesktopKanban({ groups }: { groups: Record<OpportunityStatus, ApiOpport
                 ))}
                 {items.length === 0 && (
                   <div className="flex items-center justify-center rounded-lg border border-dashed border-border py-8">
-                    <span className="text-[10px] text-muted-foreground">Vazio</span>
+                    <span className="text-xs text-muted-foreground">Vazio</span>
                   </div>
                 )}
               </div>

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react"
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
 import { EloMascot } from "@/components/elo-mascot"
+import { ARTIGOSTECH_URL } from "@/lib/products"
 
 interface BookingSuccessProps {
   email?: string
@@ -52,22 +53,22 @@ export function BookingSuccess({ email, summary, onReset }: BookingSuccessProps)
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </Link>
-        <Link href="/content" className="flex min-h-14 items-center gap-3 py-3">
+        <a href={ARTIGOSTECH_URL} className="flex min-h-14 items-center gap-3 py-3">
           <EloMascot pose="lendo" height={56} />
           <span className="min-w-0 flex-1">
-            <span className="block font-medium text-foreground">Conteúdos</span>
+            <span className="block font-medium text-foreground">ArtigosTech</span>
             <span className="text-sm text-muted-foreground">
-              Artigos, vídeos e PDFs para estudar enquanto isso.
+              Artigos, vídeos e livros para estudar enquanto isso.
             </span>
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        </Link>
+        </a>
       </nav>
 
       <button
         type="button"
         onClick={onReset}
-        className="min-h-11 self-center rounded-lg px-3 text-sm font-medium text-primary hover:underline"
+        className="min-h-11 self-center rounded-lg px-3 font-bold text-primary underline decoration-2 underline-offset-4"
       >
         Solicitar nova mentoria
       </button>

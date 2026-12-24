@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ReadingControls } from "@/components/theme-toggle";
 import { isFormacaoPreviewEnabled } from "@/lib/formacao/preview";
 
 export const metadata: Metadata = {
@@ -19,6 +20,11 @@ export default function FormacaoLayout({
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">{children}</div>
+    <div className="min-h-screen bg-background text-foreground">
+      <div data-chrome="hide-on-focus" className="flex justify-end px-4 pt-3 sm:px-6">
+        <ReadingControls />
+      </div>
+      {children}
+    </div>
   );
 }

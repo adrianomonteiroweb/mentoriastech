@@ -45,10 +45,10 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4">
+    <main id="conteudo" tabIndex={-1} className="flex min-h-[80vh] flex-col items-center justify-center px-4">
       <div className="w-full max-w-sm flex flex-col gap-6">
         <div className="text-center">
-          <h1 className="text-xl font-semibold text-foreground">Acesso para Mentores</h1>
+          <h1 className="title-display text-3xl sm:text-4xl">Acesso para Mentores</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Area exclusiva para mentores convidados
           </p>
@@ -65,7 +65,7 @@ export default function RegisterPage() {
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="fullName"
-              className="text-xs font-medium uppercase tracking-wider text-muted-foreground"
+              className="font-bold text-foreground"
             >
               Nome completo
             </label>
@@ -76,14 +76,14 @@ export default function RegisterPage() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Seu nome completo"
-              className="rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
+              className="rounded-xl border-2 border-input bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground transition-colors"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="email"
-              className="text-xs font-medium uppercase tracking-wider text-muted-foreground"
+              className="font-bold text-foreground"
             >
               E-mail
             </label>
@@ -94,14 +94,14 @@ export default function RegisterPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="seu@email.com"
-              className="rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
+              className="rounded-xl border-2 border-input bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground transition-colors"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="whatsapp"
-              className="text-xs font-medium uppercase tracking-wider text-muted-foreground"
+              className="font-bold text-foreground"
             >
               WhatsApp
             </label>
@@ -117,7 +117,7 @@ export default function RegisterPage() {
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="password"
-              className="text-xs font-medium uppercase tracking-wider text-muted-foreground"
+              className="font-bold text-foreground"
             >
               Senha
             </label>
@@ -129,7 +129,7 @@ export default function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimo 6 caracteres"
-              className="rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-colors"
+              className="rounded-xl border-2 border-input bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground transition-colors"
             />
           </div>
 
@@ -138,7 +138,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center justify-center gap-2 min-h-12 rounded-xl bg-primary px-6 py-3 text-lg font-bold text-primary-foreground transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -151,7 +151,7 @@ export default function RegisterPage() {
 
         <p className="text-center text-sm text-muted-foreground">
           Ja tem uma conta?{" "}
-          <Link href="/login" className="text-primary hover:underline">
+          <Link href="/login" className="font-bold text-primary underline decoration-2 underline-offset-4">
             Entrar
           </Link>
         </p>

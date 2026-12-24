@@ -27,7 +27,7 @@ interface EloMascotProps {
 }
 
 /**
- * Elo-26, mascote da MentoriasTech. O halo claro no tema escuro garante contraste
+ * Elo-27, mascote da MentoriasTech. O halo claro no tema escuro garante contraste
  * entre o azul-marinho do personagem e o fundo do site.
  */
 export function EloMascot({ pose, height, alt = "", priority = false, className }: EloMascotProps) {

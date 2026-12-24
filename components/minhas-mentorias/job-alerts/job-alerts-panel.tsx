@@ -99,10 +99,10 @@ export function JobAlertsPanel({ email }: Props) {
             href="/minhas-mentorias/ferramentas"
             className="inline-flex w-fit items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" />
             Voltar para Ferramentas
           </Link>
-          <h1 className="mt-1 flex items-center gap-2 text-2xl font-semibold text-foreground">
+          <h1 className="title-display mt-1 flex items-center gap-2 text-3xl sm:text-4xl">
             <BellRing className="h-6 w-6 text-primary" />
             Receber Vagas
           </h1>
@@ -144,7 +144,7 @@ export function JobAlertsPanel({ email }: Props) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Seu nome"
-                    className="min-h-11 rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="min-h-11 rounded-xl border-2 border-input bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground"
                   />
                 </div>
 
@@ -235,7 +235,7 @@ export function JobAlertsPanel({ email }: Props) {
                       const n = parseInt(e.target.value, 10)
                       if (!Number.isNaN(n)) setDailyLimit(Math.min(50, Math.max(1, n)))
                     }}
-                    className="min-h-11 w-20 rounded-lg border border-border bg-secondary px-3 py-2 text-center text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="min-h-11 w-20 rounded-xl border-2 border-input bg-card px-3 py-2 text-center text-base text-foreground"
                   />
                 </div>
               </CardContent>

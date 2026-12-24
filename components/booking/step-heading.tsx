@@ -16,12 +16,12 @@ export function StepHeading({
         <h3
           data-step-heading
           tabIndex={-1}
-          className="text-balance text-lg font-semibold leading-snug text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+          className="title-display text-2xl outline-none"
         >
           {title}
         </h3>
         {description && (
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p>
+          <p className="mt-2 text-base leading-relaxed text-muted-foreground">{description}</p>
         )}
       </div>
       {elo && <EloMascot pose={elo} height={72} />}
