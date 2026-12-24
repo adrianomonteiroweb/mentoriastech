@@ -16,10 +16,10 @@ export function TaskProgressBar({ completed, total, className }: TaskProgressBar
 
   const colorClass =
     pct >= 67
-      ? "[&>div]:bg-emerald-500"
+      ? "[&>div]:bg-success"
       : pct >= 34
-        ? "[&>div]:bg-amber-500"
-        : "[&>div]:bg-red-500"
+        ? "[&>div]:bg-warning"
+        : "[&>div]:bg-destructive"
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>

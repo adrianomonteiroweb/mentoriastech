@@ -10,7 +10,7 @@ export function MentorsSection({ mentors }: { mentors: PublicMentor[] }) {
       aria-labelledby="mentores-title"
       className="mx-auto w-full max-w-5xl scroll-mt-20 px-4 py-8 sm:px-6"
     >
-      <h2 id="mentores-title" className="text-2xl font-bold tracking-tight text-foreground">
+      <h2 id="mentores-title" className="title-display text-3xl">
         Quem vai conversar com você
       </h2>
       <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">

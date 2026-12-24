@@ -79,7 +79,7 @@ export function ReviewStep({
                 type="button"
                 onClick={() => onGoToStep(row.step)}
                 aria-label={`Alterar ${row.label.toLowerCase()}`}
-                className="min-h-11 rounded-lg px-2 text-sm font-medium text-primary hover:underline"
+                className="min-h-11 rounded-lg px-2 font-bold text-primary underline decoration-2 underline-offset-4"
               >
                 Alterar
               </button>

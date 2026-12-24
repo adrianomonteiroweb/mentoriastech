@@ -120,7 +120,7 @@ export function MentorSettings() {
               </div>
 
               {message && (
-                <p className={`text-sm ${isError ? "text-destructive" : "text-green-500"}`}>
+                <p className={`text-sm ${isError ? "text-destructive" : "text-success"}`}>
                   {message}
                 </p>
               )}

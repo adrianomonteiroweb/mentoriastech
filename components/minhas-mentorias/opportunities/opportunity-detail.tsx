@@ -76,13 +76,13 @@ function DetailContent() {
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2 flex-wrap">
           {stage && (
-            <Badge className={`text-[10px] ${stage.color} ${stage.bgColor} ${stage.borderColor} border`}>
+            <Badge className={`text-xs ${stage.color} ${stage.bgColor} ${stage.borderColor} border`}>
               {stage.label}
             </Badge>
           )}
           <PriorityBadge priority={o.priority} />
           {o.status === "finalized" && o.finalization_type && (
-            <Badge variant="outline" className="text-[10px]">
+            <Badge variant="outline" className="text-xs">
               {FINALIZATION_LABELS[o.finalization_type] || o.finalization_type}
             </Badge>
           )}
@@ -102,9 +102,9 @@ function DetailContent() {
               href={o.company_linkedin_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-bold text-primary underline decoration-2 underline-offset-4"
             >
-              <Linkedin className="h-3 w-3" />
+              <Linkedin className="h-4 w-4" />
               {o.company_name}
             </a>
           )}
@@ -113,9 +113,9 @@ function DetailContent() {
               href={o.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-bold text-primary underline decoration-2 underline-offset-4"
             >
-              <ExternalLink className="h-3 w-3" />
+              <ExternalLink className="h-4 w-4" />
               Link da vaga
             </a>
           )}
@@ -124,9 +124,9 @@ function DetailContent() {
               href={o.contact_linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-bold text-primary underline decoration-2 underline-offset-4"
             >
-              <Linkedin className="h-3 w-3" />
+              <Linkedin className="h-4 w-4" />
               {o.contact_name || "Contato"}
             </a>
           )}
@@ -182,7 +182,7 @@ function DetailContent() {
           onClick={handleDelete}
           disabled={deleting}
         >
-          {deleting ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Trash2 className="h-3 w-3 mr-1" />}
+          {deleting ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Trash2 className="h-4 w-4 mr-1" />}
           Excluir
         </Button>
       </div>

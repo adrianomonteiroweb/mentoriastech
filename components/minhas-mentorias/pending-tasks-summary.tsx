@@ -35,7 +35,7 @@ export function PendingTasksSummary({ totalTasks, totalCompleted }: PendingTasks
 
   return (
     <section aria-label="Tarefas pendentes">
-      <h2 className="text-base font-semibold text-muted-foreground mb-2">
+      <h2 className="title-display text-2xl text-muted-foreground mb-2">
         Tarefas Pendentes
       </h2>
 
@@ -47,7 +47,7 @@ export function PendingTasksSummary({ totalTasks, totalCompleted }: PendingTasks
           Carregando tarefas...
         </div>
       ) : tasks.length === 0 ? (
-        <p className="text-base text-emerald-500 font-medium py-2">
+        <p className="text-base text-success font-medium py-2">
           Todas as tarefas concluídas!
         </p>
       ) : (

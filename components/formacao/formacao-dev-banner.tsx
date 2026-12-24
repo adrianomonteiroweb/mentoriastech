@@ -19,8 +19,8 @@ export function FormacaoDevBanner() {
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
             Órbita — Formação em Squad
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-500">
-              <FlaskConical className="h-3 w-3" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning">
+              <FlaskConical className="h-4 w-4" />
               em dev
             </span>
           </span>

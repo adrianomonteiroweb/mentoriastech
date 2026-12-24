@@ -31,13 +31,13 @@ export function TopicsSection({ mentors }: { mentors: PublicMentor[] }) {
       aria-labelledby="temas-title"
       className="mx-auto w-full max-w-5xl scroll-mt-20 px-4 py-8 sm:px-6"
     >
-      <h2 id="temas-title" className="text-2xl font-bold tracking-tight text-foreground">
+      <h2 id="temas-title" className="title-display text-3xl">
         Sobre o que você quer conversar?
       </h2>
-      <p className="mt-1 text-muted-foreground">
+      <p className="mt-2 text-lg text-muted-foreground">
         Toque em um tema para agendar. Em dúvida?{" "}
-        <a href="#booking" className="font-medium text-primary underline-offset-4 hover:underline">
-          O Elo ajuda a escolher
+        <a href="#booking" className="font-bold text-primary underline decoration-2 underline-offset-4">
+          O Elo-27 ajuda a escolher
         </a>
         .
       </p>
@@ -45,7 +45,7 @@ export function TopicsSection({ mentors }: { mentors: PublicMentor[] }) {
       <div className="mt-6 grid gap-8 sm:grid-cols-2 sm:gap-6">
         {tracks.map(({ track, topics }) => (
           <div key={track}>
-            <h3 className="mb-1 text-sm font-semibold text-muted-foreground">
+            <h3 className="eyebrow mb-1">
               {TRACK_LABELS[track].title}
             </h3>
             <ul className="divide-y divide-border">
@@ -55,13 +55,13 @@ export function TopicsSection({ mentors }: { mentors: PublicMentor[] }) {
                     href={`/?tema=${findCatalogTopic(topic.name)?.slug ?? topic.id}#booking`}
                     className="group flex gap-3 rounded-lg py-4"
                   >
-                    <TopicIcon name={topic.name} className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                    <TopicIcon name={topic.name} className="mt-0.5 h-6 w-6 shrink-0 text-primary" />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-semibold leading-snug text-foreground group-hover:text-primary">
+                      <span className="block text-lg font-bold leading-snug text-foreground group-hover:text-primary">
                         {topic.name}
                       </span>
                       {topic.description && (
-                        <span className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground sm:line-clamp-none">
+                        <span className="mt-1 line-clamp-2 text-base leading-relaxed text-muted-foreground sm:line-clamp-none">
                           {topic.description}
                         </span>
                       )}

@@ -20,7 +20,7 @@ export default async function DashboardLayout({
   const effectiveRole: UserRole = isActualAdmin && !adminViewEnabled ? "mentee" : profile.role
 
   return (
-    <SidebarProvider>
+    <SidebarProvider data-density="compact">
       <SidebarNav
         role={effectiveRole}
         userName={profile.full_name || profile.email || "Usuario"}

@@ -454,14 +454,14 @@ export function TemplatesManager() {
       </div>
 
       {companies.length === 0 && (
-        <p className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-sm text-yellow-600 dark:text-yellow-400">
+        <p className="rounded-lg border border-warning/60 bg-warning-soft px-3 py-2 text-sm text-warning">
           Crie uma Empresa Fictícia antes de publicar vagas.
         </p>
       )}
 
       {templates.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center">
-          <ClipboardList className="mx-auto h-8 w-8 text-muted-foreground/50" aria-hidden="true" />
+          <ClipboardList className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
           <p className="mt-2 text-base text-muted-foreground">
             Nenhuma vaga publicada ainda.
           </p>

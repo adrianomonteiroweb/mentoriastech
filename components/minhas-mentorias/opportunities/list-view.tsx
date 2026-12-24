@@ -134,7 +134,7 @@ function FiltersBar() {
           className="h-8 text-xs text-muted-foreground"
           onClick={() => dispatch({ type: "RESET_FILTERS" })}
         >
-          <X className="h-3 w-3 mr-1" />
+          <X className="h-4 w-4 mr-1" />
           Limpar
         </Button>
       )}
@@ -160,7 +160,7 @@ function OpportunityRow({ opportunity }: { opportunity: ApiOpportunity }) {
               {o.company_name}
             </span>
             {stage && (
-              <Badge variant="outline" className={`text-[10px] ${stage.color} ${stage.borderColor} flex-shrink-0`}>
+              <Badge variant="outline" className={`text-xs ${stage.color} ${stage.borderColor} flex-shrink-0`}>
                 {stage.shortLabel}
               </Badge>
             )}
@@ -175,7 +175,7 @@ function OpportunityRow({ opportunity }: { opportunity: ApiOpportunity }) {
         <div className="flex items-center gap-3 flex-shrink-0">
           <PriorityBadge priority={o.priority} />
           <FollowUpIndicator dueDate={o.next_follow_up_at} />
-          <span className="text-[10px] text-muted-foreground w-8 text-right">
+          <span className="text-xs text-muted-foreground w-8 text-right">
             {daysSince(o.updated_at)}
           </span>
           <div onClick={(e) => e.stopPropagation()}>

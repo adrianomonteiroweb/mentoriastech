@@ -176,13 +176,13 @@ export function SprintKanban({
       </p>
 
       {doingCount > 1 && (
-        <p className="flex items-center gap-2 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-sm text-yellow-600 dark:text-yellow-400">
+        <p className="flex items-center gap-2 rounded-lg border border-warning/60 bg-warning-soft px-3 py-2 text-sm text-warning">
           <Lightbulb className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             Dica do Tech Lead: foque em 1 task por vez — termine antes de puxar
             a próxima.
           </span>
-          <ConceptTip title="WIP limit" className="text-yellow-600 dark:text-yellow-400">
+          <ConceptTip title="WIP limit" className="text-warning">
             WIP = Work In Progress (trabalho em andamento). Limitar quantas tasks
             você toca ao mesmo tempo reduz retrabalho e faz o time entregar mais
             rápido.

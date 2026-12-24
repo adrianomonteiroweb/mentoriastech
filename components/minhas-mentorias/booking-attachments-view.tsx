@@ -30,10 +30,10 @@ function formatDuration(seconds: number | null) {
 }
 
 function TypeIcon({ type, mimeType }: { type: string; mimeType: string | null }) {
-  if (type === "note") return <StickyNote className="h-5 w-5 text-amber-500" aria-hidden="true" />
-  if (type === "audio") return <Mic className="h-5 w-5 text-green-500" aria-hidden="true" />
-  if (mimeType?.includes("pdf")) return <FileText className="h-5 w-5 text-red-500" aria-hidden="true" />
-  return <Paperclip className="h-5 w-5 text-blue-500" aria-hidden="true" />
+  if (type === "note") return <StickyNote className="h-5 w-5 text-warning" aria-hidden="true" />
+  if (type === "audio") return <Mic className="h-5 w-5 text-success" aria-hidden="true" />
+  if (mimeType?.includes("pdf")) return <FileText className="h-5 w-5 text-destructive" aria-hidden="true" />
+  return <Paperclip className="h-5 w-5 text-primary" aria-hidden="true" />
 }
 
 export function BookingAttachmentsView({ bookingId }: { bookingId: string }) {
@@ -60,7 +60,7 @@ export function BookingAttachmentsView({ bookingId }: { bookingId: string }) {
   if (!attachments || attachments.length === 0) {
     return (
       <div className="py-8 text-center">
-        <Paperclip className="mx-auto h-8 w-8 text-muted-foreground/50 mb-2" aria-hidden="true" />
+        <Paperclip className="mx-auto h-8 w-8 text-muted-foreground mb-2" aria-hidden="true" />
         <p className="text-base text-muted-foreground">
           Nenhum documento anexado a esta sessão.
         </p>
@@ -70,7 +70,7 @@ export function BookingAttachmentsView({ bookingId }: { bookingId: string }) {
 
   return (
     <div className="flex flex-col gap-3" role="list" aria-label="Materiais e documentos">
-      <h4 className="text-sm font-semibold uppercase tracking-wider text-primary flex items-center gap-2">
+      <h4 className="text-sm font-semibold text-primary flex items-center gap-2">
         <Paperclip className="h-4 w-4" aria-hidden="true" />
         Materiais ({attachments.length})
       </h4>

@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpenCheck,
-  // Briefcase,
   Linkedin,
   Sparkles,
 } from "lucide-react";
@@ -60,19 +59,11 @@ const TOOLS = [
     badge: "Grátis · sem cadastro",
     available: true,
   },
-  // {
-  //   href: "/jobs",
-  //   icon: Briefcase,
-  //   title: "Curadoria de Vagas",
-  //   description: "Oportunidades em tecnologia para o seu próximo passo.",
-  //   badge: "Grátis",
-  //   available: true,
-  // },
 ] as const;
 
 export default function FerramentasPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center px-4 py-10 sm:px-6 md:py-16">
+    <main id="conteudo" tabIndex={-1} className="flex min-h-screen flex-col items-center px-4 py-10 sm:px-6 md:py-16">
       <PageViewTracker path="/ferramentas" />
       <div className="flex w-full max-w-2xl flex-col gap-8">
         <div className="flex flex-col gap-2">
@@ -83,7 +74,7 @@ export default function FerramentasPage() {
             <ArrowLeft className="h-4 w-4" />
             Voltar
           </Link>
-          <h1 className="text-2xl font-semibold text-foreground">
+          <h1 className="title-display text-3xl sm:text-4xl">
             Ferramentas de IA grátis
           </h1>
           <p className="text-base leading-relaxed text-muted-foreground">
@@ -97,7 +88,7 @@ export default function FerramentasPage() {
             <Link
               key={tool.href}
               href={tool.href}
-              className="group flex items-center gap-4 rounded-lg border border-border bg-card px-4 py-4 transition-all hover:border-primary/40 hover:bg-primary/5"
+              className="group flex items-center gap-4 rounded-2xl border border-border bg-card px-4 py-4 transition-all hover:border-primary/40 hover:bg-primary/5"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
                 <tool.icon className="h-5 w-5" />
@@ -105,7 +96,7 @@ export default function FerramentasPage() {
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
                   {tool.title}
-                  <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-muted-foreground">
                     {tool.badge}
                   </span>
                 </span>

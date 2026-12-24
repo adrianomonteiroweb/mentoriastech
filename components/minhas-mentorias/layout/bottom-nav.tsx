@@ -43,10 +43,11 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95 backdrop-blur-sm md:hidden"
+      data-chrome="hide-on-focus"
+      className="bottom-dock fixed bottom-0 left-0 right-0 z-50 border-t-2 border-border bg-card md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="flex h-16 items-stretch">
+      <div className="flex min-h-16 items-stretch">
         {NAV_ITEMS.map((item) => {
           const isActive =
           pathname.startsWith(item.matchPrefix) ||
@@ -64,7 +65,7 @@ export function BottomNav() {
               )}
             >
               <item.icon className="h-5 w-5" aria-hidden="true" />
-              <span className={cn("text-xs", isActive && "font-semibold")}>
+              <span className={cn("text-xs", isActive ? "font-bold underline decoration-brand decoration-[3px] underline-offset-4" : "font-medium")}>
                 {item.label}
               </span>
             </Link>

@@ -2,111 +2,206 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  .scrollbar-none {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  .scrollbar-none::-webkit-scrollbar {
-    display: none;
-  }
-  .touch-target {
-    min-height: 48px;
-    min-width: 48px;
-  }
-  .touch-target-sm {
-    min-height: 44px;
-    min-width: 44px;
-  }
-}
+/* ---------------------------------------------------------------------------
+   Identidade MentoriasTech, a mesma da ArtigosTech e da JobsTech.
+   Pensada para baixa visão: texto com contraste de 4,5:1 ou mais, borda de
+   campo e foco com 3:1 ou mais, nada abaixo de 14px.
 
+   Temas: data-theme="claro | escuro | alto-contraste" no <html>, definido por
+   lib/prefs-script.ts. A classe "dark" acompanha escuro e alto contraste.
+--------------------------------------------------------------------------- */
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 214 32% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 214 32% 12%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 214 32% 12%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 24% 94%;
-    --secondary-foreground: 214 28% 18%;
-    --muted: 210 24% 94%;
-    --muted-foreground: 215 16% 42%;
-    --accent: 214 95% 93%;
-    --accent-foreground: 217 91% 30%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 214 32% 88%;
-    --input: 214 32% 88%;
-    --ring: 217 91% 60%;
-    --chart-1: 217 91% 60%;
-    --chart-2: 199 68% 38%;
-    --chart-3: 262 52% 54%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 214 32% 12%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 214 95% 93%;
-    --sidebar-accent-foreground: 217 91% 30%;
-    --sidebar-border: 214 32% 88%;
-    --sidebar-ring: 217 91% 60%;
+    color-scheme: light;
     --radius: 0.875rem;
+    --text-sm: 1rem;
+    --background: 222.0 62.5% 96.9%; /* #f2f5fc */
+    --foreground: 215.4 73.6% 10.4%; /* #07172e */
+    --card: 0.0 0.0% 100.0%; /* #ffffff */
+    --card-foreground: 215.4 73.6% 10.4%; /* #07172e */
+    --popover: 0.0 0.0% 100.0%; /* #ffffff */
+    --popover-foreground: 215.4 73.6% 10.4%; /* #07172e */
+    --primary: 212.8 100.0% 31.2%; /* #00489f */
+    --primary-foreground: 0.0 0.0% 100.0%; /* #ffffff */
+    --secondary: 218.8 45.9% 92.7%; /* #e4eaf5 */
+    --secondary-foreground: 215.4 73.6% 10.4%; /* #07172e */
+    --muted: 218.8 45.9% 92.7%; /* #e4eaf5 */
+    --muted-foreground: 218.2 27.5% 31.4%; /* #3a4a66 */
+    --accent: 214.8 75.6% 92.0%; /* #dbe8fa */
+    --accent-foreground: 215.4 73.6% 10.4%; /* #07172e */
+    --destructive: 3.2 71.3% 41.0%; /* #b3261e */
+    --destructive-foreground: 0.0 0.0% 100.0%; /* #ffffff */
+    --border: 218.2 30.8% 79.0%; /* #b9c5da */
+    --input: 218.0 16.7% 48.0%; /* #66758f */
+    --ring: 212.8 100.0% 31.2%; /* #00489f */
+    --brand: 26.2 71.3% 32.7%; /* #8f4c18 */
+    --brand-soft: 31.5 100.0% 88.4%; /* #ffe3c4 */
+    --success: 149.4 81.4% 23.1%; /* #0b6b3a */
+    --success-soft: 144.0 49.0% 90.0%; /* #d9f2e3 */
+    --warning: 36.4 100.0% 23.9%; /* #7a4a00 */
+    --warning-soft: 38.4 100.0% 88.0%; /* #ffe9c2 */
+    --navy: 215.4 73.6% 10.4%; /* #07172e */
+    --navy-foreground: 210.0 100.0% 97.6%; /* #f3f9ff */
+    --navy-muted: 215.7 52.1% 86.1%; /* #c9d8ee */
+    --navy-border: 218.9 35.8% 31.2%; /* #33476c */
+    --sky: 208.1 100.0% 72.4%; /* #72bdff */
+    --eyebrow: 218.2 27.5% 31.4%; /* #3a4a66 */
+    --chart-1: 212.8 100.0% 31.2%; /* #00489f */
+    --chart-2: 26.2 71.3% 32.7%; /* #8f4c18 */
+    --chart-3: 185.9 82.1% 24.1%; /* #0b6670 */
+    --chart-4: 261.9 48.4% 47.8%; /* #6a3fb5 */
+    --chart-5: 335.9 60.8% 41.0%; /* #a8295c */
+    --sidebar-background: 0.0 0.0% 100.0%; /* #ffffff */
+    --sidebar-foreground: 215.4 73.6% 10.4%; /* #07172e */
+    --sidebar-primary: 212.8 100.0% 31.2%; /* #00489f */
+    --sidebar-primary-foreground: 0.0 0.0% 100.0%; /* #ffffff */
+    --sidebar-accent: 214.8 75.6% 92.0%; /* #dbe8fa */
+    --sidebar-accent-foreground: 215.4 73.6% 10.4%; /* #07172e */
+    --sidebar-border: 218.2 30.8% 79.0%; /* #b9c5da */
+    --sidebar-ring: 212.8 100.0% 31.2%; /* #00489f */
   }
 
   .dark {
-    /* Navy dark palette (≈ #1a2a44), adotada do novo layout */
-    --background: 217 44% 18%;
-    --foreground: 210 25% 96%;
-    --card: 217 40% 22%;
-    --card-foreground: 210 25% 96%;
-    --popover: 217 40% 22%;
-    --popover-foreground: 210 25% 96%;
-    --primary: 217 91% 62%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 217 33% 27%;
-    --secondary-foreground: 210 25% 92%;
-    --muted: 217 33% 27%;
-    --muted-foreground: 215 22% 72%;
-    --accent: 217 40% 28%;
-    --accent-foreground: 210 25% 96%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 217 30% 30%;
-    --input: 217 30% 30%;
-    --ring: 217 91% 62%;
-    --chart-1: 217 91% 62%;
-    --chart-2: 199 58% 45%;
-    --chart-3: 262 52% 62%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --sidebar-background: 217 41% 20%;
-    --sidebar-foreground: 210 25% 96%;
-    --sidebar-primary: 217 91% 62%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217 33% 27%;
-    --sidebar-accent-foreground: 210 25% 92%;
-    --sidebar-border: 217 30% 30%;
-    --sidebar-ring: 217 91% 62%;
+    color-scheme: dark;
+    --background: 215.4 73.6% 10.4%; /* #07172e */
+    --foreground: 210.0 100.0% 97.6%; /* #f3f9ff */
+    --card: 218.0 62.0% 15.5%; /* #0f2140 */
+    --card-foreground: 210.0 100.0% 97.6%; /* #f3f9ff */
+    --popover: 218.0 62.0% 15.5%; /* #0f2140 */
+    --popover-foreground: 210.0 100.0% 97.6%; /* #f3f9ff */
+    --primary: 208.1 100.0% 72.4%; /* #72bdff */
+    --primary-foreground: 215.4 73.6% 10.4%; /* #07172e */
+    --secondary: 218.3 54.7% 20.8%; /* #182d52 */
+    --secondary-foreground: 210.0 100.0% 97.6%; /* #f3f9ff */
+    --muted: 218.3 54.7% 20.8%; /* #182d52 */
+    --muted-foreground: 215.7 52.1% 86.1%; /* #c9d8ee */
+    --accent: 215.8 61.0% 23.1%; /* #17345f */
+    --accent-foreground: 210.0 100.0% 97.6%; /* #f3f9ff */
+    --destructive: 5.0 100.0% 79.0%; /* #ff9d94 */
+    --destructive-foreground: 215.4 73.6% 10.4%; /* #07172e */
+    --border: 219.0 35.2% 35.1%; /* #3a5079 */
+    --input: 219.7 31.2% 62.9%; /* #8397be */
+    --ring: 28.8 100.0% 70.6%; /* #ffb169 */
+    --brand: 28.8 100.0% 70.6%; /* #ffb169 */
+    --brand-soft: 29.5 50.4% 22.2%; /* #55381c */
+    --success: 146.4 60.9% 64.9%; /* #6fdc9f */
+    --success-soft: 172.5 52.6% 14.9%; /* #123a35 */
+    --warning: 39.9 100.0% 72.0%; /* #ffcf70 */
+    --warning-soft: 38.8 58.6% 17.1%; /* #453312 */
+    --navy: 216.4 77.8% 7.1%; /* #040f20 */
+    --navy-foreground: 210.0 100.0% 97.6%; /* #f3f9ff */
+    --navy-muted: 215.7 52.1% 86.1%; /* #c9d8ee */
+    --navy-border: 218.9 35.8% 31.2%; /* #33476c */
+    --sky: 208.1 100.0% 72.4%; /* #72bdff */
+    --eyebrow: 215.7 52.1% 86.1%; /* #c9d8ee */
+    --chart-1: 208.1 100.0% 72.4%; /* #72bdff */
+    --chart-2: 28.8 100.0% 70.6%; /* #ffb169 */
+    --chart-3: 180.0 55.7% 63.7%; /* #6fd6d6 */
+    --chart-4: 259.6 100.0% 82.5%; /* #c3a6ff */
+    --chart-5: 338.6 100.0% 80.8%; /* #ff9dc0 */
+    --sidebar-background: 218.0 62.0% 15.5%; /* #0f2140 */
+    --sidebar-foreground: 210.0 100.0% 97.6%; /* #f3f9ff */
+    --sidebar-primary: 208.1 100.0% 72.4%; /* #72bdff */
+    --sidebar-primary-foreground: 215.4 73.6% 10.4%; /* #07172e */
+    --sidebar-accent: 215.8 61.0% 23.1%; /* #17345f */
+    --sidebar-accent-foreground: 210.0 100.0% 97.6%; /* #f3f9ff */
+    --sidebar-border: 219.0 35.2% 35.1%; /* #3a5079 */
+    --sidebar-ring: 28.8 100.0% 70.6%; /* #ffb169 */
   }
+
+  html[data-theme='alto-contraste'],
+  html[data-theme='alto-contraste'] .on-navy {
+    --background: 0.0 0.0% 0.0%; /* #000000 */
+    --foreground: 0.0 0.0% 100.0%; /* #ffffff */
+    --card: 0.0 0.0% 0.0%; /* #000000 */
+    --card-foreground: 0.0 0.0% 100.0%; /* #ffffff */
+    --popover: 0.0 0.0% 0.0%; /* #000000 */
+    --popover-foreground: 0.0 0.0% 100.0%; /* #ffffff */
+    --primary: 54.1 100.0% 50.0%; /* #ffe600 */
+    --primary-foreground: 0.0 0.0% 0.0%; /* #000000 */
+    --secondary: 0.0 0.0% 10.2%; /* #1a1a1a */
+    --secondary-foreground: 0.0 0.0% 100.0%; /* #ffffff */
+    --muted: 0.0 0.0% 10.2%; /* #1a1a1a */
+    --muted-foreground: 0.0 0.0% 100.0%; /* #ffffff */
+    --accent: 54.4 100.0% 8.4%; /* #2b2700 */
+    --accent-foreground: 0.0 0.0% 100.0%; /* #ffffff */
+    --destructive: 5.0 100.0% 79.0%; /* #ff9d94 */
+    --destructive-foreground: 0.0 0.0% 0.0%; /* #000000 */
+    --border: 0.0 0.0% 100.0%; /* #ffffff */
+    --input: 0.0 0.0% 100.0%; /* #ffffff */
+    --ring: 186.1 100.0% 50.0%; /* #00e5ff */
+    --brand: 54.1 100.0% 50.0%; /* #ffe600 */
+    --brand-soft: 54.4 100.0% 8.4%; /* #2b2700 */
+    --success: 146.4 60.9% 64.9%; /* #6fdc9f */
+    --success-soft: 0.0 0.0% 10.2%; /* #1a1a1a */
+    --warning: 39.9 100.0% 72.0%; /* #ffcf70 */
+    --warning-soft: 0.0 0.0% 10.2%; /* #1a1a1a */
+    --navy: 0.0 0.0% 0.0%; /* #000000 */
+    --navy-foreground: 0.0 0.0% 100.0%; /* #ffffff */
+    --navy-muted: 0.0 0.0% 100.0%; /* #ffffff */
+    --navy-border: 0.0 0.0% 100.0%; /* #ffffff */
+    --sky: 54.1 100.0% 50.0%; /* #ffe600 */
+    --eyebrow: 0.0 0.0% 100.0%; /* #ffffff */
+    --chart-1: 54.1 100.0% 50.0%; /* #ffe600 */
+    --chart-2: 54.1 100.0% 50.0%; /* #ffe600 */
+    --chart-3: 180.0 55.7% 63.7%; /* #6fd6d6 */
+    --chart-4: 259.6 100.0% 82.5%; /* #c3a6ff */
+    --chart-5: 338.6 100.0% 80.8%; /* #ff9dc0 */
+    --sidebar-background: 0.0 0.0% 0.0%; /* #000000 */
+    --sidebar-foreground: 0.0 0.0% 100.0%; /* #ffffff */
+    --sidebar-primary: 54.1 100.0% 50.0%; /* #ffe600 */
+    --sidebar-primary-foreground: 0.0 0.0% 0.0%; /* #000000 */
+    --sidebar-accent: 54.4 100.0% 8.4%; /* #2b2700 */
+    --sidebar-accent-foreground: 0.0 0.0% 100.0%; /* #ffffff */
+    --sidebar-border: 0.0 0.0% 100.0%; /* #ffffff */
+    --sidebar-ring: 186.1 100.0% 50.0%; /* #00e5ff */
+  }
+
+  /* Bloco azul-marinho: vale nos dois temas. */
+  .on-navy {
+    --ring: 28.8 100.0% 70.6%;
+    --brand: 28.8 100.0% 70.6%;
+    --eyebrow: 208.1 100.0% 72.4%;
+    --input: 219.7 31.2% 62.9%;
+    --primary: 208.1 100.0% 72.4%;
+    --primary-foreground: 215.4 73.6% 10.4%;
+    --foreground: 210.0 100.0% 97.6%;
+    --muted-foreground: 215.7 52.1% 86.1%;
+    --muted: 218.3 54.7% 20.8%;
+  }
+
+  /* Painéis são densos: 15px no texto corrente, nunca menos de 14px. */
+  [data-density='compact'] {
+    --text-sm: 0.9375rem;
+  }
+}
+
+/* ---------- Tamanho do texto (painel Aa) ---------- */
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 6rem;
+}
+html[data-font-scale='1'] { font-size: 125%; }
+html[data-font-scale='2'] { font-size: 150%; }
+html[data-font-scale='3'] { font-size: 175%; }
+html[data-font-scale='4'] { font-size: 200%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 
 @layer base {
   * {
     @apply border-border;
   }
-  html {
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+    text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;
     -webkit-font-smoothing: antialiased;
     overscroll-behavior-y: none;
@@ -115,180 +210,173 @@
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
   }
-  /* Touch targets >= 44x44 (Apple HIG / Google Material) */
-  button, a[role="button"], input[type="submit"], input[type="button"] {
+  h1,
+  h2 {
+    @apply font-display;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  button, a[role='button'], input[type='submit'], input[type='button'] {
     touch-action: manipulation;
   }
-  /* Better focus ring for keyboard navigation */
-  *:focus-visible {
-    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
+  ::selection {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
   }
-  /* Smooth scrolling */
-  html {
-    scroll-behavior: smooth;
+}
+
+/* Foco: um contorno só, grosso. Fora das camadas para vencer os
+   focus:outline-none e os anéis finos que os componentes trazem. */
+:focus-visible:not([role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-step-heading], main) {
+  outline: 3px solid hsl(var(--ring)) !important;
+  outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+/* Itens de menu e lista ficam em área com corte: o contorno vai para dentro. */
+:is([role^='menuitem'], [role='option']):focus-visible {
+  outline-offset: -3px !important;
+}
+
+@layer components {
+  /* Títulos com o mesmo desenho pesado dos posts. */
+  .title-display {
+    @apply font-display font-extrabold;
+    line-height: 1.12;
+    letter-spacing: -0.012em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
   }
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-    }
+
+  /* Selo de seção: barra laranja e rótulo em caixa de frase, como nos posts. */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-base font-bold;
+    color: hsl(var(--eyebrow));
+  }
+  .eyebrow::before {
+    content: '';
+    flex: none;
+    width: 0.3rem;
+    height: 1.2em;
+    background: hsl(var(--brand));
+  }
+
+  .skip-link {
+    @apply fixed left-3 top-3 z-[100] rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+
+  .surface-card {
+    @apply rounded-3xl border border-border bg-card text-card-foreground;
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 max-w-full cursor-pointer items-center justify-center gap-2 rounded-[0.9rem] border-2 border-input px-5 py-2.5 text-center font-bold;
+  }
+  .btn:hover {
+    @apply bg-muted;
+  }
+  .btn-primary,
+  .btn-primary:hover {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+  .btn-primary:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  /* Cresce com o texto até o limite que ainda cabe em 320px. */
+  .icon-btn {
+    @apply inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-input;
+    width: clamp(44px, 2.75rem, 60px);
+    height: clamp(44px, 2.75rem, 60px);
+  }
+  .icon-btn:hover {
+    @apply bg-muted;
+  }
+
+  .text-link {
+    @apply font-bold text-primary underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .hairline-list > * + * {
+    @apply border-t border-border;
   }
 }
 
 @layer utilities {
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .touch-target { min-height: 48px; min-width: 48px; }
+  .touch-target-sm { min-height: 44px; min-width: 44px; }
   .safe-top { padding-top: env(safe-area-inset-top); }
   .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 }
 
-/* ---------------------------------------------------------------------------
-   PORTAL DE VAGAS — identidade visual propria.
+/* ---------- Ajustes do painel Aa ---------- */
 
-   O portal virou um produto a parte (volume proprio, publico proprio), entao
-   ganha a propria paleta: verde, mais clara e mais arredondada que o resto do
-   site, que e navy + azul.
+html[data-spacing='confortavel'] :is(main, [role='dialog']) :is(p, li, dt, dd, label, legend) {
+  line-height: 1.9;
+  letter-spacing: 0.12em;
+  word-spacing: 0.16em;
+}
 
-   COMO FUNCIONA: todas as cores do projeto ja passam por variaveis CSS
-   (tailwind.config.ts mapeia `bg-card`, `text-primary`, etc. para hsl(var(--x))).
-   Redefinindo as MESMAS variaveis dentro de [data-portal="jobs"], todo
-   componente shadcn dentro do portal herda a paleta nova automaticamente —
-   sem tocar em nenhum componente e sem risco para o resto do site.
+html[data-focus='on'] [data-chrome='hide-on-focus'] {
+  display: none !important;
+}
 
-   ESPECIFICIDADE: `.dark [data-portal="jobs"]` (0,2,0) vence
-   `[data-portal="jobs"]` (0,1,0) no mesmo elemento, entao o modo escuro
-   funciona normal. E como a variavel e lida do ancestral mais proximo que a
-   define, o container do portal vence o `:root`/`.dark` do documento.
---------------------------------------------------------------------------- */
-@layer base {
-  [data-portal="jobs"] {
-    /* Fundo levemente esverdeado com cards brancos — o contraste entre
-       pagina e card e o que da a leitura de "lista de cartoes". */
-    --background: 90 25% 96%;
-    --foreground: 150 18% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 150 18% 12%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 150 18% 12%;
-
-    /* 34%, e nao o 42% original: branco sobre o verde dava contraste 3.52,
-       abaixo do minimo AA de 4.5 para texto normal — e este e o verde do
-       botao "Ver Vaga". Agora 4.87. */
-    --primary: 88 42% 34%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 90 22% 92%;
-    --secondary-foreground: 150 20% 20%;
-    --muted: 90 18% 93%;
-    --muted-foreground: 150 10% 38%;
-    --accent: 88 35% 88%;
-    --accent-foreground: 88 45% 22%;
-
-    --destructive: 0 72% 48%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 90 16% 86%;
-    --input: 90 16% 86%;
-    --ring: 88 42% 34%;
-
-    --chart-1: 88 42% 34%;
-    --chart-2: 170 40% 38%;
-    --chart-3: 45 70% 50%;
-    --chart-4: 255 35% 58%;
-    --chart-5: 20 65% 55%;
-
-    /* Mais arredondado que o site (0.875rem): e o que mais distingue o portal
-       a primeira vista, junto com o verde. */
-    --radius: 1.25rem;
-
-    /* Tokens semanticos do portal.
-       Existem porque os cards usavam cor crua do Tailwind (violet-300,
-       orange-300, green-500/10...), varias SEM variante dark: — o que lia mal
-       no tema claro. Como token, cada uma tem o par claro/escuro definido num
-       lugar so. */
-    --job-remote: 88 38% 33%;
-    --job-remote-bg: 88 40% 92%;
-    --job-hybrid: 38 75% 32%;
-    --job-hybrid-bg: 42 85% 92%;
-    --job-onsite: 210 55% 40%;
-    --job-onsite-bg: 210 70% 93%;
-
-    --job-international: 258 48% 48%;
-    --job-international-bg: 258 60% 94%;
-
-    --job-highlight: 255 40% 45%;
-    --job-highlight-bg: 255 50% 95%;
-
-    --job-warning: 32 80% 34%;
-    --job-warning-bg: 38 90% 93%;
-
-    --job-like: 350 65% 48%;
-    --job-like-bg: 350 75% 95%;
-
-    --job-area: 180 45% 30%;
-    --job-area-bg: 178 50% 92%;
-
-    --job-new: 88 45% 32%;
-    --job-new-bg: 88 50% 90%;
+/* Com texto muito ampliado ou tela baixa, o que é fixo tomaria a área de leitura. */
+html:is([data-font-scale='2'], [data-font-scale='3'], [data-font-scale='4']) :is(.site-header, .bottom-dock) {
+  position: static;
+}
+html:is([data-font-scale='3'], [data-font-scale='4']) :is(h1, h2, .btn, button) {
+  hyphens: auto;
+}
+@media (max-height: 480px) {
+  .site-header,
+  .bottom-dock {
+    position: static !important;
   }
+}
 
-  .dark [data-portal="jobs"] {
-    /* Escuro esverdeado, nao o navy do site: o portal continua reconhecivel
-       nos dois temas. */
-    --background: 150 14% 9%;
-    --foreground: 90 12% 95%;
-    --card: 150 12% 13%;
-    --card-foreground: 90 12% 95%;
-    --popover: 150 12% 13%;
-    --popover-foreground: 90 12% 95%;
+dialog::backdrop {
+  background: rgb(3 9 24 / 0.62);
+}
 
-    --primary: 88 45% 55%;
-    --primary-foreground: 150 25% 8%;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
-    --secondary: 150 10% 20%;
-    --secondary-foreground: 90 12% 92%;
-    --muted: 150 10% 20%;
-    --muted-foreground: 120 8% 68%;
-    --accent: 150 12% 24%;
-    --accent-foreground: 90 12% 95%;
-
-    --destructive: 0 70% 58%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 150 10% 22%;
-    --input: 150 10% 22%;
-    --ring: 88 45% 55%;
-
-    --chart-1: 88 45% 55%;
-    --chart-2: 170 45% 50%;
-    --chart-3: 45 75% 60%;
-    --chart-4: 255 45% 68%;
-    --chart-5: 20 70% 62%;
-
-    --job-remote: 88 50% 65%;
-    --job-remote-bg: 88 30% 18%;
-    --job-hybrid: 42 80% 62%;
-    --job-hybrid-bg: 40 35% 18%;
-    --job-onsite: 205 70% 68%;
-    --job-onsite-bg: 208 35% 20%;
-
-    --job-international: 258 70% 76%;
-    --job-international-bg: 258 30% 22%;
-
-    --job-highlight: 255 65% 78%;
-    --job-highlight-bg: 255 28% 22%;
-
-    --job-warning: 40 85% 64%;
-    --job-warning-bg: 36 35% 19%;
-
-    --job-like: 350 75% 68%;
-    --job-like-bg: 350 30% 21%;
-
-    --job-area: 178 55% 60%;
-    --job-area-bg: 178 30% 18%;
-
-    --job-new: 88 50% 62%;
-    --job-new-bg: 88 28% 17%;
+@media print {
+  [data-chrome='hide-on-focus'],
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
   }
 }

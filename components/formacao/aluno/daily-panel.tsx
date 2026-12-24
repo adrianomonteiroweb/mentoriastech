@@ -24,31 +24,31 @@ const CAMPOS = [
     key: "concluidoPt",
     label: "Concluído",
     hint: "O que você entregou desde o último encontro?",
-    cls: "border-emerald-500/30",
+    cls: "border-success/60",
   },
   {
     key: "andamentoPt",
     label: "Em andamento",
     hint: "No que está trabalhando agora?",
-    cls: "border-blue-500/30",
+    cls: "border-primary/60",
   },
   {
     key: "proximoPt",
     label: "Próxima ação",
     hint: "O que fará em seguida?",
-    cls: "border-amber-500/30",
+    cls: "border-warning/60",
   },
   {
     key: "bloqueioPt",
     label: "Bloqueio",
     hint: "O que está impedindo o avanço?",
-    cls: "border-red-500/30",
+    cls: "border-destructive/60",
   },
   {
     key: "ajudaPt",
     label: "Ajuda",
     hint: "De quem ou de qual decisão você precisa?",
-    cls: "border-purple-500/30",
+    cls: "border-chart-4/60",
   },
 ] as const;
 
@@ -94,7 +94,7 @@ export function DailyPanel({ context }: { context: DailyContext }) {
         href="/formacao/turma"
         className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />
+        <ArrowLeft className="h-4 w-4" />
         Voltar para a turma
       </Link>
 
@@ -150,7 +150,7 @@ export function DailyPanel({ context }: { context: DailyContext }) {
                     : "Registrar daily"}
               </Button>
               <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                <Languages className="h-3.5 w-3.5" />
+                <Languages className="h-4 w-4" />
                 A versão em inglês vem com o instrutor
               </span>
             </div>
@@ -190,15 +190,15 @@ function PresencePanel({ context }: { context: DailyContext }) {
     <div className="space-y-3">
       {/* Streaks */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
-          <div className="flex items-center gap-1.5 text-amber-500">
+        <div className="rounded-xl border border-warning/60 bg-warning-soft p-3">
+          <div className="flex items-center gap-1.5 text-warning">
             <Flame className="h-4 w-4" />
             <span className="text-lg font-bold">{context.meetingStreak}</span>
           </div>
           <p className="text-xs text-muted-foreground">domingos seguidos</p>
         </div>
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3">
-          <div className="flex items-center gap-1.5 text-emerald-500">
+        <div className="rounded-xl border border-success/60 bg-success-soft p-3">
+          <div className="flex items-center gap-1.5 text-success">
             <Languages className="h-4 w-4" />
             <span className="text-lg font-bold">{context.dailyStreak}</span>
           </div>
@@ -208,7 +208,7 @@ function PresencePanel({ context }: { context: DailyContext }) {
 
       {/* Confirmação de presença (loss-aversion) */}
       {encontro && (
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium">
@@ -219,7 +219,7 @@ function PresencePanel({ context }: { context: DailyContext }) {
               </p>
             </div>
             {context.presencaConfirmada ? (
-              <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-500">
+              <span className="inline-flex items-center gap-1 text-sm font-medium text-success">
                 <CheckCircle2 className="h-4 w-4" />
                 Confirmada
               </span>
@@ -231,7 +231,7 @@ function PresencePanel({ context }: { context: DailyContext }) {
             )}
           </div>
           {!context.presencaConfirmada && context.meetingStreak > 0 && (
-            <p className="mt-2 text-xs text-amber-500">
+            <p className="mt-2 text-xs text-warning">
               {context.meetingStreak} domingos seguidos · confirme para não
               perder a sequência.
             </p>
@@ -243,7 +243,7 @@ function PresencePanel({ context }: { context: DailyContext }) {
       {context.atrasos.length > 0 && (
         <div className="rounded-xl border border-border p-4">
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-            <AlertTriangle className="h-3.5 w-3.5" />
+            <AlertTriangle className="h-4 w-4" />
             Atrasos registrados
           </p>
           <ul className="space-y-1">

@@ -120,14 +120,14 @@ function buildGroups(stats: AdminStats | null, period: Period): IndicatorGroup[]
           label: "Concluídas",
           value: completedVal,
           icon: CheckCircle2,
-          color: "text-green-400",
+          color: "text-success",
           change: isMonth ? monthChange(completedVal, ts?.mentorias.completed.prevMonth ?? 0) : null,
         },
         {
           label: "Pendentes",
           value: pendingVal,
           icon: Clock,
-          color: "text-yellow-400",
+          color: "text-warning",
           change: isMonth ? monthChange(pendingVal, ts?.mentorias.pending.prevMonth ?? 0) : null,
         },
         {
@@ -142,7 +142,7 @@ function buildGroups(stats: AdminStats | null, period: Period): IndicatorGroup[]
           value: formatPercent(completionRate),
           sublabel: "concluídas / total",
           icon: TrendingUp,
-          color: "text-emerald-400",
+          color: "text-success",
         },
       ],
     },
@@ -154,7 +154,7 @@ function buildGroups(stats: AdminStats | null, period: Period): IndicatorGroup[]
           label: "Receita no período",
           value: formatCents(revenueVal),
           icon: Wallet,
-          color: "text-green-400",
+          color: "text-success",
           change: isMonth ? monthChange(revenueVal, ts?.receita.revenueCents.prevMonth ?? 0) : null,
         },
         {
@@ -162,21 +162,21 @@ function buildGroups(stats: AdminStats | null, period: Period): IndicatorGroup[]
           value: formatCents(stats?.totalPaidRevenueCents),
           sublabel: `Ticket médio ${formatCents(stats?.avgTicketCents)}`,
           icon: BadgeDollarSign,
-          color: "text-emerald-400",
+          color: "text-success",
         },
         {
           label: "Conversão pagas",
           value: formatPercent(stats?.paidConversionRate),
           sublabel: "cliques / visualizações",
           icon: CreditCard,
-          color: "text-blue-400",
+          color: "text-primary",
         },
         {
           label: "Paga mais pedida",
           value: stats?.mostRequestedPaid?.name ?? "—",
           sublabel: stats?.mostRequestedPaid ? `${stats.mostRequestedPaid.count} pedidos` : "sem pedidos",
           icon: Crown,
-          color: "text-amber-400",
+          color: "text-warning",
           compactValue: true,
         },
       ],
@@ -190,7 +190,7 @@ function buildGroups(stats: AdminStats | null, period: Period): IndicatorGroup[]
           value: visitsVal,
           sublabel: `${numberFormatter.format(stats?.publicVisits ?? 0)} no total`,
           icon: Eye,
-          color: "text-cyan-400",
+          color: "text-chart-3",
           change: isMonth ? monthChange(visitsVal, ts?.publico.visits.prevMonth ?? 0) : null,
         },
         {
@@ -198,13 +198,13 @@ function buildGroups(stats: AdminStats | null, period: Period): IndicatorGroup[]
           value: stats?.visitsLastHour ?? 0,
           sublabel: "visitas nos últimos 60 min",
           icon: Zap,
-          color: "text-yellow-400",
+          color: "text-warning",
         },
         {
           label: "Cliques",
           value: clicksVal,
           icon: MousePointerClick,
-          color: "text-violet-400",
+          color: "text-chart-4",
           change: isMonth ? monthChange(clicksVal, ts?.publico.clicks.prevMonth ?? 0) : null,
         },
         {
@@ -219,13 +219,13 @@ function buildGroups(stats: AdminStats | null, period: Period): IndicatorGroup[]
           value: formatPercent(stats?.adsConversionRate),
           sublabel: "cliques / visualizações",
           icon: Percent,
-          color: "text-orange-400",
+          color: "text-brand",
         },
         {
           label: "Novos mentorados",
           value: newMenteesVal,
           icon: UserPlus,
-          color: "text-teal-400",
+          color: "text-chart-3",
           change: isMonth ? monthChange(newMenteesVal, ts?.publico.newMentees.prevMonth ?? 0) : null,
         },
         {
@@ -233,7 +233,7 @@ function buildGroups(stats: AdminStats | null, period: Period): IndicatorGroup[]
           value: stats?.mostRequestedFree?.name ?? "—",
           sublabel: stats?.mostRequestedFree ? `${stats.mostRequestedFree.count} pedidos` : "sem pedidos",
           icon: Gift,
-          color: "text-pink-400",
+          color: "text-chart-5",
           compactValue: true,
         },
         {
@@ -241,7 +241,7 @@ function buildGroups(stats: AdminStats | null, period: Period): IndicatorGroup[]
           value: jobsUniqByPeriod[period],
           sublabel: `${numberFormatter.format(stats?.jobsUniqueVisitors ?? 0)} no total`,
           icon: Briefcase,
-          color: "text-emerald-400",
+          color: "text-success",
         },
       ],
     },
@@ -254,10 +254,10 @@ function ChangeIndicator({ change }: { change: { label: string; positive: boolea
   return (
     <span
       className={`ml-1.5 inline-flex items-center gap-0.5 text-xs font-medium ${
-        change.positive ? "text-green-400" : "text-red-400"
+        change.positive ? "text-success" : "text-destructive"
       }`}
     >
-      {!isNew && (change.positive ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
+      {!isNew && (change.positive ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />)}
       {change.label}
     </span>
   )
@@ -320,12 +320,12 @@ function ToolStatsBlock({ stats, period, loading }: { stats: AdminStats | null; 
                       {tool.clicks} cliques
                       <ChangeIndicator change={tool.clicksChange} />
                     </span>
-                    <span className="text-muted-foreground/40">·</span>
+                    <span className="text-muted-foreground">·</span>
                     <span>
                       {tool.uses} usos
                       <ChangeIndicator change={tool.usesChange} />
                     </span>
-                    <span className="text-muted-foreground/40">·</span>
+                    <span className="text-muted-foreground">·</span>
                     <span className="font-medium text-primary">{formatPercent(tool.conversionRate)}</span>
                   </div>
                 </div>

@@ -150,7 +150,7 @@ export function MentorProfileForm() {
             </div>
 
             {error && <p className="text-sm text-destructive">{error}</p>}
-            {message && <p className="text-sm text-green-500">{message}</p>}
+            {message && <p className="text-sm text-success">{message}</p>}
 
             <Button type="submit" disabled={saving} className="self-start">
               {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Save className="mr-1 h-4 w-4" />}

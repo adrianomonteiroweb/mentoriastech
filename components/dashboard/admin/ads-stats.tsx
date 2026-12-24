@@ -108,7 +108,7 @@ export function AdsStats({ refreshKey = 0 }: AdsStatsProps) {
       <div className="grid grid-cols-3 gap-3">
         <div className="rounded-lg border border-border bg-card p-3">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Eye className="h-3.5 w-3.5" />
+            <Eye className="h-4 w-4" />
             Visualizações
           </div>
           <p className="mt-1 text-xl font-bold text-foreground">
@@ -117,7 +117,7 @@ export function AdsStats({ refreshKey = 0 }: AdsStatsProps) {
         </div>
         <div className="rounded-lg border border-border bg-card p-3">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <MousePointerClick className="h-3.5 w-3.5" />
+            <MousePointerClick className="h-4 w-4" />
             Cliques
           </div>
           <p className="mt-1 text-xl font-bold text-foreground">
@@ -126,16 +126,16 @@ export function AdsStats({ refreshKey = 0 }: AdsStatsProps) {
         </div>
         <div className="rounded-lg border border-border bg-card p-3">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Percent className="h-3.5 w-3.5" />
+            <Percent className="h-4 w-4" />
             Conversão
           </div>
           <p
             className={cn(
               "mt-1 text-xl font-bold",
               summary.conversion >= 5
-                ? "text-green-500"
+                ? "text-success"
                 : summary.conversion >= 2
-                  ? "text-yellow-500"
+                  ? "text-warning"
                   : "text-foreground",
             )}
           >
@@ -161,7 +161,7 @@ export function AdsStats({ refreshKey = 0 }: AdsStatsProps) {
                     <span
                       className={cn(
                         "h-2 w-2 shrink-0 rounded-full",
-                        ad.is_active ? "bg-green-500" : "bg-gray-400",
+                        ad.is_active ? "bg-success" : "bg-muted-foreground",
                       )}
                       title={ad.is_active ? "Ativo" : "Inativo"}
                     />
@@ -171,25 +171,25 @@ export function AdsStats({ refreshKey = 0 }: AdsStatsProps) {
                   </div>
                   <div className="flex shrink-0 items-center gap-4 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1" title="Visualizações">
-                      <Eye className="h-3 w-3" />
+                      <Eye className="h-4 w-4" />
                       {s.views.toLocaleString("pt-BR")}
                     </span>
                     <span className="flex items-center gap-1" title="Cliques">
-                      <MousePointerClick className="h-3 w-3" />
+                      <MousePointerClick className="h-4 w-4" />
                       {s.clicks.toLocaleString("pt-BR")}
                     </span>
                     <span
                       className={cn(
                         "flex items-center gap-1 font-medium",
                         s.conversion >= 5
-                          ? "text-green-500"
+                          ? "text-success"
                           : s.conversion >= 2
-                            ? "text-yellow-500"
+                            ? "text-warning"
                             : "text-muted-foreground",
                       )}
                       title="Conversão"
                     >
-                      <Percent className="h-3 w-3" />
+                      <Percent className="h-4 w-4" />
                       {s.conversion.toFixed(1)}%
                     </span>
                   </div>

@@ -71,14 +71,14 @@ function evalPercent(ev: SimEvaluationResult) {
 }
 
 function gradeText(pct: number) {
-  if (pct >= 75) return "text-green-600 dark:text-green-400"
-  if (pct >= 50) return "text-yellow-600 dark:text-yellow-400"
+  if (pct >= 75) return "text-success"
+  if (pct >= 50) return "text-warning"
   return "text-destructive"
 }
 
 function gradeBg(pct: number) {
-  if (pct >= 75) return "bg-green-500"
-  if (pct >= 50) return "bg-yellow-500"
+  if (pct >= 75) return "bg-success"
+  if (pct >= 50) return "bg-warning"
   return "bg-destructive"
 }
 
@@ -196,7 +196,7 @@ export function SprintIde({
 
   const explorerPanel = (
     <div className="flex h-full flex-col">
-      <div className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="px-3 py-2 text-xs font-semibold text-muted-foreground">
         Explorer — {companyName}
       </div>
       <div className="flex-1 overflow-y-auto px-1 pb-2">
@@ -217,7 +217,7 @@ export function SprintIde({
 
   const tasksPanel = (
     <div className="flex h-full flex-col">
-      <div className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="px-3 py-2 text-xs font-semibold text-muted-foreground">
         Task atual
       </div>
       <div className="flex-1 space-y-4 overflow-y-auto p-3">
@@ -227,14 +227,14 @@ export function SprintIde({
               <p className="text-xs font-medium text-muted-foreground">
                 Task #{activeTask.task_number}
               </p>
-              <h2 className="text-base font-semibold text-foreground">
+              <h2 className="title-display text-2xl">
                 {activeTask.title}
               </h2>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                <Badge variant="outline" className="text-[11px]">
+                <Badge variant="outline" className="text-xs">
                   {TASK_TYPE_LABELS[activeTask.task_type]}
                 </Badge>
-                <Badge variant="secondary" className="text-[11px]">
+                <Badge variant="secondary" className="text-xs">
                   {SIM_TASK_STATUS_LABELS[activeTask.status]}
                 </Badge>
                 <span className="text-xs tabular-nums text-muted-foreground">
@@ -243,7 +243,7 @@ export function SprintIde({
               </div>
             </div>
 
-            <div className="rounded-lg border border-border bg-card p-3">
+            <div className="rounded-2xl border border-border bg-card p-3">
               {activeTask.description ? (
                 <SimMarkdown markdown={activeTask.description} />
               ) : (
@@ -273,7 +273,7 @@ export function SprintIde({
                     Tente resolver sozinho primeiro — o gabarito é para comparar
                     e aprender depois.
                   </p>
-                  <div className="rounded-lg border border-border bg-card p-3">
+                  <div className="rounded-2xl border border-border bg-card p-3">
                     <SimMarkdown markdown={activeTask.solution_markdown} />
                   </div>
                 </CollapsibleContent>
@@ -282,7 +282,7 @@ export function SprintIde({
 
             {sprint.tasks.length > 1 && (
               <div className="space-y-1.5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-semibold text-muted-foreground">
                   Trocar de task
                 </p>
                 {sprint.tasks
@@ -291,12 +291,12 @@ export function SprintIde({
                     <button
                       key={t.id}
                       onClick={() => onActiveTaskChange(t.id)}
-                      className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 text-left transition-colors hover:border-muted-foreground/40"
+                      className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-2xl border border-border bg-card px-3 py-2 text-left transition-colors hover:border-muted-foreground/40"
                     >
                       <span className="truncate text-sm text-foreground">
                         #{t.task_number} {t.title}
                       </span>
-                      <span className="shrink-0 rounded bg-secondary px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                      <span className="shrink-0 rounded bg-secondary px-1.5 py-0.5 text-xs text-muted-foreground">
                         {SIM_TASK_STATUS_LABELS[t.status]}
                       </span>
                     </button>
@@ -331,13 +331,13 @@ export function SprintIde({
 
   const evaluationPanel = (
     <div className="flex h-full flex-col">
-      <div className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="px-3 py-2 text-xs font-semibold text-muted-foreground">
         Avaliação automática
       </div>
       <div className="flex-1 overflow-y-auto p-3">
         {ev ? (
           <div className="space-y-3">
-            <div className="rounded-lg border border-border bg-card p-4 text-center">
+            <div className="rounded-2xl border border-border bg-card p-4 text-center">
               <div className={`text-4xl font-bold ${gradeText(evalPercent(ev))}`}>
                 {evalPercent(ev)}
                 <span className="text-lg">%</span>
@@ -389,7 +389,7 @@ export function SprintIde({
 
   const mentorPanel = (
     <div className="flex h-full flex-col">
-      <div className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="px-3 py-2 text-xs font-semibold text-muted-foreground">
         Daily com o Tech Lead
       </div>
       <div className="min-h-0 flex-1 p-3 pt-0">
@@ -600,7 +600,7 @@ export function SprintIde({
             <ArrowLeft className="h-5 w-5" />
           </button>
           <span className="truncate text-sm font-medium">{paneTitles[mobilePane]}</span>
-          <span className="ml-auto truncate pl-2 text-[11px] text-muted-foreground">
+          <span className="ml-auto truncate pl-2 text-xs text-muted-foreground">
             {companyName}
           </span>
         </header>
@@ -672,7 +672,7 @@ export function SprintIde({
                 onClick={() => setMobilePane(item.id)}
                 aria-label={item.label}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors ${
                   item.primary
                     ? active
                       ? "bg-primary text-primary-foreground"
@@ -688,7 +688,7 @@ export function SprintIde({
                 <Icon className="h-6 w-6" />
                 <span>{item.label}</span>
                 {badge && (
-                  <span className="absolute right-1.5 top-2 rounded-full bg-primary px-1 text-[9px] font-bold leading-4 text-primary-foreground">
+                  <span className="absolute right-1.5 top-2 rounded-full bg-primary px-1 text-xs font-bold leading-4 text-primary-foreground">
                     {badge}
                   </span>
                 )}
@@ -713,7 +713,7 @@ export function SprintIde({
           className="h-7 gap-1.5 px-2 text-xs"
           onClick={onExit}
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Sair da IDE
         </Button>
         <span className="truncate px-2 text-xs text-muted-foreground">
@@ -751,7 +751,7 @@ export function SprintIde({
                 )}
                 <Icon className="h-5 w-5" />
                 {badge && (
-                  <span className="absolute right-1 top-1 rounded-full bg-primary px-1 text-[9px] font-bold leading-4 text-primary-foreground">
+                  <span className="absolute right-1 top-1 rounded-full bg-primary px-1 text-xs font-bold leading-4 text-primary-foreground">
                     {badge}
                   </span>
                 )}
@@ -769,13 +769,13 @@ export function SprintIde({
         <main className="flex min-w-0 flex-1 flex-col">
           {tabsStrip}
 
-          <div className="flex items-center gap-2 border-b border-border px-3 py-1 font-mono text-[11px] text-muted-foreground">
+          <div className="flex items-center gap-2 border-b border-border px-3 py-1 font-mono text-xs text-muted-foreground">
             <span className="truncate">
               {ws.activePath ? ws.activePath.split("/").join("  ›  ") : "—"}
             </span>
             {disabled && (
-              <span className="ml-2 flex items-center gap-1 text-yellow-600 dark:text-yellow-500">
-                <Lock className="h-3 w-3" /> somente leitura
+              <span className="ml-2 flex items-center gap-1 text-warning">
+                <Lock className="h-4 w-4" /> somente leitura
               </span>
             )}
           </div>
@@ -783,8 +783,8 @@ export function SprintIde({
           {editorArea}
 
           {activeTask && (
-            <details className="shrink-0 border-t border-border bg-card text-[13px]">
-              <summary className="cursor-pointer list-none px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <details className="shrink-0 border-t border-border bg-card text-xs">
+              <summary className="cursor-pointer list-none px-3 py-2 text-xs font-semibold text-muted-foreground">
                 Enunciado — Task #{activeTask.task_number} · {activeTask.title}
               </summary>
               <div className="max-h-52 overflow-y-auto px-4 pb-4">
@@ -800,7 +800,7 @@ export function SprintIde({
       </div>
 
       {/* Status bar */}
-      <footer className="flex h-6 shrink-0 items-center justify-between bg-primary px-3 font-mono text-[11px] text-primary-foreground">
+      <footer className="flex h-6 shrink-0 items-center justify-between bg-primary px-3 font-mono text-xs text-primary-foreground">
         <div className="flex items-center gap-3">
           <span>
             Dia {sprint.current_day} de {sprint.duration_days}

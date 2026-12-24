@@ -64,13 +64,13 @@ const STATUS_LABELS: Record<BookingStatus, string> = {
 }
 
 const STATUS_COLORS: Record<BookingStatus, string> = {
-  pending: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-500",
-  confirmed: "bg-blue-500/10 text-blue-500",
-  payment_pending: "bg-orange-500/10 text-orange-500",
-  paid: "bg-green-500/10 text-green-500",
+  pending: "bg-warning-soft text-warning",
+  confirmed: "bg-primary/10 text-primary",
+  payment_pending: "bg-brand-soft text-brand",
+  paid: "bg-success-soft text-success",
   scheduled: "bg-primary/10 text-primary",
-  completed: "bg-green-600/10 text-green-600",
-  cancelled: "bg-red-500/10 text-red-500",
+  completed: "bg-success-soft text-success",
+  cancelled: "bg-destructive/10 text-destructive",
 }
 
 const WEEKDAY_FORMATTER = new Intl.DateTimeFormat("pt-BR", { weekday: "long" })
@@ -549,7 +549,7 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                       {email || "Email não informado"}
                     </p>
                   </div>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${STATUS_COLORS[b.status]}`}>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[b.status]}`}>
                     {STATUS_LABELS[b.status]}
                   </span>
                 </div>
@@ -561,14 +561,14 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                     {b.start_time ? ` às ${b.start_time.substring(0, 5)}` : ""}
                   </span>
                   {b.origin_category && (
-                    <span className="text-[10px]">Origem: {getOrigin(b)}</span>
+                    <span className="text-xs">Origem: {getOrigin(b)}</span>
                   )}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  <Badge variant="outline" className="text-[10px] capitalize">
+                  <Badge variant="outline" className="text-xs capitalize">
                     {b.booking_type}
                   </Badge>
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-xs">
                     {formatRequestedAt(b.created_at)}
                   </Badge>
                 </div>
@@ -621,7 +621,7 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                       <div className="flex flex-col gap-0.5">
                         <span>{getName(b)}</span>
                         {b.origin_category && (
-                          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary 2xl:hidden">
+                          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary 2xl:hidden">
                             {ORIGIN_LABELS[b.origin_category] || b.origin_category}
                           </span>
                         )}
@@ -642,12 +642,12 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                             onClick={() => copyEmail(email, b.id)}
                             title={copied ? "Email copiado" : "Copiar email"}
                             aria-label={copied ? `Email ${email} copiado` : `Copiar email ${email}`}
-                            className="inline-flex max-w-[220px] items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-left text-[10px] font-medium text-primary transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                            className="inline-flex max-w-[220px] items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-left text-xs font-medium text-primary transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                           >
                             {copied ? (
-                              <Check className="h-3 w-3 shrink-0" />
+                              <Check className="h-4 w-4 shrink-0" />
                             ) : (
-                              <Copy className="h-3 w-3 shrink-0" />
+                              <Copy className="h-4 w-4 shrink-0" />
                             )}
                             <span className="truncate">{email}</span>
                           </button>
@@ -664,9 +664,9 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                             href={`https://wa.me/${number}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex max-w-[140px] items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-500 transition-colors hover:bg-emerald-500/20"
+                            className="inline-flex max-w-[140px] items-center gap-1 rounded-md border border-success/60 bg-success-soft px-2 py-0.5 text-xs font-medium text-success transition-colors hover:bg-success-soft"
                           >
-                            <MessageCircle className="h-3 w-3 shrink-0" />
+                            <MessageCircle className="h-4 w-4 shrink-0" />
                             <span className="truncate">{whatsapp}</span>
                           </a>
                         )
@@ -691,7 +691,7 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                         )}
                         <span>{formatDate(date)}</span>
                         {b.start_time && (
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             {b.start_time.substring(0, 5)}
                           </span>
                         )}
@@ -706,21 +706,21 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                         {b.status === "pending" && b.booking_type === "paid" && (
                           <Button size="sm" variant="outline" className="text-xs h-7" title="Confirmar"
                             onClick={() => updateStatus(b, "confirmed")}>
-                            {isPending(b.id, "confirmed") ? <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" /> : <Check className="h-3 w-3 xl:mr-1" />}
+                            {isPending(b.id, "confirmed") ? <Loader2 className="h-4 w-4 xl:mr-1 animate-spin" /> : <Check className="h-4 w-4 xl:mr-1" />}
                             <span className="hidden xl:inline">Confirmar</span>
                           </Button>
                         )}
                         {b.status === "pending" && b.booking_type !== "paid" && (
                           <Button size="sm" variant="outline" className="text-xs h-7" title="Agendar (cria o evento no Google Calendar)"
                             onClick={() => updateStatus(b, "scheduled")}>
-                            {isPending(b.id, "scheduled") ? <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" /> : <Check className="h-3 w-3 xl:mr-1" />}
+                            {isPending(b.id, "scheduled") ? <Loader2 className="h-4 w-4 xl:mr-1 animate-spin" /> : <Check className="h-4 w-4 xl:mr-1" />}
                             <span className="hidden xl:inline">Agendar</span>
                           </Button>
                         )}
                         {b.status === "confirmed" && b.booking_type === "paid" && (
                           <Button size="sm" variant="outline" className="text-xs h-7" title="Solicitar Pgto"
                             onClick={() => updateStatus(b, "payment_pending")}>
-                            {isPending(b.id, "payment_pending") && <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" />}
+                            {isPending(b.id, "payment_pending") && <Loader2 className="h-4 w-4 xl:mr-1 animate-spin" />}
                             <span className="hidden xl:inline">Solicitar Pgto</span>
                             <span className="xl:hidden">Pgto</span>
                           </Button>
@@ -728,7 +728,7 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                         {(b.status === "paid" || (b.status === "confirmed" && b.booking_type === "free")) && (
                           <Button size="sm" variant="outline" className="text-xs h-7" title="Agendar"
                             onClick={() => updateStatus(b, "scheduled")}>
-                            {isPending(b.id, "scheduled") && <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" />}
+                            {isPending(b.id, "scheduled") && <Loader2 className="h-4 w-4 xl:mr-1 animate-spin" />}
                             <span className="hidden xl:inline">Agendar</span>
                             <span className="xl:hidden">Ag.</span>
                           </Button>
@@ -736,14 +736,14 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                         {canFollowUp(b) && (
                           <Button size="sm" variant="outline" className="text-xs h-7" title="Acompanhamento"
                             onClick={() => openFollowUp(b)}>
-                            <NotebookPen className="h-3 w-3 mr-1" />
+                            <NotebookPen className="h-4 w-4 mr-1" />
                             Acompanhamento
                           </Button>
                         )}
                         {b.google_meet_url && (
                           <Button size="sm" variant="ghost" className="text-xs h-7" title="Meet" asChild>
                             <a href={b.google_meet_url} target="_blank" rel="noopener noreferrer">
-                              <ExternalLink className="h-3 w-3 xl:mr-1" />
+                              <ExternalLink className="h-4 w-4 xl:mr-1" />
                               <span className="hidden xl:inline">Meet</span>
                             </a>
                           </Button>
@@ -752,9 +752,9 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                           <Button size="sm" variant="ghost" className="text-xs h-7" title="Copiar link do Meet"
                             onClick={() => copyMeetLink(b)}>
                             {copiedMeetId === b.id ? (
-                              <Check className="h-3 w-3 xl:mr-1 text-green-500" />
+                              <Check className="h-4 w-4 xl:mr-1 text-success" />
                             ) : (
-                              <Copy className="h-3 w-3 xl:mr-1" />
+                              <Copy className="h-4 w-4 xl:mr-1" />
                             )}
                             <span className="hidden xl:inline">{copiedMeetId === b.id ? "Copiado!" : "Copiar link"}</span>
                           </Button>
@@ -762,7 +762,7 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                         {b.mentee_id && (
                           <Button size="sm" variant="ghost" className="text-xs h-7" title="Ir para mentorado" asChild>
                             <Link href={`/admin/mentees?search=${encodeURIComponent(getEmail(b))}`}>
-                              <Users className="h-3 w-3 xl:mr-1" />
+                              <Users className="h-4 w-4 xl:mr-1" />
                               <span className="hidden xl:inline">Mentorado</span>
                             </Link>
                           </Button>
@@ -770,21 +770,21 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                         <Button size="sm" variant="ghost" className="text-xs h-7" title="Copiar confirmação"
                           onClick={() => copyConfirmation(b)}>
                           {copiedConfirmationId === b.id ? (
-                            <ClipboardCheck className="h-3 w-3 xl:mr-1 text-green-500" />
+                            <ClipboardCheck className="h-4 w-4 xl:mr-1 text-success" />
                           ) : (
-                            <MessageSquareText className="h-3 w-3 xl:mr-1" />
+                            <MessageSquareText className="h-4 w-4 xl:mr-1" />
                           )}
                           <span className="hidden xl:inline">{copiedConfirmationId === b.id ? "Copiado!" : "Confirmação"}</span>
                         </Button>
                         <Button size="sm" variant="ghost" className="text-xs h-7" title="Editar"
                           onClick={() => openEdit(b)}>
-                          <Pencil className="h-3 w-3 xl:mr-1" />
+                          <Pencil className="h-4 w-4 xl:mr-1" />
                           <span className="hidden xl:inline">Editar</span>
                         </Button>
                         {b.status === "cancelled" && (
                           <Button size="sm" variant="outline" className="text-xs h-7" title="Reativar"
                             onClick={() => updateStatus(b, "scheduled")}>
-                            {isPending(b.id, "scheduled") && <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" />}
+                            {isPending(b.id, "scheduled") && <Loader2 className="h-4 w-4 xl:mr-1 animate-spin" />}
                             <span className="hidden xl:inline">Reativar</span>
                             <span className="xl:hidden">Reat.</span>
                           </Button>
@@ -792,14 +792,14 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                         {!["completed", "cancelled"].includes(b.status) && (
                           <Button size="sm" variant="ghost" className="text-xs h-7 text-destructive" title="Cancelar"
                             onClick={() => updateStatus(b, "cancelled")}>
-                            {isPending(b.id, "cancelled") && <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" />}
+                            {isPending(b.id, "cancelled") && <Loader2 className="h-4 w-4 xl:mr-1 animate-spin" />}
                             <span className="hidden xl:inline">Cancelar</span>
                             <span className="xl:hidden">Canc.</span>
                           </Button>
                         )}
                         <Button size="sm" variant="ghost" className="text-xs h-7 text-destructive" title="Excluir"
                           onClick={() => requestDelete(b)}>
-                          {isPending(b.id, "delete") ? <Loader2 className="h-3 w-3 xl:mr-1 animate-spin" /> : <Trash2 className="h-3 w-3 xl:mr-1" />}
+                          {isPending(b.id, "delete") ? <Loader2 className="h-4 w-4 xl:mr-1 animate-spin" /> : <Trash2 className="h-4 w-4 xl:mr-1" />}
                           <span className="hidden xl:inline">Excluir</span>
                         </Button>
                       </fieldset>
@@ -948,7 +948,7 @@ export function BookingsTable({ bookingId }: BookingsTableProps) {
                   )}
                   <Button variant="ghost" className="justify-start" onClick={() => copyConfirmation(selectedBooking)}>
                     {copiedConfirmationId === selectedBooking.id ? (
-                      <ClipboardCheck className="h-4 w-4 text-green-500" />
+                      <ClipboardCheck className="h-4 w-4 text-success" />
                     ) : (
                       <MessageSquareText className="h-4 w-4" />
                     )}

@@ -97,7 +97,7 @@ export function DateTimeStep({
       ) : (
         <>
           {available.length <= 2 && (
-            <p className="text-sm font-medium text-foreground">
+            <p className="text-base font-bold text-foreground">
               {available.length === 1
                 ? "Resta 1 horário disponível."
                 : `Restam ${available.length} horários disponíveis.`}
@@ -107,7 +107,7 @@ export function DateTimeStep({
             {days.slice(0, visibleDays).map((day) => (
               <div key={day.date} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
                 <p className="w-24 shrink-0 leading-tight">
-                  <span className="block font-medium text-foreground">{day.weekday}</span>
+                  <span className="block font-bold text-foreground">{day.weekday}</span>
                   <span className="text-sm text-muted-foreground">{day.dateLabel}</span>
                 </p>
                 <div className="flex flex-1 flex-wrap gap-2">
@@ -127,16 +127,16 @@ export function DateTimeStep({
                         onSelect={() =>
                           onSelectSlot(slot.slotId, slot.date, slot.startTime, slot.dayName)
                         }
-                        className={`min-h-12 min-w-20 rounded-xl border px-4 text-center font-medium ${
+                        className={`min-h-12 min-w-20 rounded-xl border-2 px-4 text-center text-lg font-bold ${
                           isSelected
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-border bg-card text-foreground hover:border-primary/50"
+                            ? "border-primary bg-primary text-primary-foreground underline decoration-2 underline-offset-4"
+                            : "border-input bg-card text-foreground hover:border-primary hover:bg-muted"
                         }`}
                       >
                         <span className="block leading-tight">{slot.startTime}</span>
                         {isEarliest && (
                           <span
-                            className={`block text-[11px] font-normal leading-tight ${isSelected ? "" : "text-muted-foreground"}`}
+                            className={`block text-xs font-normal leading-tight ${isSelected ? "" : "text-muted-foreground"}`}
                           >
                             mais próximo
                           </span>
@@ -152,7 +152,7 @@ export function DateTimeStep({
             <button
               type="button"
               onClick={() => setVisibleDays((count) => count + DAYS_PER_PAGE)}
-              className="min-h-11 self-center rounded-lg px-3 text-sm font-medium text-primary hover:underline"
+              className="min-h-11 self-center rounded-lg px-3 font-bold text-primary underline decoration-2 underline-offset-4"
             >
               Ver mais datas
             </button>

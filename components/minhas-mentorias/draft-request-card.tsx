@@ -55,7 +55,7 @@ export function DraftRequestCard({ draft }: { draft: DraftRequest }) {
       className="flex flex-col gap-3 rounded-2xl border border-primary/50 bg-primary/5 p-4"
     >
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold text-foreground">Falta pouco para enviar</h2>
+        <h2 className="title-display text-2xl">Falta pouco para enviar</h2>
         <p className="text-sm text-foreground">
           {[draft.topicName, draft.scheduleLabel].filter(Boolean).join(" · ")}
         </p>

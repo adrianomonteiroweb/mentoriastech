@@ -51,7 +51,7 @@ export function NextSessionCard({
 
   return (
     <section aria-label="Próxima sessão de mentoria">
-      <h2 className="text-base font-semibold text-muted-foreground mb-2">
+      <h2 className="title-display text-2xl text-muted-foreground mb-2">
         Próxima Sessão
       </h2>
       <Card className="border-l-4 border-l-primary">
@@ -108,7 +108,7 @@ interface NoUpcomingSessionProps {
 export function NoUpcomingSession({ limitMessage, hasDraft }: NoUpcomingSessionProps) {
   return (
     <section aria-label="Nenhuma sessão agendada">
-      <h2 className="text-base font-semibold text-muted-foreground mb-2">
+      <h2 className="title-display text-2xl text-muted-foreground mb-2">
         Próxima Sessão
       </h2>
       <Card className="border-dashed">

@@ -1,3 +1,5 @@
+import { SiteLogo } from "@/components/site-logo"
+import { ReadingControls } from "@/components/theme-toggle"
 import { SelectionProcessView } from "@/components/shared/selection-process-view"
 
 interface PageProps {
@@ -9,10 +11,11 @@ export default async function SharedSelectionProcessPage({ params }: PageProps) 
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="container mx-auto flex items-center gap-3 px-4 py-4">
-          <h1 className="text-lg font-semibold">MentoriasTech</h1>
-          <span className="text-sm text-muted-foreground">Processo Seletivo</span>
+      <header data-chrome="hide-on-focus" className="border-b-2 bg-card">
+        <div className="container mx-auto flex flex-wrap items-center gap-3 px-4 py-3">
+          <SiteLogo />
+          <h1 className="mr-auto text-lg font-bold">Processo Seletivo</h1>
+          <ReadingControls />
         </div>
       </header>
       <main className="container mx-auto max-w-5xl">

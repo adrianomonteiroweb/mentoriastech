@@ -352,7 +352,7 @@ Acesse `http://localhost:3000` para testar.
 - [ ] Campos opcionais: localização, tipo (remote/hybrid/onsite), salário, URL de aplicação
 - [ ] Submit: POST `/api/jobs`
 - [ ] Vaga é **auto-aprovada** para HR e admin (`status: "approved"`)
-- [ ] Vaga aparece imediatamente na página pública `/jobs`
+- [ ] Vaga aparece imediatamente na JobsTech, se for de hoje
 
 ### 8.2 Postagem de Vaga — Mentee
 - [ ] Mentee acessa link de nova vaga no dashboard
@@ -367,11 +367,10 @@ Acesse `http://localhost:3000` para testar.
 - [ ] Botão "Rejeitar" → PUT `/api/admin/jobs/{id}` com `status: "rejected"`
 - [ ] Após aprovação, vaga aparece na página pública
 
-### 8.4 Página Pública de Vagas
-- [ ] `/jobs` lista apenas vagas com `status: "approved"`
-- [ ] Cada vaga mostra: título, empresa, localização, tipo, salário, descrição
-- [ ] Link para URL de aplicação externa funciona
-- [ ] Nome do autor (posted_by) aparece
+### 8.4 Links antigos de vagas
+- [ ] `/jobs` abre a JobsTech
+- [ ] `/jobs/{id}` abre a mesma vaga na JobsTech
+- [ ] `/jobs/insights` abre o Radar da JobsTech
 
 ### 8.5 Edição de Vaga
 - [ ] Dono da vaga pode editar enquanto `status: "pending"` via PUT `/api/jobs/{id}`
@@ -393,17 +392,9 @@ Acesse `http://localhost:3000` para testar.
 - [ ] Admin pode criar/listar categorias via `/api/admin/content/categories`
 - [ ] Cada conteúdo pertence a uma categoria
 
-### 9.3 Página Pública de Conteúdos
-- [ ] `/content` lista todos os conteúdos publicados
-- [ ] Filtro por categoria funciona
-- [ ] Tipos de conteúdo são diferenciados visualmente
-
-### 9.4 Detalhe do Conteúdo
-- [ ] `/content/{id}` renderiza baseado no tipo:
-  - PDF: link de download + tamanho do arquivo
-  - Vídeo: embed do YouTube ou link externo
-  - Artigo: texto renderizado em parágrafos
-- [ ] Conteúdo não publicado retorna 404
+### 9.3 Links antigos de conteúdos
+- [ ] `/content` abre a ArtigosTech
+- [ ] `/content/{id}` abre o mesmo conteúdo na ArtigosTech
 
 ---
 

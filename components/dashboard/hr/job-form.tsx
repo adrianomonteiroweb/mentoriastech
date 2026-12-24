@@ -270,7 +270,7 @@ export function JobForm({
   if (success) {
     return (
       <div className="flex flex-col items-center gap-4 py-8">
-        <CheckCircle2 className="h-12 w-12 text-green-500" />
+        <CheckCircle2 className="h-12 w-12 text-success" />
         <p className="text-sm font-medium">
           {successMessage ||
             (isEditing ? "Vaga atualizada com sucesso!" : "Vaga publicada com sucesso!")}
@@ -346,7 +346,7 @@ export function JobForm({
                 aria-label={`Remover ${tag}`}
                 className="rounded-full hover:text-destructive"
               >
-                <X className="h-3 w-3" />
+                <X className="h-4 w-4" />
               </button>
             </span>
           ))}

@@ -85,16 +85,16 @@ export function AdsTable({ refreshKey = 0 }: AdsTableProps) {
   }
 
   function getStatusClass(ad: Ad) {
-    if (ad.is_active) return "bg-green-500/10 text-green-600"
-    if (ad.max_clicks != null && ad.click_count >= ad.max_clicks) return "bg-red-500/10 text-red-500"
-    return "bg-gray-500/10 text-gray-600"
+    if (ad.is_active) return "bg-success-soft text-success"
+    if (ad.max_clicks != null && ad.click_count >= ad.max_clicks) return "bg-destructive/10 text-destructive"
+    return "bg-muted text-muted-foreground"
   }
 
   function getConversionClass(ad: Ad) {
     const conversion = getConversion(ad)
     if (conversion == null) return "text-muted-foreground"
-    if (conversion >= 5) return "text-green-500"
-    if (conversion >= 2) return "text-yellow-500"
+    if (conversion >= 5) return "text-success"
+    if (conversion >= 2) return "text-warning"
     return "text-muted-foreground"
   }
 
@@ -161,7 +161,7 @@ export function AdsTable({ refreshKey = 0 }: AdsTableProps) {
                       <h3 className="line-clamp-2 text-sm font-semibold text-foreground">
                         {item.title}
                       </h3>
-                      <Badge className={`shrink-0 text-[10px] ${getStatusClass(item)}`}>
+                      <Badge className={`shrink-0 text-xs ${getStatusClass(item)}`}>
                         {getStatusLabel(item)}
                       </Badge>
                     </div>
@@ -175,24 +175,24 @@ export function AdsTable({ refreshKey = 0 }: AdsTableProps) {
                 <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
                   <div className="rounded-md border p-2">
                     <span className="flex items-center gap-1 text-muted-foreground">
-                      <Eye className="h-3 w-3" />
+                      <Eye className="h-4 w-4" />
                       Views
                     </span>
                     <p className="font-semibold">{item.view_count}</p>
                   </div>
                   <div className="rounded-md border p-2">
                     <span className="flex items-center gap-1 text-muted-foreground">
-                      <MousePointerClick className="h-3 w-3" />
+                      <MousePointerClick className="h-4 w-4" />
                       Cliques
                     </span>
-                    <p className={item.max_clicks != null && item.click_count >= item.max_clicks ? "font-semibold text-red-500" : "font-semibold"}>
+                    <p className={item.max_clicks != null && item.click_count >= item.max_clicks ? "font-semibold text-destructive" : "font-semibold"}>
                       {item.click_count}
                       {item.max_clicks != null && <span className="font-normal text-muted-foreground">/{item.max_clicks}</span>}
                     </p>
                   </div>
                   <div className="rounded-md border p-2">
                     <span className="flex items-center gap-1 text-muted-foreground">
-                      <Percent className="h-3 w-3" />
+                      <Percent className="h-4 w-4" />
                       Conv.
                     </span>
                     <p className={`font-semibold ${getConversionClass(item)}`}>
@@ -272,17 +272,17 @@ export function AdsTable({ refreshKey = 0 }: AdsTableProps) {
                 <TableCell className="hidden sm:table-cell text-xs">{item.sort_order}</TableCell>
                 <TableCell className="hidden sm:table-cell">
                   <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <Eye className="h-3 w-3" />
+                    <Eye className="h-4 w-4" />
                     {item.view_count}
                   </span>
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">
                   <span className={`inline-flex items-center gap-1 text-xs font-medium ${
                     item.max_clicks != null && item.click_count >= item.max_clicks
-                      ? "text-red-500"
+                      ? "text-destructive"
                       : "text-muted-foreground"
                   }`}>
-                    <MousePointerClick className="h-3 w-3" />
+                    <MousePointerClick className="h-4 w-4" />
                     {item.click_count}
                     {item.max_clicks != null && (
                       <span className="text-muted-foreground font-normal"> / {item.max_clicks}</span>
@@ -292,12 +292,12 @@ export function AdsTable({ refreshKey = 0 }: AdsTableProps) {
                 <TableCell className="hidden lg:table-cell">
                   <span className={`inline-flex items-center gap-1 text-xs font-medium ${
                     item.view_count > 0 && (item.click_count / item.view_count) * 100 >= 5
-                      ? "text-green-500"
+                      ? "text-success"
                       : item.view_count > 0 && (item.click_count / item.view_count) * 100 >= 2
-                        ? "text-yellow-500"
+                        ? "text-warning"
                         : "text-muted-foreground"
                   }`}>
-                    <Percent className="h-3 w-3" />
+                    <Percent className="h-4 w-4" />
                     {item.view_count > 0
                       ? ((item.click_count / item.view_count) * 100).toFixed(1) + "%"
                       : "—"}
@@ -305,11 +305,11 @@ export function AdsTable({ refreshKey = 0 }: AdsTableProps) {
                 </TableCell>
                 <TableCell>
                   {item.is_active ? (
-                    <Badge className="bg-green-500/10 text-green-600">Ativo</Badge>
+                    <Badge className="bg-success-soft text-success">Ativo</Badge>
                   ) : item.max_clicks != null && item.click_count >= item.max_clicks ? (
-                    <Badge className="bg-red-500/10 text-red-500">Limite atingido</Badge>
+                    <Badge className="bg-destructive/10 text-destructive">Limite atingido</Badge>
                   ) : (
-                    <Badge className="bg-gray-500/10 text-gray-600">Inativo</Badge>
+                    <Badge className="bg-muted text-muted-foreground">Inativo</Badge>
                   )}
                 </TableCell>
                 <TableCell>
@@ -321,7 +321,7 @@ export function AdsTable({ refreshKey = 0 }: AdsTableProps) {
                       onClick={() => openEdit(item)}
                       className="text-xs"
                     >
-                      <Pencil className="h-3 w-3 sm:mr-1" />
+                      <Pencil className="h-4 w-4 sm:mr-1" />
                       <span className="hidden sm:inline">Editar</span>
                     </Button>
                     <Button
@@ -332,9 +332,9 @@ export function AdsTable({ refreshKey = 0 }: AdsTableProps) {
                       className="text-xs"
                     >
                       {item.is_active ? (
-                        <EyeOff className="h-3 w-3 sm:mr-1" />
+                        <EyeOff className="h-4 w-4 sm:mr-1" />
                       ) : (
-                        <Eye className="h-3 w-3 sm:mr-1" />
+                        <Eye className="h-4 w-4 sm:mr-1" />
                       )}
                       <span className="hidden sm:inline">{item.is_active ? "Desativar" : "Ativar"}</span>
                     </Button>
@@ -343,9 +343,9 @@ export function AdsTable({ refreshKey = 0 }: AdsTableProps) {
                       variant="ghost"
                       title="Remover"
                       onClick={() => deleteItem(item.id)}
-                      className="text-xs text-red-500 hover:text-red-600"
+                      className="text-xs text-destructive hover:text-destructive"
                     >
-                      <Trash2 className="h-3 w-3 sm:mr-1" />
+                      <Trash2 className="h-4 w-4 sm:mr-1" />
                       <span className="hidden sm:inline">Remover</span>
                     </Button>
                   </div>
@@ -411,24 +411,24 @@ export function AdsTable({ refreshKey = 0 }: AdsTableProps) {
                   <div className="grid grid-cols-3 gap-2">
                     <div className="rounded-md border p-2">
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Eye className="h-3 w-3" />
+                        <Eye className="h-4 w-4" />
                         Views
                       </span>
                       <p className="text-sm font-semibold">{selectedAd.view_count}</p>
                     </div>
                     <div className="rounded-md border p-2">
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <MousePointerClick className="h-3 w-3" />
+                        <MousePointerClick className="h-4 w-4" />
                         Cliques
                       </span>
-                      <p className={selectedAd.max_clicks != null && selectedAd.click_count >= selectedAd.max_clicks ? "text-sm font-semibold text-red-500" : "text-sm font-semibold"}>
+                      <p className={selectedAd.max_clicks != null && selectedAd.click_count >= selectedAd.max_clicks ? "text-sm font-semibold text-destructive" : "text-sm font-semibold"}>
                         {selectedAd.click_count}
                         {selectedAd.max_clicks != null && <span className="font-normal text-muted-foreground">/{selectedAd.max_clicks}</span>}
                       </p>
                     </div>
                     <div className="rounded-md border p-2">
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Percent className="h-3 w-3" />
+                        <Percent className="h-4 w-4" />
                         Conv.
                       </span>
                       <p className={`text-sm font-semibold ${getConversionClass(selectedAd)}`}>
@@ -469,7 +469,7 @@ export function AdsTable({ refreshKey = 0 }: AdsTableProps) {
                     {selectedAd.is_active ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     {selectedAd.is_active ? "Desativar" : "Ativar"}
                   </Button>
-                  <Button variant="ghost" className="justify-start text-red-500 hover:text-red-600" onClick={() => deleteItem(selectedAd.id)}>
+                  <Button variant="ghost" className="justify-start text-destructive hover:text-destructive" onClick={() => deleteItem(selectedAd.id)}>
                     <Trash2 className="h-4 w-4" />
                     Remover
                   </Button>

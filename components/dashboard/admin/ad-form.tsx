@@ -146,7 +146,7 @@ export function AdForm({ ad, onSuccess }: AdFormProps) {
             aria-describedby="ad-whatsapp-help"
             showHint={false}
           />
-          <p id="ad-whatsapp-help" className="text-sm leading-relaxed text-foreground/75">
+          <p id="ad-whatsapp-help" className="text-sm leading-relaxed text-foreground">
             Selecione o país ou cole o número completo com +. O botão abrirá a conversa nesse WhatsApp.
           </p>
         </div>
@@ -163,7 +163,7 @@ export function AdForm({ ad, onSuccess }: AdFormProps) {
           placeholder={DEFAULT_AD_WHATSAPP_MESSAGE}
           aria-describedby="ad-whatsapp-message-help"
         />
-        <p id="ad-whatsapp-message-help" className="text-sm leading-relaxed text-foreground/75">
+        <p id="ad-whatsapp-message-help" className="text-sm leading-relaxed text-foreground">
           A mensagem será preenchida automaticamente ao abrir a conversa do anúncio.
         </p>
       </div>
@@ -190,7 +190,7 @@ export function AdForm({ ad, onSuccess }: AdFormProps) {
               <p className="text-sm font-semibold text-foreground">
                 Envie uma arte completa para destacar o serviço
               </p>
-              <p id="ad-image-help" className="mt-1 text-sm leading-relaxed text-foreground/75">
+              <p id="ad-image-help" className="mt-1 text-sm leading-relaxed text-foreground">
                 PNG, JPG ou WebP de até 5MB. Imagens quadradas funcionam melhor no celular.
               </p>
             </div>
@@ -204,7 +204,7 @@ export function AdForm({ ad, onSuccess }: AdFormProps) {
             className="min-h-12 bg-background text-base"
           />
           {file && (
-            <p className="mt-2 text-sm font-medium text-foreground/80">
+            <p className="mt-2 text-sm font-medium text-foreground">
               Arquivo selecionado: {file.name}
             </p>
           )}
@@ -223,7 +223,7 @@ export function AdForm({ ad, onSuccess }: AdFormProps) {
           placeholder="Ex: Anúncio de aulas de inglês para profissionais de tecnologia, com preparação para entrevistas e reuniões."
           aria-describedby="ad-image-alt-help"
         />
-        <p id="ad-image-alt-help" className="text-sm leading-relaxed text-foreground/75">
+        <p id="ad-image-alt-help" className="text-sm leading-relaxed text-foreground">
           Descreva as informações importantes da arte para pessoas que usam leitor de tela
           ou não conseguem enxergar todos os detalhes.
         </p>
@@ -238,7 +238,7 @@ export function AdForm({ ad, onSuccess }: AdFormProps) {
             <h3 id="ad-preview-title" className="text-base font-semibold text-foreground">
               Prévia do anúncio
             </h3>
-            <p className="text-sm text-foreground/75">
+            <p className="text-sm text-foreground">
               A arte será exibida inteira e poderá ser ampliada.
             </p>
           </div>
@@ -260,10 +260,10 @@ export function AdForm({ ad, onSuccess }: AdFormProps) {
               <p className="text-xl font-bold leading-tight text-foreground">
                 {title || "Título do anúncio"}
               </p>
-              <p className="text-base leading-relaxed text-foreground/85">
+              <p className="text-base leading-relaxed text-foreground">
                 {description || "A descrição do serviço aparecerá aqui."}
               </p>
-              <span className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-green-700 px-4 py-3 text-base font-bold text-white">
+              <span className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 text-base font-bold text-background">
                 Falar no WhatsApp
               </span>
             </div>
@@ -281,7 +281,7 @@ export function AdForm({ ad, onSuccess }: AdFormProps) {
             onChange={(event) => setLinkUrl(event.target.value)}
             placeholder="https://..."
           />
-          <p className="text-sm leading-relaxed text-foreground/75">
+          <p className="text-sm leading-relaxed text-foreground">
             Usado somente quando nenhum WhatsApp for informado.
           </p>
         </div>
@@ -313,7 +313,7 @@ export function AdForm({ ad, onSuccess }: AdFormProps) {
               placeholder="Ex: 100"
               className="max-w-[200px]"
             />
-            <p className="text-sm leading-relaxed text-foreground/75">
+            <p className="text-sm leading-relaxed text-foreground">
               O anúncio será desativado automaticamente ao atingir este limite.
             </p>
           </div>

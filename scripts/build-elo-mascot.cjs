@@ -1,4 +1,4 @@
-// Gera as poses do Elo-26 em WebP com fundo transparente.
+// Gera as poses do Elo-27 em WebP com fundo transparente.
 // Uso: node scripts/build-elo-mascot.cjs <pose>=<imagem> [<pose>=<imagem>...]
 //
 // As artes originais tem fundo branco e sombra cinza no chao. O fundo e removido

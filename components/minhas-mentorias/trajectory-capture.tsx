@@ -105,7 +105,7 @@ export function TrajectoryCapture({
           {topics.map((topic, index) => (
             <li
               key={topic.id}
-              className="flex items-start gap-2 rounded-lg border border-border bg-card/50 p-2.5"
+              className="flex items-start gap-2 rounded-2xl border border-border bg-card/50 p-2.5"
             >
               <div className="flex shrink-0 flex-col">
                 <button
@@ -115,7 +115,7 @@ export function TrajectoryCapture({
                   aria-label="Mover para cima"
                   className="flex h-5 w-8 items-center justify-center rounded text-muted-foreground hover:text-foreground disabled:opacity-30"
                 >
-                  <ArrowUp className="h-3.5 w-3.5" />
+                  <ArrowUp className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
@@ -124,12 +124,12 @@ export function TrajectoryCapture({
                   aria-label="Mover para baixo"
                   className="flex h-5 w-8 items-center justify-center rounded text-muted-foreground hover:text-foreground disabled:opacity-30"
                 >
-                  <ArrowDown className="h-3.5 w-3.5" />
+                  <ArrowDown className="h-4 w-4" />
                 </button>
               </div>
               <div className="min-w-0 flex-1">
                 {topic.year && (
-                  <span className="mr-1.5 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                  <span className="mr-1.5 rounded bg-primary/10 px-1.5 py-0.5 text-xs font-semibold text-primary">
                     {topic.year}
                   </span>
                 )}

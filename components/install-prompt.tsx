@@ -44,7 +44,7 @@ export function InstallPrompt() {
   if (!visible) return null
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md rounded-xl border border-primary/30 bg-card p-4 shadow-lg animate-in slide-in-from-bottom-4 duration-300 safe-bottom">
+    <div data-chrome="hide-on-focus" className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md rounded-xl border-2 border-input bg-card p-4 shadow-lg animate-in slide-in-from-bottom-4 duration-300 safe-bottom">
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
           <Download className="h-5 w-5 text-primary" />
@@ -52,18 +52,18 @@ export function InstallPrompt() {
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-foreground">Instalar app</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Acesse mentorias, conteúdos e vagas direto da tela inicial.
+            Acesse suas mentorias direto da tela inicial.
           </p>
           <div className="mt-3 flex gap-2">
             <button
               onClick={handleInstall}
-              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+              className="min-h-11 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90"
             >
               Instalar
             </button>
             <button
               onClick={handleDismiss}
-              className="rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+              className="min-h-11 rounded-xl px-3 py-2 text-sm font-bold text-foreground hover:text-foreground"
             >
               Agora não
             </button>
@@ -71,7 +71,7 @@ export function InstallPrompt() {
         </div>
         <button
           onClick={handleDismiss}
-          className="shrink-0 rounded-lg p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground"
           aria-label="Fechar"
         >
           <X className="h-4 w-4" />

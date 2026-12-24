@@ -145,9 +145,9 @@ export function ApplicationsTable({ refreshKey, onChanged }: Props) {
                   onClick={() => review(application, "approved")}
                 >
                   {actionId === application.id ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
+                    <Loader2 className="h-4 w-4 animate-spin mr-1" />
                   ) : (
-                    <CheckCircle2 className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+                    <CheckCircle2 className="h-4 w-4 mr-1" aria-hidden="true" />
                   )}
                   Aprovar
                 </Button>
@@ -158,7 +158,7 @@ export function ApplicationsTable({ refreshKey, onChanged }: Props) {
                   disabled={actionId === application.id}
                   onClick={() => setRejecting(application)}
                 >
-                  <XCircle className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+                  <XCircle className="h-4 w-4 mr-1" aria-hidden="true" />
                   Rejeitar
                 </Button>
               </div>

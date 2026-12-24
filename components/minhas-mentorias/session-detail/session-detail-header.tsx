@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Download } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { ReadingControls } from "@/components/theme-toggle"
 import { StatusIndicator } from "@/components/minhas-mentorias/status-indicator"
 import type { BookingStatus } from "@/lib/types/database"
 
@@ -15,8 +16,11 @@ export function SessionDetailHeader({ bookingId, topicName, status }: SessionDet
   const router = useRouter()
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-2xl items-center gap-3 px-4">
+    <header
+      data-chrome="hide-on-focus"
+      className="site-header sticky top-0 z-40 border-b-2 border-border bg-card"
+    >
+      <div className="mx-auto flex min-h-16 max-w-2xl flex-wrap items-center gap-2 px-4 py-2">
         <button
           type="button"
           onClick={() => router.back()}
@@ -26,24 +30,27 @@ export function SessionDetailHeader({ bookingId, topicName, status }: SessionDet
           <ArrowLeft className="h-5 w-5" />
         </button>
 
-        <div className="flex flex-1 flex-col min-w-0">
-          <h1 className="text-base font-semibold text-foreground truncate">
+        <div className="order-last w-full">
+          <h1 className="title-display text-2xl">
             {topicName || "Mentoria"}
           </h1>
         </div>
 
-        <StatusIndicator status={status} size="sm" />
+        <div className="mr-auto">
+          <StatusIndicator status={status} size="sm" />
+        </div>
 
         <a
           href={`/api/minhas-mentorias/pdf/${bookingId}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border min-h-[44px] px-3 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-input min-h-[44px] px-3 text-sm font-bold hover:bg-muted"
           aria-label="Baixar PDF desta sessão"
         >
           <Download className="h-4 w-4" aria-hidden="true" />
           <span className="hidden sm:inline">PDF</span>
         </a>
+        <ReadingControls />
       </div>
     </header>
   )

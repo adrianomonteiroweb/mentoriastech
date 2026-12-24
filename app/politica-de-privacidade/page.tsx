@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 
 export default function PoliticaDePrivacidadePage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <h1 className="mb-8 text-2xl font-bold tracking-tight sm:text-3xl">
+    <main id="conteudo" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+      <h1 className="title-display mb-8 text-3xl sm:text-4xl">
         Política de Privacidade
       </h1>
 
@@ -27,9 +27,9 @@ export default function PoliticaDePrivacidadePage() {
         Última atualização: agosto de 2026
       </p>
 
-      <div className="space-y-8 text-sm leading-relaxed text-muted-foreground">
+      <div className="space-y-8 text-lg leading-relaxed text-muted-foreground">
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             1. Coleta de Dados
           </h2>
           <p>
@@ -57,7 +57,7 @@ export default function PoliticaDePrivacidadePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             2. Cookies e Tecnologias de Rastreamento
           </h2>
           <p>Utilizamos cookies e tecnologias similares para:</p>
@@ -69,7 +69,7 @@ export default function PoliticaDePrivacidadePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             3. Uso dos Dados
           </h2>
           <p>Seus dados são utilizados para:</p>
@@ -89,7 +89,7 @@ export default function PoliticaDePrivacidadePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             4. Compartilhamento de Dados
           </h2>
           <p>
@@ -115,7 +115,7 @@ export default function PoliticaDePrivacidadePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             5. Armazenamento e Segurança
           </h2>
           <p>
@@ -128,7 +128,7 @@ export default function PoliticaDePrivacidadePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             6. Seus Direitos (LGPD)
           </h2>
           <p>
@@ -160,7 +160,7 @@ export default function PoliticaDePrivacidadePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             7. Contato
           </h2>
           <p>
@@ -170,7 +170,7 @@ export default function PoliticaDePrivacidadePage() {
           <ul className="mt-2 list-inside list-disc space-y-1">
             <li>
               <strong className="text-foreground">E-mail:</strong>{" "}
-              contato@mentoriastech.com.br
+              mentoriastech.contato@gmail.com
             </li>
             <li>
               <strong className="text-foreground">LinkedIn:</strong>{" "}
@@ -178,7 +178,7 @@ export default function PoliticaDePrivacidadePage() {
                 href="https://www.linkedin.com/company/mentoriastech"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary underline underline-offset-2 hover:text-primary/80"
+                className="font-bold text-primary underline decoration-2 underline-offset-4"
               >
                 /company/mentoriastech
               </a>
@@ -187,7 +187,7 @@ export default function PoliticaDePrivacidadePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             8. Alterações nesta Política
           </h2>
           <p>
@@ -201,7 +201,7 @@ export default function PoliticaDePrivacidadePage() {
       <div className="mt-12 border-t border-border pt-6">
         <Link
           href="/"
-          className="text-sm text-primary hover:underline underline-offset-2"
+          className="font-bold text-primary underline decoration-2 underline-offset-4"
         >
           Voltar para a página inicial
         </Link>

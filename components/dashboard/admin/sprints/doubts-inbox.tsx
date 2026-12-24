@@ -49,12 +49,12 @@ const KIND_TAG: Record<string, { label: string; icon: typeof HelpCircle; tone: s
   doubt: {
     label: "Dúvida",
     icon: HelpCircle,
-    tone: "text-amber-600 dark:text-amber-400 bg-amber-500/10",
+    tone: "text-warning bg-warning-soft",
   },
   impediment: {
     label: "Impedimento",
     icon: AlertTriangle,
-    tone: "text-red-600 dark:text-red-400 bg-red-500/10",
+    tone: "text-destructive bg-destructive/10",
   },
 }
 
@@ -172,7 +172,7 @@ export function DoubtsInbox({ basePath, refreshKey, onCount }: Props) {
   if (groups.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-border p-8 text-center">
-        <Inbox className="mx-auto h-8 w-8 text-muted-foreground/50" aria-hidden="true" />
+        <Inbox className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
         <p className="mt-2 text-base text-muted-foreground">
           Caixa zerada — nenhuma mensagem aguardando resposta.
         </p>
@@ -220,7 +220,7 @@ export function DoubtsInbox({ basePath, refreshKey, onCount }: Props) {
                     >
                       {tag && Icon && (
                         <span
-                          className={`mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${tag.tone}`}
+                          className={`mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-semibold ${tag.tone}`}
                         >
                           <Icon className="h-2.5 w-2.5" aria-hidden="true" />
                           {tag.label}

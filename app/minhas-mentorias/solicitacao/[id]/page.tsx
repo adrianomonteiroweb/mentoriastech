@@ -26,7 +26,7 @@ export default async function SolicitacaoPage({ params }: PageProps) {
   return (
     <MentoriasShell email={session.email}>
       <div className="mx-auto max-w-3xl px-4 py-6">
-        <h1 className="mb-4 text-xl font-bold text-foreground">Terminar solicitação</h1>
+        <h1 className="title-display mb-4 text-3xl sm:text-4xl">Terminar solicitação</h1>
         <div className="rounded-3xl border border-border bg-card p-4 sm:p-6">
           <UnifiedBookingForm
             initialDraft={{

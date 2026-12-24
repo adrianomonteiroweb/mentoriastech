@@ -27,11 +27,11 @@ export function ConceptTip({ title, children, className }: Props) {
         <button
           type="button"
           aria-label={`O que é ${title}?`}
-          className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-muted-foreground/60 transition-colors hover:text-foreground ${
+          className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground ${
             className || ""
           }`}
         >
-          <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+          <HelpCircle className="h-4 w-4" aria-hidden="true" />
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64">

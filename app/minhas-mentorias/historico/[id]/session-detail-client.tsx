@@ -70,7 +70,7 @@ export function SessionDetailClient({ email, booking }: Props) {
                 href={whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-[#25D366]/40 bg-[#25D366]/10 px-4 min-h-[48px] text-base text-[#15803d] hover:bg-[#25D366]/20 dark:text-[#4ade80] transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl border-2 border-success bg-success-soft px-4 min-h-[48px] text-base font-bold text-success hover:underline"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 WhatsApp

@@ -34,7 +34,7 @@ export default async function InstrutorLayout({
             href="/dashboard"
             className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" />
             Painel
           </Link>
         </div>

@@ -974,7 +974,7 @@ export function UnifiedBookingForm({
                     setActiveMentorFilter(null);
                     dispatch({ type: "SET_TOPIC", topicId: "", topicName: "" });
                   }}
-                  className="min-h-11 shrink-0 font-medium text-primary hover:underline"
+                  className="min-h-11 shrink-0 font-bold text-primary underline decoration-2 underline-offset-4"
                 >
                   Ver todos os mentores
                 </button>

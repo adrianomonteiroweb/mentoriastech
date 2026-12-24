@@ -87,7 +87,7 @@ export function SummaryTab({ booking }: SummaryTabProps) {
 
       {booking.mentorshipChecklist && booking.mentorshipChecklist.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h4 className="text-sm font-semibold uppercase tracking-wider text-primary">
+          <h4 className="text-sm font-semibold text-primary">
             Checklist da Mentoria
           </h4>
           <ul className="flex flex-col gap-1.5" role="list">
@@ -96,7 +96,7 @@ export function SummaryTab({ booking }: SummaryTabProps) {
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${
                     item.checked
-                      ? "border-emerald-500 bg-emerald-500/20 text-emerald-500"
+                      ? "border-success bg-success-soft text-success"
                       : "border-border text-transparent"
                   }`}
                   aria-hidden="true"

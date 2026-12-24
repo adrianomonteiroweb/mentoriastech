@@ -1,18 +1,19 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { BookOpen, Briefcase, GraduationCap, Sparkles, Users } from "lucide-react"
+import { GraduationCap, Sparkles, Users } from "lucide-react"
 import { SocialLinks } from "@/components/social-links"
+import { PRODUCTS } from "@/lib/products"
 import { SITE_URL } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "Sobre a MentoriasTech",
   description:
-    "Conheça a MentoriasTech: plataforma gratuita de mentorias em tecnologia, ferramentas de IA para carreira e curadoria de vagas.",
+    "Conheça a MentoriasTech: plataforma gratuita de mentorias em tecnologia, ferramentas de IA para carreira e os produtos JobsTech e ArtigosTech.",
   alternates: { canonical: "/sobre" },
   openGraph: {
     title: "Sobre a MentoriasTech",
     description:
-      "Plataforma gratuita de mentorias em tecnologia, ferramentas de IA e curadoria de vagas.",
+      "Plataforma gratuita de mentorias em tecnologia, ferramentas de IA, vagas e conteúdos.",
     url: `${SITE_URL}/sobre`,
     type: "website",
   },
@@ -32,18 +33,6 @@ const FEATURES = [
       "Melhore seu currículo e perfil do LinkedIn com inteligência artificial, gratuitamente e sem cadastro.",
   },
   {
-    icon: Briefcase,
-    title: "Curadoria de Vagas",
-    description:
-      "Vagas nacionais e internacionais em tecnologia, curadas e compartilhadas pela comunidade de mentorados.",
-  },
-  {
-    icon: BookOpen,
-    title: "Biblioteca de Conteúdos",
-    description:
-      "Artigos, PDFs, vídeos e links sobre programação e carreira em tech, organizados por categoria.",
-  },
-  {
     icon: GraduationCap,
     title: "Trilhas de Recolocação",
     description:
@@ -53,14 +42,14 @@ const FEATURES = [
 
 export default function SobrePage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <h1 className="mb-8 text-2xl font-bold tracking-tight sm:text-3xl">
+    <main id="conteudo" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+      <h1 className="title-display mb-8 text-3xl sm:text-4xl">
         Sobre a MentoriasTech
       </h1>
 
-      <div className="space-y-8 text-sm leading-relaxed text-muted-foreground">
+      <div className="space-y-8 text-lg leading-relaxed text-muted-foreground">
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             Nossa Missão
           </h2>
           <p>
@@ -78,29 +67,43 @@ export default function SobrePage() {
         </section>
 
         <section>
-          <h2 className="mb-4 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-4 text-2xl">
             O que Oferecemos
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {FEATURES.map((feature) => (
               <div
                 key={feature.title}
-                className="rounded-xl border border-border bg-card p-4"
+                className="rounded-2xl border border-border bg-card p-4"
               >
                 <div className="mb-2 flex items-center gap-2">
                   <feature.icon className="h-4 w-4 text-primary" />
-                  <h3 className="text-sm font-medium text-foreground">
+                  <h3 className="text-lg font-bold text-foreground">
                     {feature.title}
                   </h3>
                 </div>
-                <p className="text-xs leading-relaxed">{feature.description}</p>
+                <p className="text-base leading-relaxed">{feature.description}</p>
               </div>
             ))}
           </div>
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-4 text-2xl">Nossos produtos</h2>
+          <ul className="space-y-4">
+            {PRODUCTS.map((product) => (
+              <li key={product.id}>
+                <a href={product.url} className="text-link">
+                  {product.name}
+                </a>
+                <p className="mt-1">{product.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="title-display mb-3 text-2xl">
             Quem Somos
           </h2>
           <p>
@@ -117,7 +120,7 @@ export default function SobrePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             Contato
           </h2>
           <p>
@@ -126,7 +129,7 @@ export default function SobrePage() {
           <ul className="mt-2 list-inside list-disc space-y-1">
             <li>
               <strong className="text-foreground">E-mail:</strong>{" "}
-              contato@mentoriastech.com.br
+              mentoriastech.contato@gmail.com
             </li>
             <li>
               <strong className="text-foreground">LinkedIn:</strong>{" "}
@@ -134,7 +137,7 @@ export default function SobrePage() {
                 href="https://www.linkedin.com/company/mentoriastech"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary underline underline-offset-2 hover:text-primary/80"
+                className="font-bold text-primary underline decoration-2 underline-offset-4"
               >
                 /company/mentoriastech
               </a>
@@ -145,7 +148,7 @@ export default function SobrePage() {
                 href="https://www.instagram.com/mentoriastech/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary underline underline-offset-2 hover:text-primary/80"
+                className="font-bold text-primary underline decoration-2 underline-offset-4"
               >
                 @mentoriastech
               </a>
@@ -157,7 +160,7 @@ export default function SobrePage() {
       <div className="mt-12 border-t border-border pt-6">
         <Link
           href="/"
-          className="text-sm text-primary hover:underline underline-offset-2"
+          className="font-bold text-primary underline decoration-2 underline-offset-4"
         >
           Voltar para a página inicial
         </Link>

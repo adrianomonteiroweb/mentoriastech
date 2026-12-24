@@ -239,13 +239,13 @@ export function PaidPaymentStep({
               <div className="mt-2 flex flex-wrap gap-1.5 text-xs text-muted-foreground">
                 {result.booking.session_date && (
                   <Badge variant="outline" className="gap-1">
-                    <CalendarDays className="h-3 w-3" aria-hidden="true" />
+                    <CalendarDays className="h-4 w-4" aria-hidden="true" />
                     {formatDate(result.booking.session_date)}
                   </Badge>
                 )}
                 {result.booking.start_time && (
                   <Badge variant="outline" className="gap-1">
-                    <Clock className="h-3 w-3" aria-hidden="true" />
+                    <Clock className="h-4 w-4" aria-hidden="true" />
                     {result.booking.start_time.substring(0, 5)}
                   </Badge>
                 )}
@@ -288,7 +288,7 @@ export function PaidPaymentStep({
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="pix-copy"
-                    className="text-sm font-medium text-foreground"
+                    className="text-base font-bold text-foreground"
                   >
                     PIX copia e cola
                   </label>
@@ -360,8 +360,8 @@ export function PaidPaymentStep({
         )}
 
         {isPaid && (
-          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-center">
-            <p className="text-sm font-medium text-emerald-300">
+          <div className="rounded-lg border border-success/60 bg-success-soft p-4 text-center">
+            <p className="text-sm font-medium text-success">
               ✓ Pagamento confirmado! O mentor entrará em contato pelo WhatsApp
               para agendar a sessão.
             </p>
@@ -388,7 +388,7 @@ export function PaidPaymentStep({
   // Pre-submit: show summary + confirm button
   return (
     <div className="flex flex-col gap-5" aria-label="Resumo do pagamento">
-      <div className="rounded-lg border border-border bg-card p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-start gap-3">
           {paidMentorship.image_url ? (
             <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border bg-black">
@@ -401,7 +401,7 @@ export function PaidPaymentStep({
               />
             </div>
           ) : (
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-warning-soft text-warning">
               <Star className="h-6 w-6" aria-hidden="true" />
             </div>
           )}
@@ -412,8 +412,8 @@ export function PaidPaymentStep({
             <p className="text-sm text-muted-foreground line-clamp-2">
               {paidMentorship.description}
             </p>
-            <span className="inline-flex items-center gap-1 text-sm font-bold text-amber-700 dark:text-amber-300 mt-1">
-              <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 text-sm font-bold text-warning mt-1">
+              <CreditCard className="h-4 w-4" aria-hidden="true" />
               {formatCurrency(
                 paidMentorship.amount_cents,
                 paidMentorship.currency,

@@ -44,7 +44,7 @@ export function VisitsCard({ stats, loading }: VisitsCardProps) {
         <CardTitle className="text-sm font-medium text-muted-foreground">
           Visitas
         </CardTitle>
-        <Eye className="h-4 w-4 shrink-0 text-cyan-400" />
+        <Eye className="h-4 w-4 shrink-0 text-chart-3" />
       </CardHeader>
       <CardContent>
         <ToggleGroup

@@ -140,8 +140,8 @@ export function EnglishPractice({ context }: { context: DailyInglesContext }) {
     return (
       <div className="space-y-4">
         <BackHeader />
-        <div className="rounded-lg border border-border bg-card p-6 text-center">
-          <Languages className="mx-auto h-8 w-8 text-muted-foreground/50" />
+        <div className="rounded-2xl border border-border bg-card p-6 text-center">
+          <Languages className="mx-auto h-8 w-8 text-muted-foreground" />
           <p className="mt-2 text-sm text-muted-foreground">
             Nenhum encontro agendado. A prática de inglês estará disponível quando
             houver um encontro futuro.
@@ -156,8 +156,8 @@ export function EnglishPractice({ context }: { context: DailyInglesContext }) {
       <BackHeader />
 
       {/* Contexto motivacional (viés: por que antes de como) */}
-      <section className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-amber-600">
+      <section className="rounded-xl border border-warning/60 bg-warning-soft p-4">
+        <p className="text-xs font-semibold text-warning">
           Por que praticar inglês
         </p>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -168,7 +168,7 @@ export function EnglishPractice({ context }: { context: DailyInglesContext }) {
       </section>
 
       {/* Input: escrever livremente em PT */}
-      <section className="rounded-xl border border-border bg-card p-5">
+      <section className="rounded-2xl border border-border bg-card p-5">
         <label className="text-sm font-semibold">
           Escreva sua frase do dia em português
         </label>
@@ -184,7 +184,7 @@ export function EnglishPractice({ context }: { context: DailyInglesContext }) {
           maxLength={500}
         />
         <div className="mt-3 flex items-center justify-between">
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {textoPt.length}/500
           </span>
           <Button
@@ -194,12 +194,12 @@ export function EnglishPractice({ context }: { context: DailyInglesContext }) {
           >
             {translating ? (
               <>
-                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
                 Traduzindo...
               </>
             ) : (
               <>
-                <Send className="mr-1.5 h-3.5 w-3.5" />
+                <Send className="mr-1.5 h-4 w-4" />
                 Traduzir com IA
               </>
             )}
@@ -242,7 +242,7 @@ export function EnglishPractice({ context }: { context: DailyInglesContext }) {
                 <button
                   key={word}
                   onClick={() => speak(word)}
-                  className="inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-xs font-medium text-cyan-600 transition-colors hover:bg-cyan-500/20 dark:text-cyan-400"
+                  className="inline-flex items-center gap-1 rounded-full border border-chart-3/60 bg-chart-3/10 px-2.5 py-1 text-xs font-medium text-chart-3 transition-colors hover:bg-chart-3/20"
                   aria-label={`Ouvir: ${word}`}
                 >
                   <Volume2 className="h-2.5 w-2.5" />
@@ -253,11 +253,11 @@ export function EnglishPractice({ context }: { context: DailyInglesContext }) {
           )}
 
           {/* Prática incremental */}
-          <div className="rounded-xl border border-border bg-card p-5">
+          <div className="rounded-2xl border border-border bg-card p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold">Prática incremental</h3>
               {practiceState !== "idle" && (
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary" className="text-xs">
                   {currentStep + 1}/{totalSteps}
                 </Badge>
               )}
@@ -339,7 +339,7 @@ export function EnglishPractice({ context }: { context: DailyInglesContext }) {
                       variant="default"
                       onClick={stop}
                       aria-label="Concluir"
-                      className="bg-emerald-600 hover:bg-emerald-700"
+                      className="bg-success hover:bg-success"
                     >
                       <Sparkles className="h-4 w-4" />
                     </Button>
@@ -360,8 +360,8 @@ export function EnglishPractice({ context }: { context: DailyInglesContext }) {
 
             {/* Feedback de conclusão (micro-recompensa) */}
             {practiceState === "complete" && (
-              <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-center">
-                <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+              <div className="mt-3 rounded-lg border border-success/60 bg-success-soft p-3 text-center">
+                <p className="text-sm font-semibold text-success">
                   Prática completa! Tente repetir a frase inteira sem apoio.
                 </p>
               </div>

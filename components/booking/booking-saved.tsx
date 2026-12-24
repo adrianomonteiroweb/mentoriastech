@@ -24,7 +24,7 @@ export function BookingSaved({ missing, holdLabel, onContinue }: BookingSavedPro
           : "Falta só confirmar o envio."}
       </p>
       {holdLabel && (
-        <p className="text-sm font-medium text-foreground">Horário reservado até {holdLabel}</p>
+        <p className="text-base font-bold text-foreground">Horário reservado até {holdLabel}</p>
       )}
       <Button
         type="button"
@@ -35,7 +35,7 @@ export function BookingSaved({ missing, holdLabel, onContinue }: BookingSavedPro
       </Button>
       <p className="max-w-sm text-sm text-muted-foreground">
         Para terminar em outro aparelho, entre em{" "}
-        <Link href="/minhas-mentorias" className="font-medium text-primary hover:underline">
+        <Link href="/minhas-mentorias" className="font-bold text-primary underline decoration-2 underline-offset-4">
           Minhas Mentorias
         </Link>
         . No primeiro acesso, crie sua senha com o mesmo e-mail.

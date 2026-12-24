@@ -96,8 +96,8 @@ const EVIDENCE_META: Record<
   RequirementEvidence,
   { label: string; className: string }
 > = {
-  strong: { label: "Forte", className: "bg-emerald-500/15 text-emerald-400" },
-  weak: { label: "Parcial", className: "bg-amber-500/15 text-amber-400" },
+  strong: { label: "Forte", className: "bg-success-soft text-success" },
+  weak: { label: "Parcial", className: "bg-warning-soft text-warning" },
   missing: { label: "Falta", className: "bg-destructive/15 text-destructive" },
 }
 
@@ -145,7 +145,7 @@ function RenderedResume({ markdown }: { markdown: string }) {
         switch (block.type) {
           case "h1":
             return (
-              <h2 key={i} className="text-xl font-semibold text-foreground">
+              <h2 key={i} className="title-display text-2xl">
                 {block.text}
               </h2>
             )
@@ -153,7 +153,7 @@ function RenderedResume({ markdown }: { markdown: string }) {
             return (
               <h3
                 key={i}
-                className="mt-3 border-b border-primary/40 pb-1 text-xs font-semibold uppercase tracking-wider text-primary"
+                className="mt-3 border-b border-primary/40 pb-1 text-xs font-semibold text-primary"
               >
                 {block.text}
               </h3>
@@ -189,7 +189,7 @@ function RequirementRow({ req }: { req: RequirementItem }) {
     <div className="flex items-center justify-between gap-2 py-1">
       <span className="min-w-0 flex-1 text-sm text-foreground">{req.skill}</span>
       <span
-        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${meta.className}`}
+        className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${meta.className}`}
       >
         {meta.label}
       </span>
@@ -207,11 +207,11 @@ function RequirementsPanel({
   const essentials = requirements.filter((r) => r.kind === "essential")
   const differentials = requirements.filter((r) => r.kind === "differential")
   return (
-    <div className="rounded-lg border border-border bg-card/50 p-3">
+    <div className="rounded-2xl border border-border bg-card/50 p-3">
       <p className="mb-2 text-sm font-semibold text-foreground">{title}</p>
       {essentials.length > 0 && (
         <div className="mb-2">
-          <p className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="mb-0.5 text-xs font-semibold text-muted-foreground">
             Essenciais (dia a dia)
           </p>
           <div className="divide-y divide-border/60">
@@ -223,7 +223,7 @@ function RequirementsPanel({
       )}
       {differentials.length > 0 && (
         <div>
-          <p className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="mb-0.5 text-xs font-semibold text-muted-foreground">
             Diferenciais
           </p>
           <div className="divide-y divide-border/60">
@@ -251,14 +251,14 @@ function GapQuestionCard({
   onResult: (value: string) => void
 }) {
   return (
-    <div className="rounded-lg border border-border bg-card/50 p-3">
+    <div className="rounded-2xl border border-border bg-card/50 p-3">
       <div className="mb-2 flex items-center gap-2">
-        <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary">
+        <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-xs font-semibold text-primary">
           {question.skill}
         </span>
       </div>
       <label className="mb-1.5 block text-sm font-medium text-foreground">
-        <MessageSquare className="mr-1 inline h-3.5 w-3.5 text-primary" />
+        <MessageSquare className="mr-1 inline h-4 w-4 text-primary" />
         {question.question}
       </label>
       <Textarea
@@ -269,7 +269,7 @@ function GapQuestionCard({
         className="text-sm"
       />
       <label className="mb-1.5 mt-3 block text-sm font-medium text-foreground">
-        <Trophy className="mr-1 inline h-3.5 w-3.5 text-primary" />
+        <Trophy className="mr-1 inline h-4 w-4 text-primary" />
         Quais resultados esse projeto gerou?
       </label>
       <Textarea
@@ -284,8 +284,8 @@ function GapQuestionCard({
 }
 
 function scoreColor(score: number) {
-  if (score >= 75) return "text-emerald-400"
-  if (score >= 50) return "text-amber-400"
+  if (score >= 75) return "text-success"
+  if (score >= 50) return "text-warning"
   return "text-destructive"
 }
 
@@ -299,7 +299,7 @@ function CompatibilityMeter({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        <span className="text-xs font-medium text-muted-foreground">
           {label}
         </span>
         <span className={`text-lg font-bold ${scoreColor(score)}`}>{score}%</span>
@@ -669,10 +669,10 @@ export function ResumeImprover({
             href={isPublic ? "/ferramentas" : "/minhas-mentorias/historico"}
             className="inline-flex w-fit items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" />
             {isPublic ? "Voltar para Ferramentas" : "Voltar para Minhas Mentorias"}
           </Link>
-          <h1 className="mt-1 text-2xl font-semibold text-foreground">
+          <h1 className="title-display mt-1 text-3xl sm:text-4xl">
             Melhorar currículo com IA {isPublic && "grátis"}
           </h1>
           <p className="text-xs text-muted-foreground">
@@ -685,19 +685,19 @@ export function ResumeImprover({
         {/* Steps indicator */}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-medium ${phase === "input" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>
-            <FileText className="h-3 w-3" /> 1. Dados
+            <FileText className="h-4 w-4" /> 1. Dados
           </span>
           <span className="text-muted-foreground">→</span>
           <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-medium ${phase === "analysis" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>
-            <Search className="h-3 w-3" /> 2. Projetos
+            <Search className="h-4 w-4" /> 2. Projetos
           </span>
           <span className="text-muted-foreground">→</span>
           <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-medium ${phase === "trajectory" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>
-            <Route className="h-3 w-3" /> 3. Trajetória
+            <Route className="h-4 w-4" /> 3. Trajetória
           </span>
           <span className="text-muted-foreground">→</span>
           <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-medium ${phase === "result" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>
-            <Sparkles className="h-3 w-3" /> 4. Resultado
+            <Sparkles className="h-4 w-4" /> 4. Resultado
           </span>
         </div>
 
@@ -729,9 +729,9 @@ export function ResumeImprover({
                     href="/api/minhas-mentorias/resume/download"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex w-fit items-center gap-1.5 text-xs text-primary hover:underline"
+                    className="inline-flex w-fit items-center gap-1.5 text-xs font-bold text-primary underline decoration-2 underline-offset-4"
                   >
-                    <Download className="h-3.5 w-3.5" />
+                    <Download className="h-4 w-4" />
                     Ver curriculo padrao
                   </a>
                 ) : (
@@ -762,9 +762,9 @@ export function ResumeImprover({
                       className="shrink-0"
                     >
                       {uploading ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
-                        <Upload className="h-3.5 w-3.5" />
+                        <Upload className="h-4 w-4" />
                       )}
                       <span className="ml-1">
                         {uploading ? "Enviando…" : hasResume ? "Adicionar" : "Enviar"}
@@ -836,7 +836,7 @@ export function ResumeImprover({
 
                     {selectedJob && (
                       <div className="flex items-start gap-2 rounded-md bg-secondary/40 p-3 text-xs text-muted-foreground">
-                        <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                        <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                         <div className="min-w-0">
                           <p className="font-medium text-foreground">{selectedJob.title}</p>
                           <p>
@@ -977,7 +977,7 @@ export function ResumeImprover({
                   <p className="text-xs font-medium text-foreground">
                     Citar um projeto extra
                   </p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Faltou um diferencial ou uma skill acima? Adicione um projeto/atividade
                     real para reforçá-lo.
                   </p>
@@ -1019,10 +1019,10 @@ export function ResumeImprover({
                       {extraEvidence.map((e) => (
                         <li
                           key={e.id}
-                          className="flex items-start gap-2 rounded-lg border border-border bg-card/50 p-2.5"
+                          className="flex items-start gap-2 rounded-2xl border border-border bg-card/50 p-2.5"
                         >
                           <div className="min-w-0 flex-1">
-                            <span className="mr-1.5 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                            <span className="mr-1.5 rounded bg-primary/10 px-1.5 py-0.5 text-xs font-semibold text-primary">
                               {e.skill}
                             </span>
                             <span className="text-sm text-foreground">{e.answer}</span>
@@ -1067,7 +1067,7 @@ export function ResumeImprover({
                     size="sm"
                     onClick={handleRestart}
                   >
-                    <ArrowLeft className="h-3.5 w-3.5 mr-1" />
+                    <ArrowLeft className="h-4 w-4 mr-1" />
                     Voltar
                   </Button>
                   {totalQuestions > 0 && (
@@ -1130,7 +1130,7 @@ export function ResumeImprover({
                   onClick={() => setPhase("analysis")}
                   disabled={generating}
                 >
-                  <ArrowLeft className="mr-1 h-3.5 w-3.5" />
+                  <ArrowLeft className="mr-1 h-4 w-4" />
                   Voltar
                 </Button>
               </div>
@@ -1139,7 +1139,7 @@ export function ResumeImprover({
         )}
 
         {notice && (
-          <p className="flex items-center gap-1 text-sm text-green-500">
+          <p className="flex items-center gap-1 text-sm text-success">
             <CheckCircle2 className="h-4 w-4" /> {notice}
           </p>
         )}
@@ -1160,7 +1160,7 @@ export function ResumeImprover({
                     variant="outline"
                     onClick={() => setPhase("analysis")}
                   >
-                    <MessageSquare className="h-3.5 w-3.5 mr-1" />
+                    <MessageSquare className="h-4 w-4 mr-1" />
                     Revisar respostas
                   </Button>
                   <Button
@@ -1169,7 +1169,7 @@ export function ResumeImprover({
                     variant="ghost"
                     onClick={handleRestart}
                   >
-                    <ArrowLeft className="h-3.5 w-3.5 mr-1" />
+                    <ArrowLeft className="h-4 w-4 mr-1" />
                     Nova análise
                   </Button>
                   <Button
@@ -1179,9 +1179,9 @@ export function ResumeImprover({
                     onClick={handleCopy}
                   >
                     {copied ? (
-                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <CheckCircle2 className="h-4 w-4" />
                     ) : (
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-4 w-4" />
                     )}
                     <span className="ml-1">{copied ? "Copiado" : "Copiar"}</span>
                   </Button>
@@ -1192,9 +1192,9 @@ export function ResumeImprover({
                     onClick={handleDownloadPdf}
                   >
                     {downloading ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <Download className="h-3.5 w-3.5" />
+                      <Download className="h-4 w-4" />
                     )}
                     <span className="ml-1">{downloading ? "Gerando…" : "Baixar PDF"}</span>
                   </Button>
@@ -1218,7 +1218,7 @@ export function ResumeImprover({
                       const delta = compatibilityAfter - analysis.compatibility
                       if (delta > 0) {
                         return (
-                          <p className="mt-3 text-sm font-medium text-emerald-400">
+                          <p className="mt-3 text-sm font-medium text-success">
                             ▲ +{delta} pontos — ganho real com as evidências que você forneceu.
                           </p>
                         )
@@ -1254,8 +1254,8 @@ export function ResumeImprover({
                       title="Cobertura do novo currículo"
                     />
                     {showEssentials && (
-                      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
-                        <p className="text-sm font-medium text-amber-300">
+                      <div className="rounded-lg border border-warning/60 bg-warning-soft p-3">
+                        <p className="text-sm font-medium text-warning">
                           Para chegar a 80%, reforce com fatos concretos:
                         </p>
                         <ul className="mt-1.5 flex flex-col gap-1">
@@ -1271,7 +1271,7 @@ export function ResumeImprover({
                       </div>
                     )}
                     {showDifferentials && (
-                      <div className="rounded-lg border border-border bg-card/50 p-3">
+                      <div className="rounded-2xl border border-border bg-card/50 p-3">
                         <p className="text-sm font-medium text-foreground">
                           Diferenciais que podem te destacar:
                         </p>
@@ -1298,7 +1298,7 @@ export function ResumeImprover({
                         className="w-full sm:w-auto"
                         onClick={() => setPhase("analysis")}
                       >
-                        <ArrowLeft className="mr-1 h-3.5 w-3.5" />
+                        <ArrowLeft className="mr-1 h-4 w-4" />
                         Reforçar respostas e citar projetos
                       </Button>
                     )}
@@ -1313,7 +1313,7 @@ export function ResumeImprover({
                     <Lightbulb className="h-4 w-4 text-primary" />
                     Sugestões de melhoria
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     Apenas em tela — não entram no currículo baixado.
                   </p>
                   <ul className="mt-2 flex flex-col gap-1.5">
@@ -1344,7 +1344,7 @@ export function ResumeImprover({
                         disabled={result === originalResult}
                         onClick={() => originalResult && setResult(originalResult)}
                       >
-                        <RotateCcw className="mr-1 h-3.5 w-3.5" />
+                        <RotateCcw className="mr-1 h-4 w-4" />
                         Restaurar original
                       </Button>
                     )}
@@ -1356,12 +1356,12 @@ export function ResumeImprover({
                     >
                       {editingResume ? (
                         <>
-                          <Eye className="mr-1 h-3.5 w-3.5" />
+                          <Eye className="mr-1 h-4 w-4" />
                           Pré-visualizar
                         </>
                       ) : (
                         <>
-                          <Pencil className="mr-1 h-3.5 w-3.5" />
+                          <Pencil className="mr-1 h-4 w-4" />
                           Editar
                         </>
                       )}

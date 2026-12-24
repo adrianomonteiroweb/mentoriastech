@@ -12,8 +12,21 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-geist-sans)', ...fontFamily.sans],
-        mono: ['var(--font-geist-mono)', ...fontFamily.mono],
+        sans: ['var(--font-atkinson-next)', ...fontFamily.sans],
+        display: ['var(--font-bricolage)', 'var(--font-atkinson-next)', ...fontFamily.sans],
+        mono: ['var(--font-atkinson-mono)', ...fontFamily.mono],
+      },
+      // Piso de leitura: nada abaixo de 14px. Tudo em rem, para crescer com o painel Aa.
+      // Os títulos param de crescer antes de partir palavras em tela estreita.
+      fontSize: {
+        xs: ['0.875rem', { lineHeight: '1.45' }],
+        sm: ['var(--text-sm)', { lineHeight: '1.5' }],
+        xl: ['min(1.25rem, 10vw)', { lineHeight: '1.4' }],
+        '2xl': ['min(1.5rem, 11vw)', { lineHeight: '1.3' }],
+        '3xl': ['min(1.875rem, 11vw)', { lineHeight: '1.2' }],
+        '4xl': ['min(2.25rem, 11vw)', { lineHeight: '1.15' }],
+        '5xl': ['min(3rem, 11vw)', { lineHeight: '1.1' }],
+        '6xl': ['min(3.75rem, 11vw)', { lineHeight: '1.08' }],
       },
       colors: {
         background: 'hsl(var(--background))',
@@ -48,33 +61,24 @@ const config: Config = {
         },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
-        // Tokens semanticos do Portal de Vagas (definidos em app/globals.css,
-        // dentro de [data-portal="jobs"]). Substituem a cor crua do Tailwind
-        // que estava espalhada pelos cards — varias sem variante dark:, que
-        // liam mal no tema claro.
-        //
-        // Fora do portal estas variaveis nao existem: usar `bg-job-remote-bg`
-        // em outra pagina nao pinta nada. E proposital, para a paleta do portal
-        // nao vazar para o resto do site.
-        job: {
-          remote: 'hsl(var(--job-remote))',
-          'remote-bg': 'hsl(var(--job-remote-bg))',
-          hybrid: 'hsl(var(--job-hybrid))',
-          'hybrid-bg': 'hsl(var(--job-hybrid-bg))',
-          onsite: 'hsl(var(--job-onsite))',
-          'onsite-bg': 'hsl(var(--job-onsite-bg))',
-          international: 'hsl(var(--job-international))',
-          'international-bg': 'hsl(var(--job-international-bg))',
-          highlight: 'hsl(var(--job-highlight))',
-          'highlight-bg': 'hsl(var(--job-highlight-bg))',
-          warning: 'hsl(var(--job-warning))',
-          'warning-bg': 'hsl(var(--job-warning-bg))',
-          like: 'hsl(var(--job-like))',
-          'like-bg': 'hsl(var(--job-like-bg))',
-          area: 'hsl(var(--job-area))',
-          'area-bg': 'hsl(var(--job-area-bg))',
-          new: 'hsl(var(--job-new))',
-          'new-bg': 'hsl(var(--job-new-bg))',
+        // Laranja da marca. "accent" continua sendo o fundo de hover do shadcn.
+        brand: {
+          DEFAULT: 'hsl(var(--brand))',
+          soft: 'hsl(var(--brand-soft))',
+        },
+        success: {
+          DEFAULT: 'hsl(var(--success))',
+          soft: 'hsl(var(--success-soft))',
+        },
+        warning: {
+          DEFAULT: 'hsl(var(--warning))',
+          soft: 'hsl(var(--warning-soft))',
+        },
+        navy: {
+          DEFAULT: 'hsl(var(--navy))',
+          foreground: 'hsl(var(--navy-foreground))',
+          muted: 'hsl(var(--navy-muted))',
+          border: 'hsl(var(--navy-border))',
         },
         ring: 'hsl(var(--ring))',
         chart: {

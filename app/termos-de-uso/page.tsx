@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 
 export default function TermosDeUsoPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <h1 className="mb-8 text-2xl font-bold tracking-tight sm:text-3xl">
+    <main id="conteudo" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+      <h1 className="title-display mb-8 text-3xl sm:text-4xl">
         Termos de Uso
       </h1>
 
@@ -27,9 +27,9 @@ export default function TermosDeUsoPage() {
         Última atualização: julho de 2025
       </p>
 
-      <div className="space-y-8 text-sm leading-relaxed text-muted-foreground">
+      <div className="space-y-8 text-lg leading-relaxed text-muted-foreground">
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             1. Aceite dos Termos
           </h2>
           <p>
@@ -40,7 +40,7 @@ export default function TermosDeUsoPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             2. Descrição da Plataforma
           </h2>
           <p>
@@ -72,7 +72,7 @@ export default function TermosDeUsoPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             3. Cadastro e Conta
           </h2>
           <p>
@@ -84,7 +84,7 @@ export default function TermosDeUsoPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             4. Mentorias
           </h2>
           <p>
@@ -96,7 +96,7 @@ export default function TermosDeUsoPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             5. Ferramentas de IA
           </h2>
           <p>
@@ -109,7 +109,7 @@ export default function TermosDeUsoPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             6. Vagas de Emprego
           </h2>
           <p>
@@ -122,7 +122,7 @@ export default function TermosDeUsoPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             7. Conteúdos e Propriedade Intelectual
           </h2>
           <p>
@@ -135,7 +135,7 @@ export default function TermosDeUsoPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             8. Conduta do Usuário
           </h2>
           <p>Ao utilizar a plataforma, você se compromete a:</p>
@@ -156,7 +156,7 @@ export default function TermosDeUsoPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             9. Limitação de Responsabilidade
           </h2>
           <p>
@@ -169,7 +169,7 @@ export default function TermosDeUsoPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             10. Alterações nos Termos
           </h2>
           <p>
@@ -180,7 +180,7 @@ export default function TermosDeUsoPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             11. Contato
           </h2>
           <p>
@@ -189,7 +189,7 @@ export default function TermosDeUsoPage() {
           <ul className="mt-2 list-inside list-disc space-y-1">
             <li>
               <strong className="text-foreground">E-mail:</strong>{" "}
-              contato@mentoriastech.com.br
+              mentoriastech.contato@gmail.com
             </li>
             <li>
               <strong className="text-foreground">LinkedIn:</strong>{" "}
@@ -197,7 +197,7 @@ export default function TermosDeUsoPage() {
                 href="https://www.linkedin.com/company/mentoriastech"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary underline underline-offset-2 hover:text-primary/80"
+                className="font-bold text-primary underline decoration-2 underline-offset-4"
               >
                 /company/mentoriastech
               </a>
@@ -206,7 +206,7 @@ export default function TermosDeUsoPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="title-display mb-3 text-2xl">
             12. Foro
           </h2>
           <p>
@@ -220,7 +220,7 @@ export default function TermosDeUsoPage() {
       <div className="mt-12 border-t border-border pt-6">
         <Link
           href="/"
-          className="text-sm text-primary hover:underline underline-offset-2"
+          className="font-bold text-primary underline decoration-2 underline-offset-4"
         >
           Voltar para a página inicial
         </Link>

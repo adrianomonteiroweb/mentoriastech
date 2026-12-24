@@ -89,7 +89,7 @@ export function TurmaManager({
         href="/formacao/instrutor"
         className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />
+        <ArrowLeft className="h-4 w-4" />
         Todas as turmas
       </Link>
 
@@ -153,7 +153,7 @@ function TurmaHeader({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5">
+    <div className="rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -325,7 +325,7 @@ function MembrosSection({
         )}
 
         {cheio ? (
-          <p className="text-xs text-amber-500">
+          <p className="text-xs text-warning">
             Limite de 5 alunos atingido.
           </p>
         ) : (
@@ -338,7 +338,7 @@ function MembrosSection({
                 onChange={(e) => onSearchChange(e.target.value)}
               />
               {(results.length > 0 || searching) && (
-                <div className="absolute left-0 right-0 top-full z-10 mt-1 max-h-48 overflow-y-auto rounded-lg border border-border bg-card shadow-lg">
+                <div className="absolute left-0 right-0 top-full z-10 mt-1 max-h-48 overflow-y-auto rounded-2xl border border-border bg-card shadow-lg">
                   {searching && (
                     <p className="px-3 py-2 text-xs text-muted-foreground">
                       Buscando...
@@ -351,14 +351,14 @@ function MembrosSection({
                       onClick={() => selectResult(r)}
                       className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-secondary"
                     >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
                         {(r.fullName || r.email)[0]?.toUpperCase() || "?"}
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm">
                           {r.fullName || r.email}
                         </p>
-                        <p className="truncate text-[11px] text-muted-foreground">
+                        <p className="truncate text-xs text-muted-foreground">
                           {r.email}
                         </p>
                       </div>

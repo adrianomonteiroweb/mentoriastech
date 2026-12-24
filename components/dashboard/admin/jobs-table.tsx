@@ -293,12 +293,12 @@ export function JobsTable({
           toggleFavoriteCompany(company)
         }}
         onKeyDown={(e) => e.stopPropagation()}
-        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-muted ${isFavorite ? "text-yellow-500" : "text-muted-foreground"}`}
+        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-muted ${isFavorite ? "text-warning" : "text-muted-foreground"}`}
         title={isFavorite ? `Remover ${company} dos favoritos` : `Favoritar ${company}`}
         aria-label={isFavorite ? `Remover ${company} dos favoritos` : `Favoritar ${company}`}
         aria-pressed={isFavorite}
       >
-        <Star className={`h-3.5 w-3.5 ${isFavorite ? "fill-current" : ""}`} />
+        <Star className={`h-4 w-4 ${isFavorite ? "fill-current" : ""}`} />
       </button>
     )
   }
@@ -532,7 +532,7 @@ export function JobsTable({
               aria-pressed={onlyFavorites}
             >
               <Star
-                className={`mr-1 h-3 w-3 ${onlyFavorites ? "fill-current" : ""}`}
+                className={`mr-1 h-4 w-4 ${onlyFavorites ? "fill-current" : ""}`}
               />
               Apenas favoritas ({favoriteCompanies.size})
             </Button>
@@ -541,21 +541,21 @@ export function JobsTable({
             <Button
               size="sm"
               variant="outline"
-              className="h-8 text-xs border-green-500/40 text-green-600 hover:bg-green-500/10 dark:text-green-400"
+              className="h-8 text-xs border-success/60 text-success hover:bg-success-soft"
               disabled={pendingSelectedCount === 0}
               onClick={() => setBulkApproveSelectedOpen(true)}
             >
-              <CheckCircle2 className="mr-1 h-3 w-3" />
+              <CheckCircle2 className="mr-1 h-4 w-4" />
               Aprovar selecionadas{pendingSelectedCount > 0 ? ` (${pendingSelectedCount})` : ""}
             </Button>
             <Button
               size="sm"
               variant="outline"
-              className="h-8 text-xs border-green-500/40 text-green-600 hover:bg-green-500/10 dark:text-green-400"
+              className="h-8 text-xs border-success/60 text-success hover:bg-success-soft"
               disabled={pendingFavoriteCount === 0}
               onClick={() => setBulkApproveFavoritesOpen(true)}
             >
-              <Star className="mr-1 h-3 w-3" />
+              <Star className="mr-1 h-4 w-4" />
               Aprovar favoritas{pendingFavoriteCount > 0 ? ` (${pendingFavoriteCount})` : ""}
             </Button>
             <Button
@@ -565,7 +565,7 @@ export function JobsTable({
               disabled={selectedIds.size === 0}
               onClick={() => setBulkDeleteSelectedOpen(true)}
             >
-              <Trash2 className="mr-1 h-3 w-3" />
+              <Trash2 className="mr-1 h-4 w-4" />
               Excluir selecionadas{selectedIds.size > 0 ? ` (${selectedIds.size})` : ""}
             </Button>
             <Button
@@ -575,7 +575,7 @@ export function JobsTable({
               disabled={statusFilter === "all" || bulkDeletableCount === 0}
               onClick={() => setBulkDeleteOpen(true)}
             >
-              <Trash2 className="mr-1 h-3 w-3" />
+              <Trash2 className="mr-1 h-4 w-4" />
               Excluir todos por status{statusFilter !== "all" ? ` (${bulkDeletableCount})` : ""}
             </Button>
           </div>
@@ -649,32 +649,32 @@ export function JobsTable({
                 </div>
                 <Badge
                   variant={job.status === "approved" ? "default" : "outline"}
-                  className="shrink-0 text-[10px]"
+                  className="shrink-0 text-xs"
                 >
                   {getJobStatusLabel(job.status)}
                 </Badge>
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs">
                   {JOB_SOURCE_LABELS[getJobSource(job.application_url)]}
                 </Badge>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs">
                   {job.is_international ? "Internacional" : "Brasil"}
                 </Badge>
-                <Badge variant="outline" className="text-[10px] capitalize">
+                <Badge variant="outline" className="text-xs capitalize">
                   {job.job_type}
                 </Badge>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs">
                   {getJobLevelLabel(job.level)}
                 </Badge>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs">
                   {job.category ? getJobCategoryLabel(job.category) : "Sem categoria"}
                 </Badge>
               </div>
               <div className="mt-3 flex flex-wrap gap-3 text-xs text-muted-foreground">
                 {metricItems(job).map(({ label, value, icon: Icon }) => (
                   <span key={label} className="inline-flex items-center gap-1">
-                    <Icon className="h-3 w-3" />
+                    <Icon className="h-4 w-4" />
                     {value}
                   </span>
                 ))}
@@ -760,7 +760,7 @@ export function JobsTable({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                     >
-                      <ExternalLink className="h-3 w-3" />
+                      <ExternalLink className="h-4 w-4" />
                       Abrir
                     </a>
                   ) : (
@@ -793,26 +793,26 @@ export function JobsTable({
                 <TableCell className="hidden 2xl:table-cell text-xs">{job.profiles?.full_name || "—"}</TableCell>
                 <TableCell className="hidden 2xl:table-cell">
                   <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <Eye className="h-3 w-3" />
+                    <Eye className="h-4 w-4" />
                     {job.view_count ?? 0}
                   </span>
                 </TableCell>
                 <TableCell className="hidden 2xl:table-cell">
                   <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <MousePointerClick className="h-3 w-3" />
+                    <MousePointerClick className="h-4 w-4" />
                     {job.click_count ?? 0}
                   </span>
                 </TableCell>
                 <TableCell className="hidden 2xl:table-cell">
                   <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <Share2 className="h-3 w-3" />
+                    <Share2 className="h-4 w-4" />
                     {job.share_count ?? 0}
                   </span>
                 </TableCell>
                 {adminMode && (
                   <TableCell className="hidden 2xl:table-cell">
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      <Heart className="h-3 w-3" />
+                      <Heart className="h-4 w-4" />
                       {job.action_counts?.liked ?? 0}
                     </span>
                   </TableCell>
@@ -828,19 +828,19 @@ export function JobsTable({
                     {adminMode && job.action_counts && (job.action_counts.link_issue > 0 || job.action_counts.closed > 0) && (
                       <div className="flex gap-1">
                         {job.action_counts.link_issue > 0 && (
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-yellow-500/10 px-1.5 py-0.5 text-[10px] font-medium text-yellow-500" title="Link com problemas">
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning" title="Link com problemas">
                             <AlertTriangle className="h-2.5 w-2.5" /> {job.action_counts.link_issue}
                           </span>
                         )}
                         {job.action_counts.closed > 0 && (
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-red-500/10 px-1.5 py-0.5 text-[10px] font-medium text-red-500" title="Não aceita mais candidaturas">
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-destructive/10 px-1.5 py-0.5 text-xs font-medium text-destructive" title="Não aceita mais candidaturas">
                             <XCircle className="h-2.5 w-2.5" /> {job.action_counts.closed}
                           </span>
                         )}
                       </div>
                     )}
                     {adminMode && job.action_counts && job.action_counts.applied > 0 && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground">
+                      <span className="inline-flex items-center gap-0.5 text-xs text-muted-foreground">
                         <CheckCircle2 className="h-2.5 w-2.5" /> {job.action_counts.applied} candidatura{job.action_counts.applied > 1 ? "s" : ""}
                       </span>
                     )}
@@ -858,7 +858,7 @@ export function JobsTable({
                           asChild
                         >
                           <a href={job.application_url} target="_blank" rel="noopener noreferrer">
-                            <ExternalLink className="h-3 w-3 xl:mr-1" />
+                            <ExternalLink className="h-4 w-4 xl:mr-1" />
                             <span className="hidden xl:inline">Link</span>
                           </a>
                         </Button>
@@ -870,19 +870,19 @@ export function JobsTable({
                         title="Detalhes"
                         onClick={() => setSelectedJob(job)}
                       >
-                        <Info className="h-3 w-3 xl:mr-1" />
+                        <Info className="h-4 w-4 xl:mr-1" />
                         <span className="hidden xl:inline">Detalhes</span>
                       </Button>
                       {adminMode && job.status === "pending" && (
                         <>
                         <Button size="sm" variant="outline" className="text-xs h-7" title="Aprovar"
                           onClick={() => updateStatus(job.id, "approved")}>
-                          <CheckCircle2 className="h-3 w-3 xl:mr-1" />
+                          <CheckCircle2 className="h-4 w-4 xl:mr-1" />
                           <span className="hidden xl:inline">Aprovar</span>
                         </Button>
                         <Button size="sm" variant="ghost" className="text-xs h-7 text-destructive" title="Rejeitar"
                           onClick={() => updateStatus(job.id, "rejected")}>
-                          <XCircle className="h-3 w-3 xl:mr-1" />
+                          <XCircle className="h-4 w-4 xl:mr-1" />
                           <span className="hidden xl:inline">Rejeitar</span>
                         </Button>
                         </>
@@ -894,7 +894,7 @@ export function JobsTable({
                         title="Editar"
                         onClick={() => openEdit(job)}
                       >
-                        <Pencil className="h-3 w-3 xl:mr-1" />
+                        <Pencil className="h-4 w-4 xl:mr-1" />
                         <span className="hidden xl:inline">Editar</span>
                       </Button>
                       <Button
@@ -904,7 +904,7 @@ export function JobsTable({
                         title="Remover"
                         onClick={() => deleteJob(job.id)}
                       >
-                        <Trash2 className="h-3 w-3 xl:mr-1" />
+                        <Trash2 className="h-4 w-4 xl:mr-1" />
                         <span className="hidden xl:inline">Remover</span>
                       </Button>
                     </div>
@@ -962,7 +962,7 @@ export function JobsTable({
                   {metricItems(selectedJob).map(({ label, value, icon: Icon }) => (
                     <div key={label} className="rounded-md border p-2">
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Icon className="h-3 w-3" />
+                        <Icon className="h-4 w-4" />
                         {label}
                       </span>
                       <p className="text-sm font-semibold">{value}</p>
@@ -978,20 +978,20 @@ export function JobsTable({
                 {adminMode && selectedJob.action_counts && (
                   <div className="flex flex-wrap gap-2">
                     {selectedJob.action_counts.link_issue > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-yellow-500/10 px-2 py-1 text-xs font-medium text-yellow-500">
-                        <AlertTriangle className="h-3 w-3" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-1 text-xs font-medium text-warning">
+                        <AlertTriangle className="h-4 w-4" />
                         {selectedJob.action_counts.link_issue} link
                       </span>
                     )}
                     {selectedJob.action_counts.closed > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-2 py-1 text-xs font-medium text-red-500">
-                        <XCircle className="h-3 w-3" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-1 text-xs font-medium text-destructive">
+                        <XCircle className="h-4 w-4" />
                         {selectedJob.action_counts.closed} encerrada
                       </span>
                     )}
                     {selectedJob.action_counts.applied > 0 && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
-                        <CheckCircle2 className="h-3 w-3" />
+                        <CheckCircle2 className="h-4 w-4" />
                         {selectedJob.action_counts.applied} candidatura{selectedJob.action_counts.applied > 1 ? "s" : ""}
                       </span>
                     )}

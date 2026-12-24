@@ -94,7 +94,7 @@ export function Timeline({ opportunityId }: Props) {
                 ? "border-primary bg-primary/10"
                 : "border-border bg-card"
             }`}>
-              <Icon className={`h-3 w-3 ${isMentor ? "text-primary" : "text-muted-foreground"}`} />
+              <Icon className={`h-4 w-4 ${isMentor ? "text-primary" : "text-muted-foreground"}`} />
             </div>
 
             {/* Content */}
@@ -103,14 +103,14 @@ export function Timeline({ opportunityId }: Props) {
                 <span className={`text-xs font-medium ${isMentor ? "text-primary" : "text-foreground"}`}>
                   {event.title || EVENT_TYPE_LABELS[event.event_type] || event.event_type}
                 </span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {formatDate(event.occurred_at)} {formatTime(event.occurred_at)}
                 </span>
               </div>
 
               {/* Stage change details */}
               {event.event_type === "stage_change" && event.from_status && event.to_status && (
-                <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
                   <span>{STAGE_MAP[event.from_status as keyof typeof STAGE_MAP]?.label || event.from_status}</span>
                   <ArrowRight className="h-2.5 w-2.5" />
                   <span>{STAGE_MAP[event.to_status as keyof typeof STAGE_MAP]?.label || event.to_status}</span>
@@ -130,7 +130,7 @@ export function Timeline({ opportunityId }: Props) {
 
               {/* Mentor name */}
               {isMentor && event.author_name && (
-                <span className="text-[10px] text-primary mt-0.5">
+                <span className="text-xs text-primary mt-0.5">
                   — {event.author_name}
                 </span>
               )}

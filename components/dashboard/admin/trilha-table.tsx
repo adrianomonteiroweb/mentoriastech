@@ -81,7 +81,7 @@ export function TrilhaTable({ refreshKey }: { refreshKey: number }) {
                   <div className="flex items-center gap-2">
                     <span className="font-medium">{track.title}</span>
                     {track.supports_english && (
-                      <Globe className="h-3.5 w-3.5 text-primary" />
+                      <Globe className="h-4 w-4 text-primary" />
                     )}
                   </div>
                 </TableCell>

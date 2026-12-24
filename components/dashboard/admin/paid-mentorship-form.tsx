@@ -248,7 +248,7 @@ export function PaidMentorshipForm({ mentorship, onSuccess }: PaidMentorshipForm
           </span>
           <div>
             <p className="text-sm font-semibold text-foreground">Imagem opcional da mentoria</p>
-            <p className="mt-1 text-sm leading-relaxed text-foreground/75">
+            <p className="mt-1 text-sm leading-relaxed text-foreground">
               PNG, JPG ou WebP de ate 5MB.
             </p>
           </div>
@@ -306,7 +306,7 @@ export function PaidMentorshipForm({ mentorship, onSuccess }: PaidMentorshipForm
         {loading ? "Salvando..." : isEditing ? "Salvar alteracoes" : "Criar mentoria"}
       </Button>
 
-      <p className="flex items-start gap-2 text-sm leading-relaxed text-foreground/75">
+      <p className="flex items-start gap-2 text-sm leading-relaxed text-foreground">
         <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
         O QR Code e o Pix copia e cola sao gerados pela Stripe quando o mentorado solicita a mentoria.
       </p>

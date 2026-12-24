@@ -45,7 +45,9 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { SiteLogo } from "@/components/site-logo"
 import { getAdminNav, type AdminNavIcon } from "@/lib/admin-access"
+import { JOBSTECH_URL } from "@/lib/products"
 import type { UserRole } from "@/lib/types/database"
 import { useRouter } from "next/navigation"
 
@@ -96,13 +98,13 @@ const NAV_ITEMS: Record<UserRole, NavItem[]> = {
     { label: "Perfil", href: "/mentee/profile", icon: User },
     { label: "Agendamentos", href: "/mentee/bookings", icon: BookOpen },
     { label: "Nova Mentoria", href: "/mentee/bookings/new", icon: PlusCircle },
-    { label: "Radar de vagas", href: "/jobs/insights", icon: TrendingUp },
+    { label: "Radar de vagas", href: `${JOBSTECH_URL}/radar`, icon: TrendingUp },
   ],
   hr: [
     { label: "Visao Geral", href: "/hr", icon: Home },
     { label: "Vagas", href: "/hr/jobs", icon: Briefcase },
     { label: "Nova Vaga", href: "/hr/jobs/new", icon: PlusCircle },
-    { label: "Radar de vagas", href: "/jobs/insights", icon: TrendingUp },
+    { label: "Radar de vagas", href: `${JOBSTECH_URL}/radar`, icon: TrendingUp },
     { label: "Mentorados", href: "/hr/mentees", icon: Users },
   ],
 }
@@ -150,11 +152,8 @@ export function SidebarNav({ role, userName, avatarUrl, isActualAdmin, adminView
     <Sidebar>
       <SidebarHeader className="border-b border-border px-4 py-3">
         <Link href="/" className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold">
-            &lt;/&gt;
-          </div>
           <div className="flex flex-col">
-            <span className="text-sm font-semibold">MentoriasTech</span>
+            <SiteLogo className="text-lg" />
             <span className="text-xs text-muted-foreground capitalize">{role}</span>
           </div>
         </Link>
@@ -193,7 +192,7 @@ export function SidebarNav({ role, userName, avatarUrl, isActualAdmin, adminView
             className="mb-2 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
             title={adminViewEnabled ? "Desativar visão admin" : "Ativar visão admin"}
           >
-            {adminViewEnabled ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            {adminViewEnabled ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             <span>{adminViewEnabled ? "Desativar visão admin" : "Ativar visão admin"}</span>
           </button>
         )}

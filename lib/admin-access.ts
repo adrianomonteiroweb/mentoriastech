@@ -1,3 +1,4 @@
+import { JOBSTECH_URL } from "@/lib/products"
 import type { UserRole } from "@/lib/types/database"
 
 /**
@@ -68,7 +69,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { label: "Trilhas", href: "/admin/trilhas", icon: "route", roles: ADMIN },
   { label: "Inscrições Trilhas", href: "/admin/trilha-enrollments", icon: "enrollments", roles: ADMIN },
   { label: "Vagas", href: "/admin/jobs", icon: "jobs", roles: ADMIN },
-  { label: "Radar de vagas", href: "/jobs/insights", icon: "radar", roles: ADMIN },
+  { label: "Radar de vagas", href: `${JOBSTECH_URL}/radar`, icon: "radar", roles: ADMIN },
   { label: "Receber Vagas", href: "/admin/job-alerts", icon: "bell", roles: ADMIN },
   { label: "Sprints", href: "/admin/sprints", icon: "sprints", roles: BOTH },
   { label: "Dicas", href: "/admin/tips", icon: "tips", roles: ADMIN },

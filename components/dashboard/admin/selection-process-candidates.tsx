@@ -113,17 +113,17 @@ export function SelectionProcessCandidates({ processId, candidates, onChange }: 
                     <div className="flex flex-col gap-1">
                       {profile?.resume_url && (
                         <a href={profile.resume_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                          <FileText className="h-3 w-3" /> Curriculo
+                          <FileText className="h-4 w-4" /> Curriculo
                         </a>
                       )}
                       {profile?.linkedin_url && (
                         <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                          <Linkedin className="h-3 w-3" /> LinkedIn
+                          <Linkedin className="h-4 w-4" /> LinkedIn
                         </a>
                       )}
                       {profile?.portfolio_url && (
                         <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                          <ExternalLink className="h-3 w-3" /> Portfolio
+                          <ExternalLink className="h-4 w-4" /> Portfolio
                         </a>
                       )}
                       {!profile?.resume_url && !profile?.linkedin_url && !profile?.portfolio_url && (
@@ -139,7 +139,7 @@ export function SelectionProcessCandidates({ processId, candidates, onChange }: 
                       onClick={() => setHistoryMentee(profile || null)}
                       disabled={!profile}
                     >
-                      <CheckCircle2 className="h-3 w-3 mr-1" />
+                      <CheckCircle2 className="h-4 w-4 mr-1" />
                       {candidate.booking_count ?? 0} sessoes
                     </Button>
                   </TableCell>
@@ -151,7 +151,7 @@ export function SelectionProcessCandidates({ processId, candidates, onChange }: 
                       onClick={() => removeCandidate(candidate.id)}
                       disabled={savingId === candidate.id}
                     >
-                      {savingId === candidate.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
+                      {savingId === candidate.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                     </Button>
                   </TableCell>
                 </TableRow>

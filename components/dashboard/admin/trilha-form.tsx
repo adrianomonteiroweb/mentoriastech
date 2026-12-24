@@ -183,7 +183,7 @@ export function TrilhaForm({ track, onSuccess }: TrilhaFormProps) {
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
+          className="rounded-xl border-2 border-input bg-card px-3 py-2 text-sm"
           placeholder="Ex.: Recolocação Internacional"
         />
       </div>
@@ -194,7 +194,7 @@ export function TrilhaForm({ track, onSuccess }: TrilhaFormProps) {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={2}
-          className="rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
+          className="rounded-xl border-2 border-input bg-card px-3 py-2 text-sm"
         />
       </div>
 
@@ -212,7 +212,7 @@ export function TrilhaForm({ track, onSuccess }: TrilhaFormProps) {
           type="file"
           accept="image/png,image/jpeg,image/webp"
           onChange={handleFileChange}
-          className="rounded-md border border-border bg-background px-3 py-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-secondary file:px-3 file:py-1 file:text-sm focus:border-primary focus:outline-none"
+          className="rounded-xl border-2 border-input bg-card px-3 py-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-secondary file:px-3 file:py-1 file:text-sm"
         />
         <p className="text-xs text-muted-foreground">PNG, JPG ou WEBP (até 5MB).</p>
       </div>
@@ -235,7 +235,7 @@ export function TrilhaForm({ track, onSuccess }: TrilhaFormProps) {
           <select
             value={englishMentorshipId}
             onChange={(e) => setEnglishMentorshipId(e.target.value)}
-            className="rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none"
+            className="rounded-xl border-2 border-input bg-card px-3 py-2 text-sm"
           >
             <option value="">Nenhuma</option>
             {mentorships.map((m) => (

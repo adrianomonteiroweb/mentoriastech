@@ -11,10 +11,24 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 ### Landing Page
 
 - **Status**: Implementado
-- Ordem: hero, temas, agendamento (`#booking`), mentores, FAQ, mais na plataforma
+- Ordem: hero, temas, agendamento (`#booking`), mentores, produtos (`#produtos`), FAQ
 - Temas (`#temas`): so aparecem os ativos, com frente definida e marcados por ao menos um mentor. Cada card abre o wizard no tema (`/?tema=<slug ou id>#booking`); cada mentor, filtrado por ele (`/?mentor=<id>#booking`)
 - FAQ com dados estruturados `FAQPage`
-- Mascote Elo-26: componente `components/elo-mascot.tsx`, imagens em `public/images/elo/` geradas por `scripts/build-elo-mascot.cjs`
+- Mascote Elo-27: componente `components/elo-mascot.tsx`, imagens em `public/images/elo/` geradas por `scripts/build-elo-mascot.cjs`
+
+### Acessibilidade e Leitura
+
+- **Status**: Implementado (`components/reading-prefs.tsx`, `lib/prefs-script.ts`)
+- Botao Aa em todos os cabecalhos: texto ate 200%, temas claro, escuro e alto contraste, espacamento confortavel e modo foco. Fica salvo no aparelho (`mt-reading-prefs`)
+- Sem escolha, segue o aparelho, inclusive a preferencia por mais contraste. A escolha do seletor antigo (`mentoriastech-theme`) e respeitada
+- Pagina `/acessibilidade` explica os recursos
+
+### Produtos: JobsTech e ArtigosTech
+
+- **Status**: Implementado (`lib/products.ts`)
+- Apresentados na home, no cabecalho, no rodape e no Sobre
+- `/jobs`, `/jobs/[id]`, `/jobs/insights`, `/content` e `/content/[id]` redirecionam para os novos sites
+- Encerrados com as paginas: indicar vaga, sugerir conteudo, avaliar empresa, cruzar curriculo com vagas e a exibicao de anuncios
 
 ### Agendamento de Mentoria Gratuita
 
@@ -144,19 +158,16 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 ### Biblioteca de Conteudos
 
 - **Status**: Implementado
-- Pagina publica `/content` com filtro por categoria
-- Detalhe do conteudo: download PDF, embed YouTube, artigo renderizado
+- Leitura publica na ArtigosTech; aqui ficam o cadastro e as APIs
 - Upload de PDFs pelo admin (Vercel Blob, max 5MB)
 - Categorias gerenciaveis pelo admin
 
 ### curadoria de Vagas
 
 - **Status**: Implementado
-- Pagina publica `/jobs` com vagas aprovadas
-- Botao "Candidatar-se" abre link direto (LinkedIn/site da empresa)
+- Vagas aprovadas aparecem na JobsTech; aqui ficam o cadastro, a aprovacao e as APIs
 - Mentorados podem postar vagas (pendente aprovacao)
 - HR/admin: vagas auto-aprovadas
-- Cards com empresa, localizacao, tipo (remoto/hibrido/presencial), salario
 
 ### `GET /api/public/bookings` (agendamentos nao concluidos)
 

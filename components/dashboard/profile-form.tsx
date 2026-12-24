@@ -187,9 +187,9 @@ export function ProfileForm() {
                 onClick={handleExtractMarkdown}
               >
                 {extracting ? (
-                  <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                  <Loader2 className="h-4 w-4 animate-spin mr-1" />
                 ) : (
-                  <FileText className="h-3 w-3 mr-1" />
+                  <FileText className="h-4 w-4 mr-1" />
                 )}
                 {extracting ? "Extraindo..." : "Extrair dados do PDF"}
               </Button>
@@ -204,7 +204,7 @@ export function ProfileForm() {
       </div>
 
       {message && (
-        <p className="flex items-center gap-1 text-sm text-green-500">
+        <p className="flex items-center gap-1 text-sm text-success">
           <CheckCircle2 className="h-4 w-4" /> {message}
         </p>
       )}

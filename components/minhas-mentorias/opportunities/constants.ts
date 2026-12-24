@@ -12,13 +12,13 @@ export interface StageDefinition {
 }
 
 export const STAGES: StageDefinition[] = [
-  { key: "evaluating", label: "Avaliar", shortLabel: "Avaliar", color: "text-blue-400", bgColor: "bg-blue-500/10", borderColor: "border-blue-500/40" },
-  { key: "preparing_application", label: "Preparar candidatura", shortLabel: "Preparar", color: "text-amber-400", bgColor: "bg-amber-500/10", borderColor: "border-amber-500/40" },
-  { key: "resume_sent", label: "Curriculo enviado", shortLabel: "Enviado", color: "text-cyan-400", bgColor: "bg-cyan-500/10", borderColor: "border-cyan-500/40" },
-  { key: "in_conversation", label: "Em conversa", shortLabel: "Conversa", color: "text-purple-400", bgColor: "bg-purple-500/10", borderColor: "border-purple-500/40" },
-  { key: "interviews", label: "Entrevistas", shortLabel: "Entrevista", color: "text-orange-400", bgColor: "bg-orange-500/10", borderColor: "border-orange-500/40" },
-  { key: "offer", label: "Proposta", shortLabel: "Proposta", color: "text-green-400", bgColor: "bg-green-500/10", borderColor: "border-green-500/40" },
-  { key: "finalized", label: "Finalizadas", shortLabel: "Finalizada", color: "text-gray-400", bgColor: "bg-gray-500/10", borderColor: "border-gray-500/40" },
+  { key: "evaluating", label: "Avaliar", shortLabel: "Avaliar", color: "text-primary", bgColor: "bg-primary/10", borderColor: "border-primary/60" },
+  { key: "preparing_application", label: "Preparar candidatura", shortLabel: "Preparar", color: "text-warning", bgColor: "bg-warning-soft", borderColor: "border-warning/60" },
+  { key: "resume_sent", label: "Curriculo enviado", shortLabel: "Enviado", color: "text-chart-3", bgColor: "bg-chart-3/10", borderColor: "border-chart-3/60" },
+  { key: "in_conversation", label: "Em conversa", shortLabel: "Conversa", color: "text-chart-4", bgColor: "bg-chart-4/10", borderColor: "border-chart-4/60" },
+  { key: "interviews", label: "Entrevistas", shortLabel: "Entrevista", color: "text-brand", bgColor: "bg-brand-soft", borderColor: "border-brand/60" },
+  { key: "offer", label: "Proposta", shortLabel: "Proposta", color: "text-success", bgColor: "bg-success-soft", borderColor: "border-success/60" },
+  { key: "finalized", label: "Finalizadas", shortLabel: "Finalizada", color: "text-muted-foreground", bgColor: "bg-muted", borderColor: "border-input" },
 ]
 
 export const STAGE_MAP = Object.fromEntries(STAGES.map((s) => [s.key, s])) as Record<OpportunityStatus, StageDefinition>
@@ -103,9 +103,9 @@ export const INTERVIEW_CHECKLISTS: Record<InterviewType, ChecklistItem[]> = {
 // --- Labels de UI ---
 
 export const PRIORITY_CONFIG = {
-  high: { label: "Alta", color: "text-red-400", bgColor: "bg-red-500/10", borderColor: "border-red-500/40" },
-  medium: { label: "Media", color: "text-amber-400", bgColor: "bg-amber-500/10", borderColor: "border-amber-500/40" },
-  low: { label: "Baixa", color: "text-blue-400", bgColor: "bg-blue-500/10", borderColor: "border-blue-500/40" },
+  high: { label: "Alta", color: "text-destructive", bgColor: "bg-destructive/10", borderColor: "border-destructive/60" },
+  medium: { label: "Media", color: "text-warning", bgColor: "bg-warning-soft", borderColor: "border-warning/60" },
+  low: { label: "Baixa", color: "text-primary", bgColor: "bg-primary/10", borderColor: "border-primary/60" },
 } as const
 
 export const WORK_MODEL_LABELS: Record<string, string> = {

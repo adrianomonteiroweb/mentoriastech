@@ -44,12 +44,12 @@ const STATE_PATHS: Record<string, string> = {
 }
 
 function getIntensityColor(count: number, maxCount: number): string {
-  if (count === 0) return "var(--geography-empty, #1e293b)"
+  if (count === 0) return "hsl(var(--muted))"
   const ratio = count / maxCount
-  if (ratio <= 0.25) return "var(--geography-low, #1e3a5f)"
-  if (ratio <= 0.5) return "var(--geography-mid, #1d4ed8)"
-  if (ratio <= 0.75) return "var(--geography-high, #3b82f6)"
-  return "var(--geography-max, #60a5fa)"
+  if (ratio <= 0.25) return "hsl(var(--primary) / 0.3)"
+  if (ratio <= 0.5) return "hsl(var(--primary) / 0.5)"
+  if (ratio <= 0.75) return "hsl(var(--primary) / 0.75)"
+  return "hsl(var(--primary))"
 }
 
 export function BrazilMap({ data }: BrazilMapProps) {
@@ -110,8 +110,7 @@ export function BrazilMap({ data }: BrazilMapProps) {
               y={cy}
               textAnchor="middle"
               dominantBaseline="central"
-              className="fill-white text-[8px] font-medium pointer-events-none select-none"
-              style={{ textShadow: "0 1px 2px rgba(0,0,0,0.5)" }}
+              className="fill-foreground stroke-card stroke-[3px] text-xs font-bold [paint-order:stroke] pointer-events-none select-none"
             >
               {state}
             </text>
@@ -158,11 +157,11 @@ export function BrazilMap({ data }: BrazilMapProps) {
         <span>Menos</span>
         <div className="flex gap-0.5">
           {[
-            "var(--geography-empty, #1e293b)",
-            "var(--geography-low, #1e3a5f)",
-            "var(--geography-mid, #1d4ed8)",
-            "var(--geography-high, #3b82f6)",
-            "var(--geography-max, #60a5fa)",
+            "hsl(var(--muted))",
+            "hsl(var(--primary) / 0.3)",
+            "hsl(var(--primary) / 0.5)",
+            "hsl(var(--primary) / 0.75)",
+            "hsl(var(--primary))",
           ].map((color, i) => (
             <div
               key={i}

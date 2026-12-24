@@ -102,7 +102,7 @@ export function JobAlertForm({ subscription, onSuccess }: Props) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Nome do mentorado"
-            className="min-h-11 rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="min-h-11 rounded-xl border-2 border-input bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -195,7 +195,7 @@ export function JobAlertForm({ subscription, onSuccess }: Props) {
             const n = parseInt(e.target.value, 10)
             if (!Number.isNaN(n)) setDailyLimit(Math.min(50, Math.max(1, n)))
           }}
-          className="min-h-11 w-20 rounded-lg border border-border bg-secondary px-3 py-2 text-center text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          className="min-h-11 w-20 rounded-xl border-2 border-input bg-card px-3 py-2 text-center text-sm text-foreground"
         />
       </div>
 

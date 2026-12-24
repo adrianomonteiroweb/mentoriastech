@@ -40,8 +40,8 @@ export function RotacaoInstrutor({ turmaId, turmaNome, context }: Props) {
 
       {/* Alertas */}
       {alertasNunca.length > 0 && (
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-          <div className="flex items-center gap-2 text-amber-500">
+        <div className="rounded-lg border border-warning/60 bg-warning-soft p-4">
+          <div className="flex items-center gap-2 text-warning">
             <AlertTriangle className="h-4 w-4" />
             <span className="text-sm font-medium">
               Papéis nunca exercidos ({alertasNunca.length})
@@ -59,8 +59,8 @@ export function RotacaoInstrutor({ turmaId, turmaNome, context }: Props) {
       )}
 
       {alertasAbaixo.length > 0 && alertasNunca.length === 0 && (
-        <div className="rounded-lg border border-blue-500/30 bg-blue-500/5 p-4">
-          <div className="flex items-center gap-2 text-blue-500">
+        <div className="rounded-lg border border-primary/60 bg-primary/5 p-4">
+          <div className="flex items-center gap-2 text-primary">
             <AlertTriangle className="h-4 w-4" />
             <span className="text-sm font-medium">
               Papéis abaixo do mínimo ({alertasAbaixo.length})
@@ -78,7 +78,7 @@ export function RotacaoInstrutor({ turmaId, turmaNome, context }: Props) {
       )}
 
       {/* Matriz membros × papéis */}
-      <div className="rounded-lg border border-border bg-card">
+      <div className="rounded-2xl border border-border bg-card">
         <div className="border-b border-border px-4 py-3">
           <h2 className="text-sm font-semibold">Matriz de rotação</h2>
           <p className="text-xs text-muted-foreground">
@@ -100,7 +100,7 @@ export function RotacaoInstrutor({ turmaId, turmaNome, context }: Props) {
                         {p.nomeCurto || p.nome}
                       </span>
                       <br />
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         min {p.minOcorrencias}×
                       </span>
                     </th>
@@ -121,7 +121,7 @@ export function RotacaoInstrutor({ turmaId, turmaNome, context }: Props) {
                   >
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-2">
-                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-[10px] font-medium">
+                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs font-medium">
                           {m.iniciais || "??"}
                         </div>
                         <span>{m.nome || "—"}</span>
@@ -138,13 +138,13 @@ export function RotacaoInstrutor({ turmaId, turmaNome, context }: Props) {
                               className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${
                                 atendido
                                   ? `${colors.bg} ${colors.text}`
-                                  : "bg-amber-500/10 text-amber-500"
+                                  : "bg-warning-soft text-warning"
                               }`}
                             >
                               {count}
                             </span>
                           ) : (
-                            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-red-500/10 text-xs font-bold text-red-400">
+                            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-destructive/10 text-xs font-bold text-destructive">
                               0
                             </span>
                           )}
@@ -154,9 +154,9 @@ export function RotacaoInstrutor({ turmaId, turmaNome, context }: Props) {
                     <td className="px-4 py-2.5 text-center">
                       <div className="flex items-center justify-center gap-1.5">
                         {completo ? (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                          <CheckCircle2 className="h-4 w-4 text-success" />
                         ) : (
-                          <Badge variant="secondary" className="text-[10px]">
+                          <Badge variant="secondary" className="text-xs">
                             {m.total}/{m.totalRequerido}
                           </Badge>
                         )}
@@ -172,7 +172,7 @@ export function RotacaoInstrutor({ turmaId, turmaNome, context }: Props) {
 
       {/* Histórico por encontro */}
       {encontros.length > 0 && atribuicoes.length > 0 && (
-        <div className="rounded-lg border border-border bg-card">
+        <div className="rounded-2xl border border-border bg-card">
           <div className="border-b border-border px-4 py-3">
             <h2 className="text-sm font-semibold">Histórico por encontro</h2>
           </div>
@@ -211,7 +211,7 @@ export function RotacaoInstrutor({ turmaId, turmaNome, context }: Props) {
                         return (
                           <td
                             key={e.id}
-                            className="px-2 py-2 text-center text-[10px] text-muted-foreground/40"
+                            className="px-2 py-2 text-center text-xs text-muted-foreground"
                           >
                             —
                           </td>
@@ -222,7 +222,7 @@ export function RotacaoInstrutor({ turmaId, turmaNome, context }: Props) {
                       return (
                         <td key={e.id} className="px-2 py-2 text-center">
                           <span
-                            className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-medium ${colors.bg} ${colors.text}`}
+                            className={`inline-block rounded px-1.5 py-0.5 text-xs font-medium ${colors.bg} ${colors.text}`}
                           >
                             {papel?.nomeCurto || papel?.nome || "?"}
                           </span>

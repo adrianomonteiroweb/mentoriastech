@@ -76,13 +76,13 @@ export function MenteeResumes(props: MenteeResumesProps) {
             <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{resume.label}</span>
             {isFromBooking(resume) ? (
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="text-xs">
                 Desta mentoria
               </Badge>
             ) : (
               resume.is_default &&
               resumes.length > 1 && (
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs">
                   Padrão
                 </Badge>
               )

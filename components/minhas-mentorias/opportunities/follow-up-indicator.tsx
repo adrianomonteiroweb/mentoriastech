@@ -18,8 +18,8 @@ export function FollowUpIndicator({ dueDate }: Props) {
 
   if (days > 0) {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] text-red-400">
-        <Clock className="h-3 w-3" />
+      <span className="inline-flex items-center gap-1 text-xs text-destructive">
+        <Clock className="h-4 w-4" />
         Ha {days}d
       </span>
     )
@@ -27,16 +27,16 @@ export function FollowUpIndicator({ dueDate }: Props) {
 
   if (days === 0) {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] text-amber-400">
-        <Clock className="h-3 w-3" />
+      <span className="inline-flex items-center gap-1 text-xs text-warning">
+        <Clock className="h-4 w-4" />
         Hoje
       </span>
     )
   }
 
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
-      <Clock className="h-3 w-3" />
+    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+      <Clock className="h-4 w-4" />
       Em {Math.abs(days)}d
     </span>
   )

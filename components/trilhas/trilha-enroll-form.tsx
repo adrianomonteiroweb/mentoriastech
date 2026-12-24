@@ -169,7 +169,7 @@ export function TrilhaEnrollForm({
       {/* Seleção de trilha */}
       {tracks.length > 1 && (
         <div className="flex flex-col gap-2">
-          <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <label className="text-xs font-medium text-muted-foreground">
             Trilha
           </label>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -257,7 +257,7 @@ export function TrilhaEnrollForm({
         <div className="flex flex-col gap-3">
           {/* Primeira vez x recorrente (menos fricção para quem já é mentorado) */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               Você já é mentorado?
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -295,14 +295,14 @@ export function TrilhaEnrollForm({
                 isReturningMentee && "sm:col-span-2",
               )}
             >
-              <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <label className="text-xs font-medium text-muted-foreground">
                 {isReturningMentee ? "E-mail usado antes" : "Email"}
               </label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+                className="rounded-xl border-2 border-input bg-card px-4 py-2.5 text-base"
                 placeholder={
                   isReturningMentee
                     ? "email usado na mentoria anterior"
@@ -314,7 +314,7 @@ export function TrilhaEnrollForm({
             {!isReturningMentee && (
               <>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <label className="text-xs font-medium text-muted-foreground">
                     WhatsApp
                   </label>
                   <PhoneNumberInput
@@ -324,13 +324,13 @@ export function TrilhaEnrollForm({
                   />
                 </div>
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <label className="text-xs font-medium text-muted-foreground">
                     Nome
                   </label>
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+                    className="rounded-xl border-2 border-input bg-card px-4 py-2.5 text-base"
                     placeholder="Seu nome"
                   />
                 </div>
@@ -349,8 +349,8 @@ export function TrilhaEnrollForm({
 
       {/* Slot da Fase 1 */}
       <div className="flex flex-col gap-2">
-        <label className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          <CalendarDays className="h-3.5 w-3.5" />
+        <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <CalendarDays className="h-4 w-4" />
           Horario da Fase 1 (Posicionamento)
         </label>
         {loadingSlots ? (
@@ -410,7 +410,7 @@ export function TrilhaEnrollForm({
           {selectedTrack.phases
             .filter((p) => p.phase_key !== "english" || includeEnglish)
             .map((phase, index) => (
-              <Badge key={phase.id} variant="secondary" className="text-[10px]">
+              <Badge key={phase.id} variant="secondary" className="text-xs">
                 {index + 1}. {phase.title}
               </Badge>
             ))}

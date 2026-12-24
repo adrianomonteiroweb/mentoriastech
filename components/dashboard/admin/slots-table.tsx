@@ -131,7 +131,7 @@ function BlockDateDialog({ slot, onSaved }: { slot: MentoringSlot; onSaved: () =
     <Dialog open={open} onOpenChange={handleOpen}>
       <DialogTrigger asChild>
         <Button size="sm" variant="ghost" title="Bloquear data específica">
-          <CalendarX className="h-3.5 w-3.5 text-orange-500" />
+          <CalendarX className="h-4 w-4 text-brand" />
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
@@ -188,7 +188,7 @@ function BlockDateDialog({ slot, onSaved }: { slot: MentoringSlot; onSaved: () =
                         })}
                       </span>
                       {ex.reason && (
-                        <span className="text-[10px] text-muted-foreground">{ex.reason}</span>
+                        <span className="text-xs text-muted-foreground">{ex.reason}</span>
                       )}
                     </div>
                     <Button
@@ -197,7 +197,7 @@ function BlockDateDialog({ slot, onSaved }: { slot: MentoringSlot; onSaved: () =
                       disabled={deletingDate === ex.blocked_date}
                       onClick={() => handleDelete(ex.blocked_date)}
                     >
-                      <X className="h-3.5 w-3.5 text-destructive" />
+                      <X className="h-4 w-4 text-destructive" />
                     </Button>
                   </div>
                 ))}
@@ -476,12 +476,12 @@ export function SlotsTable() {
                               onCheckedChange={() => toggleActive(slot.id, slot.is_active)}
                             />
                             {slot.is_active ? (
-                              <span className="flex items-center gap-1 text-xs font-medium text-green-500">
-                                <CheckCircle2 className="h-3.5 w-3.5" /> Ativo
+                              <span className="flex items-center gap-1 text-xs font-medium text-success">
+                                <CheckCircle2 className="h-4 w-4" /> Ativo
                               </span>
                             ) : (
                               <span className="flex items-center gap-1 text-xs font-medium text-destructive">
-                                <Ban className="h-3.5 w-3.5" /> Bloqueado
+                                <Ban className="h-4 w-4" /> Bloqueado
                               </span>
                             )}
                           </div>
@@ -508,7 +508,7 @@ export function SlotsTable() {
                         </Tooltip>
                       </TooltipProvider>
                       <Button size="sm" variant="ghost" onClick={() => deleteSlot(slot.id)}>
-                        <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                        <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
                   </TableCell>

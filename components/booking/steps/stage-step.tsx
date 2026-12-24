@@ -53,7 +53,7 @@ export function StageStep({
       </ChoiceGroup>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="booking-goal" className="text-sm font-medium text-foreground">
+        <label htmlFor="booking-goal" className="text-base font-bold text-foreground">
           Em uma frase, o que você quer sair dessa mentoria sabendo ou decidindo?{" "}
           <span className="font-normal text-muted-foreground">(opcional)</span>
         </label>

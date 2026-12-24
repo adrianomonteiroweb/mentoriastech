@@ -92,12 +92,12 @@ function NoteItem({
           {note.tagLabel}
           {note.isPrivate ? (
             <span className="flex items-center gap-1 font-normal text-muted-foreground">
-              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+              <EyeOff className="h-4 w-4" aria-hidden="true" />
               Só você vê
             </span>
           ) : (
             <span title="O mentorado vê" className="text-muted-foreground">
-              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              <Eye className="h-4 w-4" aria-hidden="true" />
               <span className="sr-only">O mentorado vê</span>
             </span>
           )}

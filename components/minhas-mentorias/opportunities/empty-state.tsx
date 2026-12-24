@@ -35,7 +35,7 @@ export function EmptyState({ view, hasFilters }: Props) {
 
   return (
     <div className="flex flex-col items-center gap-4 rounded-lg border border-border bg-secondary/30 p-8 text-center">
-      <Icon className="h-10 w-10 text-muted-foreground/50" />
+      <Icon className="h-10 w-10 text-muted-foreground" />
       <div className="flex flex-col gap-1">
         <p className="text-sm font-medium text-foreground">
           {hasFilters ? "Nenhuma oportunidade com esses filtros" : cfg.title}

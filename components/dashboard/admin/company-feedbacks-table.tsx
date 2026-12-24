@@ -40,9 +40,9 @@ const STATUS_LABELS: Record<CompanyFeedbackStatus, string> = {
 }
 
 const STATUS_COLORS: Record<CompanyFeedbackStatus, string> = {
-  pending: "bg-yellow-500/10 text-yellow-500",
-  reviewed: "bg-blue-500/10 text-blue-500",
-  blocked: "bg-red-500/10 text-red-500",
+  pending: "bg-warning-soft text-warning",
+  reviewed: "bg-primary/10 text-primary",
+  blocked: "bg-destructive/10 text-destructive",
 }
 
 const DATE_FORMATTER = new Intl.DateTimeFormat("pt-BR", {
@@ -115,12 +115,12 @@ export function CompanyFeedbacksTable() {
           <>
             <Button size="sm" variant="outline" className="h-7 text-xs"
               onClick={() => updateStatus(f.id, "reviewed")}>
-              <CheckCircle2 className="h-3 w-3 mr-1" />
+              <CheckCircle2 className="h-4 w-4 mr-1" />
               Analisar
             </Button>
             <Button size="sm" variant="outline" className="h-7 text-xs text-destructive"
               onClick={() => updateStatus(f.id, "blocked")}>
-              <ShieldBan className="h-3 w-3 mr-1" />
+              <ShieldBan className="h-4 w-4 mr-1" />
               Bloquear
             </Button>
           </>
@@ -128,7 +128,7 @@ export function CompanyFeedbacksTable() {
         {f.status === "reviewed" && (
           <Button size="sm" variant="outline" className="h-7 text-xs text-destructive"
             onClick={() => updateStatus(f.id, "blocked")}>
-            <ShieldBan className="h-3 w-3 mr-1" />
+            <ShieldBan className="h-4 w-4 mr-1" />
             Bloquear
           </Button>
         )}
@@ -145,7 +145,7 @@ export function CompanyFeedbacksTable() {
           disabled={deletingCompany === f.company}
           onClick={() => deleteCompanyJobs(f.company)}
         >
-          <Trash2 className="h-3 w-3 mr-1" />
+          <Trash2 className="h-4 w-4 mr-1" />
           {deletingCompany === f.company ? "Excluindo..." : "Excluir vagas"}
         </Button>
       </>
@@ -187,18 +187,18 @@ export function CompanyFeedbacksTable() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-semibold">{f.company}</h3>
-                  <Badge variant="outline" className="mt-1 text-[10px]">
+                  <Badge variant="outline" className="mt-1 text-xs">
                     {CATEGORY_LABELS[f.category]}
                   </Badge>
                 </div>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${STATUS_COLORS[f.status]}`}>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[f.status]}`}>
                   {STATUS_LABELS[f.status]}
                 </span>
               </div>
               {f.comment && (
                 <p className="mt-2 text-xs text-muted-foreground line-clamp-3">{f.comment}</p>
               )}
-              <p className="mt-2 text-[10px] text-muted-foreground">
+              <p className="mt-2 text-xs text-muted-foreground">
                 {f.profileName || f.profileEmail || "Anônimo"} · {DATE_FORMATTER.format(new Date(f.createdAt))}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -260,7 +260,7 @@ export function CompanyFeedbacksTable() {
                   </TableCell>
                   <TableCell>
                     <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[f.status]}`}>
-                      {f.status === "pending" && <Clock className="h-3 w-3" />}
+                      {f.status === "pending" && <Clock className="h-4 w-4" />}
                       {STATUS_LABELS[f.status]}
                     </span>
                   </TableCell>

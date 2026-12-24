@@ -100,7 +100,7 @@ export function SprintRituals({
 
   return (
     <section
-      className="rounded-xl border border-border bg-card p-4"
+      className="rounded-2xl border border-border bg-card p-4"
       aria-label="Rituais da sprint"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -115,10 +115,10 @@ export function SprintRituals({
         </div>
         {streak > 0 && (
           <span
-            className="inline-flex items-center gap-1 rounded-full bg-orange-500/10 px-2 py-0.5 text-xs font-semibold text-orange-600 dark:text-orange-400"
+            className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand"
             aria-label={`${streak} ${streak === 1 ? "dia" : "dias"} de daily`}
           >
-            <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+            <Flame className="h-4 w-4" aria-hidden="true" />
             {streak} {streak === 1 ? "dia" : "dias"} de daily
           </span>
         )}
@@ -140,12 +140,12 @@ export function SprintRituals({
           <li key={ritual.key} className="flex items-center gap-2">
             {ritual.done ? (
               <CheckCircle2
-                className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400"
+                className="h-4 w-4 shrink-0 text-success"
                 aria-hidden="true"
               />
             ) : (
               <Circle
-                className="h-4 w-4 shrink-0 text-muted-foreground/40"
+                className="h-4 w-4 shrink-0 text-muted-foreground"
                 aria-hidden="true"
               />
             )}

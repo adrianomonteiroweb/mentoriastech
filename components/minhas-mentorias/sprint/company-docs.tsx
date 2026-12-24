@@ -33,7 +33,7 @@ const CONTEXT_SECTIONS = [
 export function CompanyDocs({ docs }: { docs: SimSprintHubApi["company_docs"] }) {
   if (!docs) {
     return (
-      <p className="rounded-xl border border-border bg-card p-6 text-center text-base text-muted-foreground">
+      <p className="rounded-2xl border border-border bg-card p-6 text-center text-base text-muted-foreground">
         A empresa desta sprint não está mais disponível.
       </p>
     )
@@ -43,12 +43,12 @@ export function CompanyDocs({ docs }: { docs: SimSprintHubApi["company_docs"] })
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
+      <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <Building2 className="h-5 w-5" aria-hidden="true" />
         </div>
         <div>
-          <h2 className="text-base font-semibold text-foreground">{docs.name}</h2>
+          <h2 className="title-display text-2xl">{docs.name}</h2>
           <Badge variant="outline" className="mt-0.5">
             {ARCHETYPE_LABELS[docs.archetype]}
           </Badge>
@@ -56,7 +56,7 @@ export function CompanyDocs({ docs }: { docs: SimSprintHubApi["company_docs"] })
       </div>
 
       {sections.length > 0 && (
-        <Accordion type="single" collapsible className="rounded-xl border border-border bg-card px-4">
+        <Accordion type="single" collapsible className="rounded-2xl border border-border bg-card px-4">
           {sections.map((section) => (
             <AccordionItem key={section.key} value={section.key}>
               <AccordionTrigger className="text-base font-semibold min-h-[48px]">
@@ -70,8 +70,8 @@ export function CompanyDocs({ docs }: { docs: SimSprintHubApi["company_docs"] })
         </Accordion>
       )}
 
-      <section aria-label="Documentos da equipe" className="rounded-xl border border-border bg-card p-4">
-        <h2 className="text-base font-semibold text-foreground mb-3">
+      <section aria-label="Documentos da equipe" className="rounded-2xl border border-border bg-card p-4">
+        <h2 className="title-display text-2xl mb-3">
           Documentos da equipe
         </h2>
         <Tabs defaultValue="po">

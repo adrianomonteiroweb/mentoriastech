@@ -83,8 +83,8 @@ export function PaidMentorshipsTable({ refreshKey = 0 }: PaidMentorshipsTablePro
   function getConversionClass(item: PaidMentorship) {
     const conversion = getConversion(item)
     if (conversion == null) return "text-muted-foreground"
-    if (conversion >= 5) return "text-green-500"
-    if (conversion >= 2) return "text-yellow-500"
+    if (conversion >= 5) return "text-success"
+    if (conversion >= 2) return "text-warning"
     return "text-muted-foreground"
   }
 
@@ -137,19 +137,19 @@ export function PaidMentorshipsTable({ refreshKey = 0 }: PaidMentorshipsTablePro
                   <TableCell className="hidden md:table-cell text-xs text-muted-foreground">{item.sort_order}</TableCell>
                   <TableCell className="hidden sm:table-cell">
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      <Eye className="h-3 w-3" />
+                      <Eye className="h-4 w-4" />
                       {item.view_count}
                     </span>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      <MousePointerClick className="h-3 w-3" />
+                      <MousePointerClick className="h-4 w-4" />
                       {item.click_count}
                     </span>
                   </TableCell>
                   <TableCell className="hidden lg:table-cell">
                     <span className={`inline-flex items-center gap-1 text-xs font-medium ${getConversionClass(item)}`}>
-                      <Percent className="h-3 w-3" />
+                      <Percent className="h-4 w-4" />
                       {item.view_count > 0
                         ? ((item.click_count / item.view_count) * 100).toFixed(1) + "%"
                         : "—"}
@@ -161,19 +161,19 @@ export function PaidMentorshipsTable({ refreshKey = 0 }: PaidMentorshipsTablePro
                       className="flex items-center gap-1 text-xs"
                     >
                       {item.is_active ? (
-                        <><Eye className="h-3 w-3 text-green-500" /> <span className="text-green-500">Ativa</span></>
+                        <><Eye className="h-4 w-4 text-success" /> <span className="text-success">Ativa</span></>
                       ) : (
-                        <><EyeOff className="h-3 w-3 text-muted-foreground" /> <span className="text-muted-foreground">Inativa</span></>
+                        <><EyeOff className="h-4 w-4 text-muted-foreground" /> <span className="text-muted-foreground">Inativa</span></>
                       )}
                     </button>
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-1">
                       <Button size="sm" variant="ghost" onClick={() => setEditing(item)}>
-                        <Pencil className="h-3.5 w-3.5" />
+                        <Pencil className="h-4 w-4" />
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => deleteItem(item.id)}>
-                        <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                        <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
                   </TableCell>

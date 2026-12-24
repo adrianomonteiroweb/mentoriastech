@@ -30,7 +30,7 @@ export function RolesMatrix({ context }: { context: RotacaoContext }) {
       </div>
 
       {/* Indicador pessoal */}
-      <div className="rounded-lg border border-border bg-card p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Award className="h-5 w-5 text-primary" />
@@ -89,7 +89,7 @@ export function RolesMatrix({ context }: { context: RotacaoContext }) {
       </div>
 
       {/* Matriz membros × papéis */}
-      <div className="rounded-lg border border-border bg-card">
+      <div className="rounded-2xl border border-border bg-card">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -125,7 +125,7 @@ export function RolesMatrix({ context }: { context: RotacaoContext }) {
                 >
                   <td className="px-3 py-2.5">
                     <div className="flex items-center gap-2">
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-[10px] font-medium">
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs font-medium">
                         {m.iniciais || "??"}
                       </div>
                       <span className={m.isMe ? "font-medium" : ""}>
@@ -150,7 +150,7 @@ export function RolesMatrix({ context }: { context: RotacaoContext }) {
                             {count}
                           </span>
                         ) : (
-                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-muted/30 text-xs text-muted-foreground/50">
+                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-muted/30 text-xs text-muted-foreground">
                             0
                           </span>
                         )}
@@ -171,8 +171,8 @@ export function RolesMatrix({ context }: { context: RotacaoContext }) {
 
       {/* Alertas: papéis nunca exercidos */}
       {alertas.length > 0 && (
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-          <div className="flex items-center gap-2 text-amber-500">
+        <div className="rounded-lg border border-warning/60 bg-warning-soft p-4">
+          <div className="flex items-center gap-2 text-warning">
             <AlertTriangle className="h-4 w-4" />
             <span className="text-sm font-medium">
               Papéis pendentes na squad

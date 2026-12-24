@@ -47,13 +47,13 @@ export function JobTips() {
   const [expandedTip, setExpandedTip] = useState<number | null>(null)
 
   return (
-    <div className="rounded-xl border border-border bg-card overflow-hidden">
+    <div className="rounded-2xl border border-border bg-card overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
         className="flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-secondary/40"
       >
         <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <Lightbulb className="h-4 w-4 text-amber-400" />
+          <Lightbulb className="h-4 w-4 text-warning" />
           Dicas para melhorar suas candidaturas
         </span>
         <ChevronDown
@@ -83,12 +83,12 @@ export function JobTips() {
                       <p className="text-xs font-semibold text-foreground">
                         {tip.title}
                       </p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {tip.summary}
                       </p>
                     </div>
                     <ChevronDown
-                      className={`h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
+                      className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
                     />
                   </div>
 
@@ -99,7 +99,7 @@ export function JobTips() {
                       {tip.details.map((detail, j) => (
                         <li
                           key={j}
-                          className="flex items-start gap-2 text-[11px] text-muted-foreground"
+                          className="flex items-start gap-2 text-xs text-muted-foreground"
                         >
                           <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-primary/60" />
                           {detail}

@@ -45,10 +45,10 @@ function formatDuration(seconds: number | null) {
 }
 
 function typeIcon(type: string, mimeType: string | null) {
-  if (type === "note") return <StickyNote className="h-4 w-4 text-amber-500" />
-  if (type === "audio") return <Mic className="h-4 w-4 text-green-500" />
-  if (mimeType?.includes("pdf")) return <FileText className="h-4 w-4 text-red-500" />
-  return <Paperclip className="h-4 w-4 text-blue-500" />
+  if (type === "note") return <StickyNote className="h-4 w-4 text-warning" />
+  if (type === "audio") return <Mic className="h-4 w-4 text-success" />
+  if (mimeType?.includes("pdf")) return <FileText className="h-4 w-4 text-destructive" />
+  return <Paperclip className="h-4 w-4 text-primary" />
 }
 
 export function BookingAttachments({ bookingId, onCountChange }: Props) {
@@ -147,7 +147,7 @@ export function BookingAttachments({ bookingId, onCountChange }: Props) {
           className="min-h-11"
           onClick={() => setMode(mode === "note" ? null : "note")}
         >
-          <StickyNote className="h-3.5 w-3.5 mr-1" />
+          <StickyNote className="h-4 w-4 mr-1" />
           Nota
         </Button>
         <Button
@@ -156,7 +156,7 @@ export function BookingAttachments({ bookingId, onCountChange }: Props) {
           className="min-h-11"
           onClick={() => setMode(mode === "audio" ? null : "audio")}
         >
-          <Mic className="h-3.5 w-3.5 mr-1" />
+          <Mic className="h-4 w-4 mr-1" />
           Áudio
         </Button>
       </div>
@@ -191,7 +191,7 @@ export function BookingAttachments({ bookingId, onCountChange }: Props) {
               <div className="mt-0.5">{typeIcon(a.type, a.mimeType)}</div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-foreground truncate">{a.title}</p>
-                <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   {a.fileSizeBytes && <span>{formatBytes(a.fileSizeBytes)}</span>}
                   {a.durationSeconds && <span>{formatDuration(a.durationSeconds)}</span>}
                   <span>{new Date(a.createdAt).toLocaleDateString("pt-BR")}</span>
@@ -221,7 +221,7 @@ export function BookingAttachments({ bookingId, onCountChange }: Props) {
                     aria-label={`Baixar ${a.title}`}
                     className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
                   >
-                    <Download className="h-3.5 w-3.5" />
+                    <Download className="h-4 w-4" />
                   </a>
                 )}
                 <button
@@ -236,7 +236,7 @@ export function BookingAttachments({ bookingId, onCountChange }: Props) {
                   aria-label={`Remover ${a.title}`}
                   className="flex h-11 w-11 items-center justify-center rounded-md text-destructive/60 hover:bg-destructive/10 hover:text-destructive"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -290,15 +290,15 @@ function NoteEditor({
   }
 
   return (
-    <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-3 grid gap-2">
+    <div className="rounded-md border border-warning/60 bg-warning-soft p-3 grid gap-2">
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium">Nova nota</p>
         <Button type="button" size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={onCancel}>
-          <X className="h-3.5 w-3.5" />
+          <X className="h-4 w-4" />
         </Button>
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-[10px]">Titulo</Label>
+        <Label className="text-xs">Titulo</Label>
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -308,7 +308,7 @@ function NoteEditor({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-[10px]">Conteudo</Label>
+        <Label className="text-xs">Conteudo</Label>
         <Textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
@@ -324,7 +324,7 @@ function NoteEditor({
           Cancelar
         </Button>
         <Button type="button" size="sm" onClick={handleSave} disabled={saving} className="text-xs h-7">
-          {saving && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
+          {saving && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
           Salvar nota
         </Button>
       </div>
@@ -522,27 +522,27 @@ function AudioRecorder({
   const timerDisplay = `${mm}:${ss.toString().padStart(2, "0")}`
 
   return (
-    <div className="rounded-md border border-green-500/30 bg-green-500/5 p-3 grid gap-3">
+    <div className="rounded-md border border-success/60 bg-success-soft p-3 grid gap-3">
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium">Gravar audio</p>
         <Button type="button" size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={handleCancel}>
-          <X className="h-3.5 w-3.5" />
+          <X className="h-4 w-4" />
         </Button>
       </div>
 
       {state === "idle" && (
         <Button type="button" size="sm" variant="outline" onClick={startRecording} className="text-xs h-8 w-fit">
-          <Mic className="h-3.5 w-3.5 mr-1 text-green-500" />
+          <Mic className="h-4 w-4 mr-1 text-success" />
           Iniciar gravacao
         </Button>
       )}
 
       {state === "recording" && (
         <div className="flex items-center gap-3">
-          <span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse" />
+          <span className="h-2.5 w-2.5 rounded-full bg-destructive animate-pulse" />
           <span className="text-sm font-mono font-medium tabular-nums">{timerDisplay}</span>
           <Button type="button" size="sm" variant="destructive" onClick={stopRecording} className="text-xs h-7">
-            <MicOff className="h-3.5 w-3.5 mr-1" />
+            <MicOff className="h-4 w-4 mr-1" />
             Parar
           </Button>
         </div>
@@ -557,7 +557,7 @@ function AudioRecorder({
             preload="metadata"
             onLoadedMetadata={(e) => fixInfiniteAudioDuration(e.currentTarget)}
           />
-          <p className="text-[10px] text-muted-foreground">Duracao: {timerDisplay}</p>
+          <p className="text-xs text-muted-foreground">Duracao: {timerDisplay}</p>
           <div className="flex gap-2">
             <Button type="button" size="sm" variant="ghost" onClick={discard} className="text-xs h-7">
               Descartar
@@ -571,7 +571,7 @@ function AudioRecorder({
 
       {state === "uploading" && (
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          <Loader2 className="h-4 w-4 animate-spin" />
           Enviando audio...
         </div>
       )}

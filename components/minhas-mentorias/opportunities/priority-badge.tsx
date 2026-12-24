@@ -11,7 +11,7 @@ interface Props {
 export function PriorityBadge({ priority }: Props) {
   const config = PRIORITY_CONFIG[priority]
   return (
-    <Badge variant="outline" className={`text-[10px] ${config.color} ${config.borderColor}`}>
+    <Badge variant="outline" className={`text-xs ${config.color} ${config.borderColor}`}>
       {config.label}
     </Badge>
   )

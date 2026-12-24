@@ -32,7 +32,7 @@ export default function TrilhasPage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center px-4">
+      <main id="conteudo" tabIndex={-1} className="flex min-h-screen flex-col items-center justify-center px-4">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
         <span className="sr-only">Carregando trilhas</span>
       </main>
@@ -40,7 +40,7 @@ export default function TrilhasPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center px-4 py-10 sm:px-6 md:py-16">
+    <main id="conteudo" tabIndex={-1} className="flex min-h-screen flex-col items-center px-4 py-10 sm:px-6 md:py-16">
       <div className="flex w-full max-w-2xl flex-col gap-8">
         <div className="flex flex-col gap-2">
           <Link
@@ -52,7 +52,7 @@ export default function TrilhasPage() {
           </Link>
           <div className="flex items-center gap-2">
             <Route className="h-6 w-6 text-primary" />
-            <h1 className="text-2xl font-semibold text-foreground">
+            <h1 className="title-display text-3xl sm:text-4xl">
               Trilhas de Recolocação
             </h1>
           </div>
@@ -71,7 +71,7 @@ export default function TrilhasPage() {
             {tracks.map((track) => (
               <div
                 key={track.id}
-                className="overflow-hidden rounded-lg border border-border bg-card"
+                className="overflow-hidden rounded-2xl border border-border bg-card"
               >
                 {track.cover_image_url && (
                   <button
@@ -98,7 +98,7 @@ export default function TrilhasPage() {
                 <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-semibold text-foreground">
+                    <h2 className="title-display text-2xl">
                       {track.title}
                     </h2>
                     {track.description && (
@@ -109,7 +109,7 @@ export default function TrilhasPage() {
                   </div>
                   {track.supports_english && (
                     <Badge variant="secondary" className="shrink-0 gap-1">
-                      <Globe className="h-3 w-3" /> Internacional
+                      <Globe className="h-4 w-4" /> Internacional
                     </Badge>
                   )}
                 </div>
@@ -122,12 +122,12 @@ export default function TrilhasPage() {
                         key={phase.id}
                         className="flex items-center gap-2 text-sm text-muted-foreground"
                       >
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
                           {index + 1}
                         </span>
                         {phase.title}
                         {phase.is_optional && (
-                          <span className="text-xs text-muted-foreground/70">
+                          <span className="text-xs text-muted-foreground">
                             (opcional)
                           </span>
                         )}

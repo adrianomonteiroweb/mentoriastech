@@ -27,7 +27,7 @@ export function FocusStep({ selected, onSelect, onSkip, onNext }: FocusStepProps
     <div className="flex flex-col gap-5">
       <StepHeading
         title="Qual é o seu foco principal agora?"
-        description="Com a resposta, o Elo indica o tema e o mentor certos."
+        description="Com a resposta, o Elo-27 indica o tema e o mentor certos."
         elo="duvida"
       />
 
@@ -67,7 +67,7 @@ export function FocusStep({ selected, onSelect, onSkip, onNext }: FocusStepProps
       <button
         type="button"
         onClick={onSkip}
-        className="min-h-11 self-center rounded-lg px-3 text-sm font-medium text-primary hover:underline"
+        className="min-h-11 self-center rounded-lg px-3 font-bold text-primary underline decoration-2 underline-offset-4"
       >
         Já sei o tema, ver todos
       </button>

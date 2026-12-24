@@ -74,7 +74,7 @@ function TopBar({ home }: { home: TurmaHome }) {
         </span>
         <div className="leading-tight">
           <p className="text-sm font-semibold">{home.turma.nome}</p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {home.turma.empresaFicticia
               ? `${home.turma.empresaFicticia} · `
               : ""}
@@ -98,7 +98,7 @@ function Header({ home }: { home: TurmaHome }) {
       <div className="flex flex-wrap items-center gap-2">
         {home.projetoAtual && (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-            <Target className="h-3.5 w-3.5" />
+            <Target className="h-4 w-4" />
             Projeto {home.projetoAtual.numero} · {home.projetoAtual.nome}
           </span>
         )}
@@ -131,11 +131,11 @@ function Header({ home }: { home: TurmaHome }) {
                   (estado === "done"
                     ? "bg-primary"
                     : estado === "hoje"
-                      ? "bg-amber-500"
+                      ? "bg-warning"
                       : "bg-border")
                 }
               />
-              <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
+              <span className="flex items-center gap-0.5 text-xs text-muted-foreground">
                 {i === 6 && <Flag className="h-2.5 w-2.5" />}
                 {d}
               </span>
@@ -161,7 +161,7 @@ function Header({ home }: { home: TurmaHome }) {
       {home.tarefaAtual && (
         <Link
           href={`/formacao/turma/tarefa/${home.tarefaAtual.id}`}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:underline hover:decoration-2 hover:underline-offset-4"
         >
           Abrir minha tarefa
           <ArrowRight className="h-4 w-4" />
@@ -177,19 +177,19 @@ function ContinuityLine({ home }: { home: TurmaHome }) {
     {
       titulo: "Onde você parou",
       texto: continuidade.parou ?? "Você está começando agora.",
-      cls: "border-emerald-500/30 bg-emerald-500/5",
+      cls: "border-success/60 bg-success-soft",
     },
     {
       titulo: "Onde você está",
       texto: continuidade.agora ?? "Aguardando a definição da etapa atual.",
-      cls: "border-blue-500/30 bg-blue-500/5",
+      cls: "border-primary/60 bg-primary/5",
     },
     {
       titulo: "Por que isso importa",
       texto:
         continuidade.importa ??
         "Cada etapa tem um propósito que o instrutor vai detalhar.",
-      cls: "border-amber-500/30 bg-amber-500/5",
+      cls: "border-warning/60 bg-warning-soft",
     },
     {
       titulo: "Próxima ação",
@@ -206,7 +206,7 @@ function ContinuityLine({ home }: { home: TurmaHome }) {
       <div className="grid gap-3 sm:grid-cols-2">
         {blocos.map((b) => (
           <div key={b.titulo} className={"rounded-xl border p-4 " + b.cls}>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               {b.titulo}
             </p>
             <p className="mt-1 text-sm leading-relaxed">{b.texto}</p>
@@ -230,23 +230,23 @@ function SequenceTrack({ home }: { home: TurmaHome }) {
               className={
                 "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium " +
                 (s.estado === "concluida"
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  ? "border-success/60 bg-success-soft text-success"
                   : s.estado === "atual"
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border text-muted-foreground")
               }
             >
               {s.estado === "concluida" ? (
-                <CheckCircle2 className="h-3.5 w-3.5" />
+                <CheckCircle2 className="h-4 w-4" />
               ) : s.estado === "bloqueada" ? (
-                <Lock className="h-3.5 w-3.5" />
+                <Lock className="h-4 w-4" />
               ) : (
-                <Circle className="h-3.5 w-3.5" />
+                <Circle className="h-4 w-4" />
               )}
               {s.nome}
             </span>
             {i < home.sequencia.length - 1 && (
-              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/50" />
+              <ArrowRight className="h-4 w-4 text-muted-foreground" />
             )}
           </li>
         ))}
@@ -282,7 +282,7 @@ function DetailField({
 }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+      <p className="text-xs font-semibold text-muted-foreground">
         {label}
       </p>
       <p className="mt-0.5 text-sm">
@@ -326,7 +326,7 @@ function RoleCard({ home }: { home: TurmaHome }) {
         className="mt-3 flex items-center justify-center gap-1.5 rounded-lg border border-border py-2 text-sm font-medium transition-colors hover:bg-secondary"
       >
         Minha rotação de papéis
-        <ArrowRight className="h-3.5 w-3.5" />
+        <ArrowRight className="h-4 w-4" />
       </Link>
     </section>
   );
@@ -361,10 +361,10 @@ function MeetingCard({ home }: { home: TurmaHome }) {
               href={e.linkMeet}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+              className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-primary underline decoration-2 underline-offset-4"
             >
               Abrir Google Meet
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-4 w-4" />
             </a>
           )}
           <Link
@@ -372,14 +372,14 @@ function MeetingCard({ home }: { home: TurmaHome }) {
             className="mt-3 flex items-center justify-center gap-1.5 rounded-lg border border-border py-2 text-sm font-medium transition-colors hover:bg-secondary"
           >
             Preparar minha daily
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
             href="/formacao/turma/ingles"
-            className="mt-2 flex items-center justify-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/5 py-2 text-sm font-medium text-cyan-600 transition-colors hover:bg-cyan-500/10 dark:text-cyan-400"
+            className="mt-2 flex items-center justify-center gap-1.5 rounded-lg border border-chart-3/60 bg-chart-3/5 py-2 text-sm font-medium text-chart-3 transition-colors hover:bg-chart-3/10"
           >
             Praticar inglês
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </>
       ) : (
@@ -407,11 +407,11 @@ function ProjectProgress({ home }: { home: TurmaHome }) {
         {home.progresso.entregas.map((d) => (
           <li key={d.id} className="flex items-center gap-2 text-sm">
             {d.estado === "concluida" ? (
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-4 w-4 text-success" />
             ) : d.estado === "atual" ? (
               <Sparkles className="h-4 w-4 text-primary" />
             ) : (
-              <Circle className="h-4 w-4 text-muted-foreground/40" />
+              <Circle className="h-4 w-4 text-muted-foreground" />
             )}
             <span
               className={
@@ -443,7 +443,7 @@ function SquadPanel({ home }: { home: TurmaHome }) {
               (m.isMe ? "bg-primary/5" : "")
             }
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold">
               {m.iniciais || "?"}
             </span>
             <div className="min-w-0 flex-1">
@@ -453,7 +453,7 @@ function SquadPanel({ home }: { home: TurmaHome }) {
                   <span className="ml-1 text-xs text-primary">(você)</span>
                 )}
               </p>
-              <p className="truncate text-[11px] text-muted-foreground">
+              <p className="truncate text-xs text-muted-foreground">
                 {m.papel ?? "sem papel definido"}
               </p>
             </div>
@@ -462,7 +462,7 @@ function SquadPanel({ home }: { home: TurmaHome }) {
                 title="Daily"
                 className={
                   "h-2 w-2 rounded-full " +
-                  (m.dailyOk ? "bg-emerald-500" : "bg-border")
+                  (m.dailyOk ? "bg-success" : "bg-border")
                 }
               />
               <span
