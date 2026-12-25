@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/tooltip"
 import type { MentoringSlot } from "@/lib/types/database"
 import { buildRRule, describeRRule } from "@/lib/rrule-utils"
+import { BlockedPeriods } from "@/components/dashboard/admin/blocked-periods"
 import { useMentorFilter } from "@/components/dashboard/admin/mentor-filter"
 
 const DAY_NAMES = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"]
@@ -326,6 +327,8 @@ export function SlotsTable() {
 
   return (
     <div className="flex flex-col gap-4">
+      <BlockedPeriods />
+
       <div className="flex justify-between items-center">
         <h3 className="text-sm font-medium">Horários de Mentoria</h3>
         <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm() }}>

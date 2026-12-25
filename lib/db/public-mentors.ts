@@ -1,4 +1,5 @@
 import { and, asc, eq, gte, inArray } from "drizzle-orm"
+import { isDateBlocked, listBlockedPeriods, type BlockedPeriod } from "@/lib/db/blocked-periods"
 import { listDraftHolds } from "@/lib/db/booking-conflicts"
 import { bookings, db, mentoringSlots, paidMentorships, profiles } from "@/lib/db"
 import { listOfferedTopics } from "@/lib/db/topics"
@@ -68,6 +69,7 @@ export function buildPublicMentors(
   paidRows: MentorPaidRow[],
   slotsByMentor: Map<string, SlotRow[]> = new Map(),
   bookedByMentor: Map<string, Set<string>> = new Map(),
+  blockedPeriods: BlockedPeriod[] = [],
 ): PublicMentor[] {
   const mentors: PublicMentor[] = []
 
@@ -102,7 +104,9 @@ export function buildPublicMentors(
       topics,
       paid,
       availableDays: getDaysFromSlots(slots),
-      nextAvailableDate: getNextAvailableDate(slots, booked),
+      nextAvailableDate: getNextAvailableDate(slots, booked, (date) =>
+        isDateBlocked(blockedPeriods, profile.id, date),
+      ),
     })
   }
 
@@ -118,7 +122,7 @@ export function buildPublicMentors(
 export async function listPublicMentors(): Promise<PublicMentor[]> {
   const todayStr = new Date().toISOString().split("T")[0]
 
-  const [profileRows, topicRows, paidRows, slotRows, bookingRows, holdRows] = await Promise.all([
+  const [profileRows, topicRows, paidRows, slotRows, bookingRows, holdRows, blockedPeriods] = await Promise.all([
     db
       .select({
         id: profiles.id,
@@ -166,6 +170,7 @@ export async function listPublicMentors(): Promise<PublicMentor[]> {
       )
       .catch(() => [] as { mentorId: string | null; sessionDate: string | null; startTime: string | null }[]),
     listDraftHolds(todayStr).catch(() => []),
+    listBlockedPeriods({ from: todayStr }).catch(() => []),
   ])
 
   // instagram_url é coluna nova — query isolada com .catch para não quebrar
@@ -203,5 +208,12 @@ export async function listPublicMentors(): Promise<PublicMentor[]> {
     bookedByMentor.set(b.mentorId, set)
   }
 
-  return buildPublicMentors(profileRowsWithInstagram, topicRows, paidRows, slotsByMentor, bookedByMentor)
+  return buildPublicMentors(
+    profileRowsWithInstagram,
+    topicRows,
+    paidRows,
+    slotsByMentor,
+    bookedByMentor,
+    blockedPeriods,
+  )
 }

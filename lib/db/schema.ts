@@ -130,6 +130,30 @@ export const mentoringSlotExceptions = pgTable(
 )
 
 // -----------------------------------------------------------------------------
+// MENTOR_BLOCKED_PERIODS — dias inteiros sem mentoria, em todos os horários do mentor
+// Um dia só tem start_date igual a end_date; as duas datas são inclusivas.
+// -----------------------------------------------------------------------------
+export const mentorBlockedPeriods = pgTable(
+  "mentor_blocked_periods",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    mentorId: uuid("mentor_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    startDate: date("start_date").notNull(),
+    endDate: date("end_date").notNull(),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check("mentor_blocked_periods_dates", sql`${table.endDate} >= ${table.startDate}`),
+    index("idx_mentor_blocked_periods_mentor_end").on(table.mentorId, table.endDate),
+  ],
+)
+
+// -----------------------------------------------------------------------------
 // MENTORING_TOPICS — temas de mentoria
 // -----------------------------------------------------------------------------
 export const mentoringTopics = pgTable("mentoring_topics", {

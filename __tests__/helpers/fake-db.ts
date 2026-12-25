@@ -6,6 +6,7 @@ type Row = Record<string, unknown>
 const COMPARE: Record<string, (value: string | number, expected: string | number) => boolean> = {
   "=": (value, expected) => value === expected,
   "<>": (value, expected) => value !== expected,
+  "<=": (value, expected) => value <= expected,
   ">": (value, expected) => value > expected,
   ">=": (value, expected) => value >= expected,
 }
@@ -50,7 +51,7 @@ function createFakeDb() {
         checks.push((row) => row[keyByColumn.get(column)!] == null)
         return ""
       })
-      .replace(/"\w+"\."(\w+)" (=|<>|>=|>) \$(\d+)/g, (_match, column, operator, index) => {
+      .replace(/"\w+"\."(\w+)" (=|<>|<=|>=|>) \$(\d+)/g, (_match, column, operator, index) => {
         const expected = comparable(query.params[Number(index) - 1])
         checks.push((row) => {
           const value = row[keyByColumn.get(column)!]

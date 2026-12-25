@@ -45,11 +45,13 @@ export function getDaysFromSlots(slots: SlotRow[]): number[] {
  * ISO date string do próximo slot disponível a partir de hoje (exclusive).
  * Verifica apenas slots livres (dayOfWeek, sem rrule), pois os pagos precisam
  * do expandRRuleDates completo — retorna null quando não há slots livres.
- * bookedDates: set de strings "YYYY-MM-DD HH:MM" já ocupados.
+ * bookedSet: set de strings "YYYY-MM-DD HH:MM" já ocupados.
+ * isBlocked: dias inteiros bloqueados pelo mentor.
  */
 export function getNextAvailableDate(
   slots: SlotRow[],
   bookedSet: Set<string>,
+  isBlocked: (date: string) => boolean = () => false,
 ): string | null {
   const freeSlots = slots.filter((s) => s.dayOfWeek !== null && !s.rrule)
   if (freeSlots.length === 0) return null
@@ -57,12 +59,13 @@ export function getNextAvailableDate(
   const today = new Date()
   today.setHours(0, 0, 0, 0)
 
-  // Verifica os próximos 28 dias para encontrar um slot livre
-  for (let d = 1; d <= 28; d++) {
+  // Mesmo alcance da agenda (16 semanas), para passar de férias longas
+  for (let d = 1; d <= 16 * 7; d++) {
     const candidate = new Date(today)
     candidate.setDate(today.getDate() + d)
     const dow = candidate.getDay()
     const dateStr = candidate.toISOString().split("T")[0]
+    if (isBlocked(dateStr)) continue
 
     for (const slot of freeSlots) {
       if (slot.dayOfWeek !== dow) continue

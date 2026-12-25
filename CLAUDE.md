@@ -56,6 +56,8 @@ app/
       stats/route.ts          # GET estatísticas
       slots/route.ts          # GET/POST slots
       slots/[id]/route.ts     # PUT/DELETE slot
+      blocked-periods/route.ts # GET/POST dias inteiros bloqueados (um, vários ou período)
+      blocked-periods/[id]/route.ts # DELETE bloqueio
       topics/route.ts         # GET/POST topics
       topics/[id]/route.ts    # PUT/DELETE topic (só admin)
       topics/[id]/selection/route.ts # PUT mentor marca os temas que atende
@@ -113,6 +115,7 @@ components/
     dashboard-header.tsx      # Header com título
     profile-form.tsx          # Form de perfil (compartilhado)
     admin/                    # Componentes admin (stats, tables, forms)
+      blocked-periods.tsx     # Bloquear dias inteiros em Horários
       follow-up/              # Acompanhamento da mentoria (histórico, checklist, tarefas, materiais)
     mentee/                   # Componentes mentee (booking history, paid form)
     hr/                       # Componentes HR (job form)

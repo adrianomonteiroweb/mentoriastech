@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { and, asc, eq, gte, inArray, lte } from "drizzle-orm"
 import { bookings, db, mentoringSlotExceptions, mentoringSlots, profiles } from "@/lib/db"
 import { readBookingDraftToken } from "@/lib/auth/booking-draft-token"
+import { isDateBlocked, listBlockedPeriods } from "@/lib/db/blocked-periods"
 import { listDraftHolds } from "@/lib/db/booking-conflicts"
 import { listOfferedTopics } from "@/lib/db/topics"
 import { expandRRuleDates } from "@/lib/rrule-utils"
@@ -74,6 +75,9 @@ export async function GET(request: Request) {
       : []
 
     const blockedDates = new Set(exceptionRows.map((e) => `${e.slotId}::${e.blockedDate}`))
+
+    // Dias inteiros bloqueados pelo mentor, em todos os horários dele.
+    const blockedPeriods = await listBlockedPeriods({ mentorId, from: mondayStr, to: horizonStr })
 
     const bookingRows = await db
       .select({
@@ -184,6 +188,7 @@ export async function GET(request: Request) {
         const slotBookings = getSlotBookings(slotDateStr, slot.startTime, slot.mentorId)
 
         if (blockedDates.has(`${slot.id}::${slotDateStr}`)) continue
+        if (isDateBlocked(blockedPeriods, slot.mentorId, slotDateStr)) continue
 
         freeSchedule.push({
           id: `${slot.id}_${slotDateStr}`,
@@ -214,6 +219,7 @@ export async function GET(request: Request) {
 
       for (const dateStr of dates) {
         if (blockedDates.has(`${slot.id}::${dateStr}`)) continue
+        if (isDateBlocked(blockedPeriods, slot.mentorId, dateStr)) continue
 
         const dayOfWeek = new Date(dateStr + "T12:00:00").getDay()
         const startTime = slot.startTime.substring(0, 5)

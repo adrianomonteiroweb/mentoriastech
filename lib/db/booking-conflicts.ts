@@ -1,7 +1,8 @@
 import { and, eq, gt, gte, inArray, ne } from "drizzle-orm"
 import { bookingDrafts, bookings, db } from "@/lib/db"
+import { listBlockedPeriods } from "@/lib/db/blocked-periods"
 
-const BLOCKING_STATUSES = ["pending", "confirmed", "payment_pending", "paid", "scheduled"] as const
+export const BLOCKING_STATUSES = ["pending", "confirmed", "payment_pending", "paid", "scheduled"] as const
 
 export function normalizeBookingTime(time: string) {
   return time.length === 5 ? `${time}:00` : time
@@ -13,8 +14,9 @@ export async function hasBookingConflict(params: {
   mentorId?: string | null
   excludeBookingId?: string
   /**
-   * Considera também horários reservados por rascunhos. Só nos pedidos de
-   * mentorados: o mentor pode usar um horário que ainda é só um rascunho.
+   * Considera também horários reservados por rascunhos e dias bloqueados pelo
+   * mentor. Só nos pedidos de mentorados: o mentor pode usar um horário que ainda
+   * é só um rascunho e marcar em um dia que ele mesmo bloqueou.
    */
   respectHolds?: boolean
   /** Reservas deste perfil não bloqueiam (é quem está solicitando). */
@@ -43,6 +45,15 @@ export async function hasBookingConflict(params: {
     .limit(1)
 
   if (existing || !params.respectHolds) return Boolean(existing)
+
+  if (params.mentorId) {
+    const blocked = await listBlockedPeriods({
+      mentorId: params.mentorId,
+      from: params.sessionDate,
+      to: params.sessionDate,
+    })
+    if (blocked.length > 0) return true
+  }
 
   const holdFilters = [
     eq(bookingDrafts.sessionDate, params.sessionDate),

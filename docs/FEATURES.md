@@ -131,6 +131,9 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 - **Status**: Implementado
 - Visao geral com cards de estatisticas (bookings, mentees, vagas, conteudos)
 - Gerenciamento de slots e topics (CRUD)
+- Bloqueio de dias inteiros em Horarios (`/admin/slots`): um dia, varios dias ou um periodo, para todos os
+  horarios do mentor, inclusive os criados depois. Mentorias ja marcadas sao mantidas, com aviso antes de salvar.
+  O mentor ainda pode marcar uma mentoria manualmente em um dia bloqueado
 - Tabela de bookings com filtros e acoes de status (confirmar, solicitar pagamento, agendar, acompanhamento, cancelar)
 - Gerenciamento de conteudos (upload PDF, YouTube, artigos)
 - Fila de aprovacao de vagas
