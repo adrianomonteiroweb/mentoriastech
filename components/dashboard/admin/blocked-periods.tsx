@@ -4,8 +4,10 @@ import { useEffect, useState } from "react"
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { CalendarOff, X } from "lucide-react"
+import {
+  BookedSessionsWarning, formatAgendaDate, type BookedSession,
+} from "@/components/dashboard/admin/booked-sessions-warning"
 import { useMentorFilter } from "@/components/dashboard/admin/mentor-filter"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -23,25 +25,15 @@ type BlockedPeriod = {
   reason: string | null
 }
 
-type BookedSession = {
-  id: string
-  name: string
-  session_date: string
-  start_time: string | null
-}
-
 type Mode = "day" | "days" | "range"
 
 /** Data local em "YYYY-MM-DD" (toISOString trocaria o dia à noite no Brasil). */
 const toDateString = (date: Date) => format(date, "yyyy-MM-dd")
 
-const formatDate = (date: string) =>
-  format(new Date(`${date}T12:00:00`), "EEE, dd/MM/yyyy", { locale: ptBR })
-
 const formatPeriod = (period: { start_date: string; end_date: string }) =>
   period.start_date === period.end_date
-    ? formatDate(period.start_date)
-    : `${formatDate(period.start_date)} até ${formatDate(period.end_date)}`
+    ? formatAgendaDate(period.start_date)
+    : `${formatAgendaDate(period.start_date)} até ${formatAgendaDate(period.end_date)}`
 
 function BlockDaysDialog({ onSaved }: { onSaved: () => void }) {
   const { mentorId, buildUrl } = useMentorFilter()
@@ -132,39 +124,14 @@ function BlockDaysDialog({ onSaved }: { onSaved: () => void }) {
         </DialogHeader>
 
         {booked.length > 0 ? (
-          <div className="flex flex-col gap-4 pt-2">
-            <Alert>
-              <AlertTitle>
-                {booked.length === 1
-                  ? "Já há 1 mentoria marcada"
-                  : `Já há ${booked.length} mentorias marcadas`}
-              </AlertTitle>
-              <AlertDescription>
-                Elas serão mantidas. O bloqueio só impede novas solicitações. Para remarcar ou
-                cancelar, use Agendamentos.
-              </AlertDescription>
-            </Alert>
-            <ul className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
-              {booked.map((session) => (
-                <li key={session.id} className="rounded-md border border-border px-3 py-2 text-sm">
-                  <span className="font-medium">{session.name}</span>
-                  <span className="block text-muted-foreground">
-                    {formatDate(session.session_date)}
-                    {session.start_time && ` às ${session.start_time}`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="outline" disabled={submitting} onClick={() => setBooked([])}>
-                Voltar
-              </Button>
-              <Button disabled={submitting} onClick={() => handleSubmit(true)}>
-                {submitting ? "Salvando..." : "Bloquear mesmo assim"}
-              </Button>
-            </div>
-          </div>
+          <BookedSessionsWarning
+            sessions={booked}
+            confirmLabel="Bloquear mesmo assim"
+            error={error}
+            submitting={submitting}
+            onBack={() => setBooked([])}
+            onConfirm={() => handleSubmit(true)}
+          />
         ) : (
           <div className="flex flex-col gap-4 pt-2">
             <Tabs

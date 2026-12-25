@@ -1,5 +1,6 @@
 import { and, asc, eq, gte, lte } from "drizzle-orm"
 import { db, mentorBlockedPeriods } from "@/lib/db"
+import { holidayFallsOn, listHolidayReleases, listHolidays } from "@/lib/db/holidays"
 
 /** Dias inteiros sem mentoria. Datas em "YYYY-MM-DD", as duas inclusivas. */
 export type BlockedPeriod = {
@@ -33,7 +34,7 @@ export async function listBlockedPeriods(params: {
     .orderBy(asc(mentorBlockedPeriods.startDate), asc(mentorBlockedPeriods.endDate))
 }
 
-export function isDateBlocked(
+function isDateBlocked(
   periods: Pick<BlockedPeriod, "mentorId" | "startDate" | "endDate">[],
   mentorId: string,
   date: string,
@@ -42,4 +43,32 @@ export function isDateBlocked(
     (period) =>
       period.mentorId === mentorId && period.startDate <= date && date <= period.endDate,
   )
+}
+
+export type IsUnavailable = (mentorId: string, date: string) => boolean
+
+/**
+ * Dias em que o mentor não atende: os que ele bloqueou e os feriados do admin que
+ * ele não liberou. Só responde por datas entre `from` e `to`.
+ */
+export async function loadUnavailability(params: {
+  mentorId?: string | null
+  from: string
+  to?: string
+}): Promise<IsUnavailable> {
+  const [periods, holidayRows, releases] = await Promise.all([
+    listBlockedPeriods(params),
+    listHolidays(),
+    listHolidayReleases(params),
+  ])
+  const released = new Set(
+    releases.map((release) => `${release.holidayId}::${release.mentorId}::${release.date}`),
+  )
+
+  return (mentorId, date) =>
+    isDateBlocked(periods, mentorId, date) ||
+    holidayRows.some(
+      (holiday) =>
+        holidayFallsOn(holiday, date) && !released.has(`${holiday.id}::${mentorId}::${date}`),
+    )
 }

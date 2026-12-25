@@ -154,6 +154,44 @@ export const mentorBlockedPeriods = pgTable(
 )
 
 // -----------------------------------------------------------------------------
+// HOLIDAYS — feriados do admin, sem atendimento de nenhum mentor
+// -----------------------------------------------------------------------------
+export const holidays = pgTable(
+  "holidays",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    /** Com repetição, é a primeira vez que o feriado vale. */
+    date: date("date").notNull(),
+    repeatsYearly: boolean("repeats_yearly").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [uniqueIndex("holidays_date_unique").on(table.date)],
+)
+
+// -----------------------------------------------------------------------------
+// MENTOR_HOLIDAY_RELEASES — feriados em que o mentor escolheu atender, por data
+// -----------------------------------------------------------------------------
+export const mentorHolidayReleases = pgTable(
+  "mentor_holiday_releases",
+  {
+    holidayId: uuid("holiday_id")
+      .notNull()
+      .references(() => holidays.id, { onDelete: "cascade" }),
+    mentorId: uuid("mentor_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    date: date("date").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.holidayId, table.mentorId, table.date] })],
+)
+
+// -----------------------------------------------------------------------------
 // MENTORING_TOPICS — temas de mentoria
 // -----------------------------------------------------------------------------
 export const mentoringTopics = pgTable("mentoring_topics", {
@@ -2456,6 +2494,7 @@ export type Profile = typeof profiles.$inferSelect;
 export type NewProfile = typeof profiles.$inferInsert;
 export type UserRoleAssignment = typeof userRoles.$inferSelect;
 export type MentoringSlot = typeof mentoringSlots.$inferSelect;
+export type Holiday = typeof holidays.$inferSelect;
 export type MentoringTopic = typeof mentoringTopics.$inferSelect;
 export type PaidMentorship = typeof paidMentorships.$inferSelect;
 export type NewPaidMentorship = typeof paidMentorships.$inferInsert;

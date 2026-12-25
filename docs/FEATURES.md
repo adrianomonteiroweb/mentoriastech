@@ -134,6 +134,8 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 - Bloqueio de dias inteiros em Horarios (`/admin/slots`): um dia, varios dias ou um periodo, para todos os
   horarios do mentor, inclusive os criados depois. Mentorias ja marcadas sao mantidas, com aviso antes de salvar.
   O mentor ainda pode marcar uma mentoria manualmente em um dia bloqueado
+- Feriados em Horarios (`/admin/slots`): o admin cadastra o dia, que pode repetir todo ano, e nenhum mentor
+  aparece na agenda. Cada mentor pode escolher atender em um feriado; a escolha vale so para a data daquele ano
 - Tabela de bookings com filtros e acoes de status (confirmar, solicitar pagamento, agendar, acompanhamento, cancelar)
 - Gerenciamento de conteudos (upload PDF, YouTube, artigos)
 - Fila de aprovacao de vagas

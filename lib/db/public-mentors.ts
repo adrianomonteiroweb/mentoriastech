@@ -1,5 +1,5 @@
 import { and, asc, eq, gte, inArray } from "drizzle-orm"
-import { isDateBlocked, listBlockedPeriods, type BlockedPeriod } from "@/lib/db/blocked-periods"
+import { loadUnavailability, type IsUnavailable } from "@/lib/db/blocked-periods"
 import { listDraftHolds } from "@/lib/db/booking-conflicts"
 import { bookings, db, mentoringSlots, paidMentorships, profiles } from "@/lib/db"
 import { listOfferedTopics } from "@/lib/db/topics"
@@ -69,7 +69,7 @@ export function buildPublicMentors(
   paidRows: MentorPaidRow[],
   slotsByMentor: Map<string, SlotRow[]> = new Map(),
   bookedByMentor: Map<string, Set<string>> = new Map(),
-  blockedPeriods: BlockedPeriod[] = [],
+  isUnavailable: IsUnavailable = () => false,
 ): PublicMentor[] {
   const mentors: PublicMentor[] = []
 
@@ -105,7 +105,7 @@ export function buildPublicMentors(
       paid,
       availableDays: getDaysFromSlots(slots),
       nextAvailableDate: getNextAvailableDate(slots, booked, (date) =>
-        isDateBlocked(blockedPeriods, profile.id, date),
+        isUnavailable(profile.id, date),
       ),
     })
   }
@@ -122,7 +122,7 @@ export function buildPublicMentors(
 export async function listPublicMentors(): Promise<PublicMentor[]> {
   const todayStr = new Date().toISOString().split("T")[0]
 
-  const [profileRows, topicRows, paidRows, slotRows, bookingRows, holdRows, blockedPeriods] = await Promise.all([
+  const [profileRows, topicRows, paidRows, slotRows, bookingRows, holdRows, isUnavailable] = await Promise.all([
     db
       .select({
         id: profiles.id,
@@ -170,7 +170,7 @@ export async function listPublicMentors(): Promise<PublicMentor[]> {
       )
       .catch(() => [] as { mentorId: string | null; sessionDate: string | null; startTime: string | null }[]),
     listDraftHolds(todayStr).catch(() => []),
-    listBlockedPeriods({ from: todayStr }).catch(() => []),
+    loadUnavailability({ from: todayStr }).catch((): IsUnavailable => () => false),
   ])
 
   // instagram_url é coluna nova — query isolada com .catch para não quebrar
@@ -214,6 +214,6 @@ export async function listPublicMentors(): Promise<PublicMentor[]> {
     paidRows,
     slotsByMentor,
     bookedByMentor,
-    blockedPeriods,
+    isUnavailable,
   )
 }

@@ -46,7 +46,7 @@ export function getDaysFromSlots(slots: SlotRow[]): number[] {
  * Verifica apenas slots livres (dayOfWeek, sem rrule), pois os pagos precisam
  * do expandRRuleDates completo — retorna null quando não há slots livres.
  * bookedSet: set de strings "YYYY-MM-DD HH:MM" já ocupados.
- * isBlocked: dias inteiros bloqueados pelo mentor.
+ * isBlocked: dias inteiros sem atendimento (bloqueios e feriados).
  */
 export function getNextAvailableDate(
   slots: SlotRow[],

@@ -58,6 +58,9 @@ app/
       slots/[id]/route.ts     # PUT/DELETE slot
       blocked-periods/route.ts # GET/POST dias inteiros bloqueados (um, vários ou período)
       blocked-periods/[id]/route.ts # DELETE bloqueio
+      holidays/route.ts       # GET feriados, POST criar feriado (só admin)
+      holidays/[id]/route.ts  # DELETE feriado (só admin)
+      holidays/[id]/release/route.ts # PUT mentor escolhe atender no feriado
       topics/route.ts         # GET/POST topics
       topics/[id]/route.ts    # PUT/DELETE topic (só admin)
       topics/[id]/selection/route.ts # PUT mentor marca os temas que atende
@@ -116,6 +119,7 @@ components/
     profile-form.tsx          # Form de perfil (compartilhado)
     admin/                    # Componentes admin (stats, tables, forms)
       blocked-periods.tsx     # Bloquear dias inteiros em Horários
+      holidays.tsx            # Feriados em Horários
       follow-up/              # Acompanhamento da mentoria (histórico, checklist, tarefas, materiais)
     mentee/                   # Componentes mentee (booking history, paid form)
     hr/                       # Componentes HR (job form)
