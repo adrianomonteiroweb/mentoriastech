@@ -31,9 +31,10 @@ type ReadingPrefsContextValue = {
 
 const DEFAULTS: Prefs = { fontScale: 0, theme: 'sistema', spacing: 'normal' }
 const FONT_PERCENT = [100, 125, 150, 175, 200]
+/** Cor do cabeçalho em cada tema, repetida na barra do navegador. */
 const THEME_COLOR: Record<ActiveTheme, string> = {
-  claro: '#f2f5fc',
-  escuro: '#07172e',
+  claro: '#07172e',
+  escuro: '#040f20',
   'alto-contraste': '#000000',
 }
 

@@ -1,30 +1,38 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowRight, Briefcase, LayoutGrid } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { JOBSTECH_URL } from "@/lib/products";
+import { PRODUCTS } from "@/lib/products";
 import { trackPageEvent } from "@/lib/track-page";
 
 /**
  * Dock de ações fixo na base (mobile/tablet), na zona de alcance do polegar.
- * Some quando a seção de agendamento (#booking) está em vista, para não cobrir
- * o formulário. Oculto em telas grandes (lg:hidden), onde não há polegar.
+ * Só aparece depois que as ações da abertura (#acoes-iniciais) saem da tela, e
+ * some no agendamento (#booking), para não cobrir o formulário. Oculto em telas grandes (lg:hidden), onde não há polegar.
  */
-const NAV = [
-  { label: "Vagas", href: JOBSTECH_URL, icon: Briefcase },
-  { label: "Temas", href: "/#temas", icon: LayoutGrid },
-];
+const ICONS = { jobstech: Briefcase, artigostech: BookOpen };
 
 export function ThumbDock() {
-  const [hidden, setHidden] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  const [atBooking, setAtBooking] = useState(false);
+  const hidden = !pastHero || atBooking;
+
+  useEffect(() => {
+    const target = document.getElementById("acoes-iniciais");
+    if (!target) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setPastHero(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const target = document.getElementById("booking");
     if (!target) return;
     const observer = new IntersectionObserver(
-      ([entry]) => setHidden(entry.isIntersecting),
+      ([entry]) => setAtBooking(entry.isIntersecting),
       { rootMargin: "0px 0px -55% 0px" },
     );
     observer.observe(target);
@@ -37,7 +45,7 @@ export function ThumbDock() {
       className={cn(
         "bottom-dock fixed inset-x-0 bottom-0 z-50 transition-all duration-300 lg:hidden",
         hidden
-          ? "pointer-events-none translate-y-full opacity-0"
+          ? "pointer-events-none invisible translate-y-full opacity-0"
           : "translate-y-0 opacity-100",
       )}
     >
@@ -46,19 +54,21 @@ export function ThumbDock() {
           aria-label="Ações rápidas"
           className="flex items-stretch gap-1.5 rounded-2xl border-2 border-input bg-card p-1.5 shadow-lg shadow-black/20"
         >
-          {NAV.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={() => trackPageEvent("click", "dock_nav")}
-              className="flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span className="text-xs font-bold leading-none">
-                {item.label}
-              </span>
-            </Link>
-          ))}
+          {PRODUCTS.map((product) => {
+            const Icon = ICONS[product.id];
+            return (
+              <a
+                key={product.id}
+                href={product.url}
+                aria-label={`${product.shortLabel}, ${product.name}`}
+                onClick={() => trackPageEvent("click", "dock_nav")}
+                className="flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 text-foreground transition-colors hover:bg-secondary"
+              >
+                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span className="text-xs font-bold leading-none">{product.shortLabel}</span>
+              </a>
+            );
+          })}
           <a
             href="#booking"
             onClick={() => trackPageEvent("click", "dock_cta")}

@@ -80,6 +80,14 @@ const config: Config = {
           muted: 'hsl(var(--navy-muted))',
           border: 'hsl(var(--navy-border))',
         },
+        jobstech: {
+          DEFAULT: 'hsl(var(--jobstech))',
+          foreground: 'hsl(var(--jobstech-foreground))',
+        },
+        artigostech: {
+          DEFAULT: 'hsl(var(--artigostech))',
+          foreground: 'hsl(var(--artigostech-foreground))',
+        },
         ring: 'hsl(var(--ring))',
         chart: {
           '1': 'hsl(var(--chart-1))',

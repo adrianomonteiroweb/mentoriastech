@@ -3,10 +3,14 @@ export type ProductId = "jobstech" | "artigostech"
 export interface Product {
   id: ProductId
   name: string
+  /** Nome curto na barra dos sites e na barra inferior. */
+  shortLabel: string
   url: string
   /** O que a pessoa encontra lá, em uma frase. */
   description: string
   cta: string
+  /** Versão curta do botão, para a abertura da home. */
+  shortCta: string
 }
 
 export const JOBSTECH_URL = "https://jobstech.com.br"
@@ -18,18 +22,22 @@ export const PRODUCTS: Product[] = [
   {
     id: "jobstech",
     name: "JobsTech",
+    shortLabel: "Vagas",
     url: JOBSTECH_URL,
     description:
       "Vagas de tecnologia publicadas hoje, com uma busca que entende o que você escreve.",
     cta: "Ver vagas de hoje",
+    shortCta: "Ver vagas",
   },
   {
     id: "artigostech",
     name: "ArtigosTech",
+    shortLabel: "Artigos",
     url: ARTIGOSTECH_URL,
     description:
       "Artigos, vídeos, livros e links sobre tecnologia e carreira, com as fontes à vista.",
     cta: "Explorar conteúdos",
+    shortCta: "Ler artigos",
   },
 ]
 

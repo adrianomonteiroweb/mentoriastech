@@ -1,7 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { usePathname } from "next/navigation"
 import { Download, X } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -11,6 +13,19 @@ interface BeforeInstallPromptEvent extends Event {
 export function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [visible, setVisible] = useState(false)
+  const isHome = usePathname() === "/"
+  const [pastFirstScreen, setPastFirstScreen] = useState(false)
+
+  // Na home, o convite não pode cobrir as ações da abertura.
+  useEffect(() => {
+    if (!isHome || !visible || pastFirstScreen) return
+    const check = () => {
+      if (window.scrollY > window.innerHeight) setPastFirstScreen(true)
+    }
+    check()
+    window.addEventListener("scroll", check, { passive: true })
+    return () => window.removeEventListener("scroll", check)
+  }, [isHome, visible, pastFirstScreen])
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -41,10 +56,14 @@ export function InstallPrompt() {
     sessionStorage.setItem("pwa-prompt-dismissed", "1")
   }
 
-  if (!visible) return null
+  if (!visible || (isHome && !pastFirstScreen)) return null
 
   return (
-    <div data-chrome="hide-on-focus" className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md rounded-xl border-2 border-input bg-card p-4 shadow-lg animate-in slide-in-from-bottom-4 duration-300 safe-bottom">
+    <div data-chrome="hide-on-focus" className={cn(
+        "fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md rounded-xl border-2 border-input bg-card p-4 shadow-lg animate-in slide-in-from-bottom-4 duration-300 safe-bottom",
+        // Acima da barra inferior da home.
+        isHome && "max-lg:bottom-[calc(env(safe-area-inset-bottom)+6rem)]",
+      )}>
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
           <Download className="h-5 w-5 text-primary" />
