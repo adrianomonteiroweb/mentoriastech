@@ -45,6 +45,11 @@
     --navy-muted: 215.7 52.1% 86.1%; /* #c9d8ee */
     --navy-border: 218.9 35.8% 31.2%; /* #33476c */
     --sky: 208.1 100.0% 72.4%; /* #72bdff */
+    /* Cor de cada produto; a da MentoriasTech é --navy. */
+    --jobstech: 212.8 100.0% 31.2%; /* #00489f */
+    --jobstech-foreground: 0.0 0.0% 100.0%; /* #ffffff */
+    --artigostech: 31.5 100.0% 88.4%; /* #ffe3c4 */
+    --artigostech-foreground: 212.8 100.0% 31.2%; /* #00489f */
     --eyebrow: 218.2 27.5% 31.4%; /* #3a4a66 */
     --chart-1: 212.8 100.0% 31.2%; /* #00489f */
     --chart-2: 26.2 71.3% 32.7%; /* #8f4c18 */
@@ -93,6 +98,8 @@
     --navy-muted: 215.7 52.1% 86.1%; /* #c9d8ee */
     --navy-border: 218.9 35.8% 31.2%; /* #33476c */
     --sky: 208.1 100.0% 72.4%; /* #72bdff */
+    --artigostech: 29.5 50.4% 22.2%; /* #55381c */
+    --artigostech-foreground: 210.0 100.0% 97.6%; /* #f3f9ff */
     --eyebrow: 215.7 52.1% 86.1%; /* #c9d8ee */
     --chart-1: 208.1 100.0% 72.4%; /* #72bdff */
     --chart-2: 28.8 100.0% 70.6%; /* #ffb169 */
@@ -141,6 +148,10 @@
     --navy-muted: 0.0 0.0% 100.0%; /* #ffffff */
     --navy-border: 0.0 0.0% 100.0%; /* #ffffff */
     --sky: 54.1 100.0% 50.0%; /* #ffe600 */
+    --jobstech: 0.0 0.0% 0.0%; /* #000000 */
+    --jobstech-foreground: 54.1 100.0% 50.0%; /* #ffe600 */
+    --artigostech: 0.0 0.0% 0.0%; /* #000000 */
+    --artigostech-foreground: 54.1 100.0% 50.0%; /* #ffe600 */
     --eyebrow: 0.0 0.0% 100.0%; /* #ffffff */
     --chart-1: 54.1 100.0% 50.0%; /* #ffe600 */
     --chart-2: 54.1 100.0% 50.0%; /* #ffe600 */
@@ -307,6 +318,20 @@ html[data-font-scale='4'] { font-size: 200%; }
     @apply font-bold text-primary underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
+  }
+
+  /* Barra dos três sites. O atual vira uma aba ligada ao cabeçalho. */
+  .family-link {
+    @apply flex min-h-11 items-center justify-center gap-2 rounded-t-xl border-t-4 border-transparent px-3 py-1.5 font-semibold;
+  }
+  .family-link:not([aria-current]):hover {
+    @apply bg-muted underline decoration-2 underline-offset-4;
+  }
+  .family-link[aria-current] {
+    @apply border-brand bg-navy font-bold text-navy-foreground;
+  }
+  html[data-theme='alto-contraste'] .family-link[aria-current] {
+    @apply bg-primary text-primary-foreground;
   }
 
   .hairline-list > * + * {

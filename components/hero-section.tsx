@@ -1,5 +1,6 @@
-import { CalendarDays, Clock, Gift, Video } from "lucide-react";
+import { Clock, Gift, Video } from "lucide-react";
 import { EloMascot } from "@/components/elo-mascot";
+import { HeroActions } from "@/components/hero-actions";
 import { FREE_SESSION_MINUTES } from "@/lib/booking/session-duration";
 
 const FACTS = [
@@ -8,25 +9,33 @@ const FACTS = [
   { icon: Gift, label: "Gratuito" },
 ];
 
+/**
+ * Abertura da home. No celular, o Elo fica ao lado do título e as três ações
+ * ocupam a largura toda, para caber sem rolar em telas de 375 × 553.
+ */
 export function HeroSection() {
   return (
-    <section className="mx-auto flex w-full max-w-5xl items-center gap-4 px-4 pb-8 pt-8 sm:gap-10 sm:px-6 sm:pb-12 sm:pt-14 lg:gap-16 lg:pb-16 lg:pt-20">
-      <div className="min-w-0 flex-1">
-        <p className="eyebrow mb-3">Mentoria gratuita em tecnologia</p>
-        <h1 className="title-display text-balance text-4xl sm:text-5xl lg:text-6xl">
+    <section className="mx-auto grid w-full max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 pb-8 pt-5 sm:gap-x-10 sm:px-6 sm:pb-12 sm:pt-12 lg:gap-x-16 lg:pb-16 lg:pt-16">
+      <div className="min-w-0 sm:self-end">
+        <p className="eyebrow mb-3 max-sm:hidden">Mentoria gratuita em tecnologia</p>
+        <h1 className="title-display text-balance text-3xl sm:text-5xl lg:text-6xl">
           Destrave seu próximo passo <span className="text-primary">em tech</span>
         </h1>
-        <p className="mt-4 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground lg:mt-6 lg:text-xl">
-          Uma conversa individual com quem já está no mercado, sobre carreira ou código.
+      </div>
+
+      <EloMascot
+        pose="acenando"
+        height={300}
+        priority
+        className="max-sm:!h-[120px] max-sm:!w-[68px] sm:row-span-2 lg:!h-[400px] lg:!w-[228px]"
+      />
+
+      <div className="col-span-2 min-w-0 sm:col-span-1 sm:self-start">
+        <p className="mt-3 max-w-lg text-pretty text-lg leading-normal text-muted-foreground sm:mt-4 lg:text-xl">
+          Conversa individual com quem já está no mercado.
         </p>
 
-        <a
-          href="#booking"
-          className="btn btn-primary mt-6 text-lg lg:mt-8 lg:min-h-14 lg:px-8 lg:text-xl"
-        >
-          <CalendarDays className="hidden h-4 w-4 sm:block" aria-hidden="true" />
-          Agendar mentoria gratuita
-        </a>
+        <HeroActions />
 
         <ul
           aria-label="Como é a mentoria"
@@ -40,8 +49,6 @@ export function HeroSection() {
           ))}
         </ul>
       </div>
-
-      <EloMascot pose="acenando" height={300} priority className="max-sm:!h-[176px] max-sm:!w-[100px] lg:!h-[400px] lg:!w-[228px]" />
     </section>
   );
 }

@@ -141,6 +141,7 @@ Vagas e conteúdos públicos ficam na JobsTech (`jobstech.com.br`) e na ArtigosT
 - Usar componentes shadcn/ui existentes em `components/ui/` antes de criar novos
 - Tailwind CSS para styling — não usar CSS modules ou styled-components
 - Identidade igual à da ArtigosTech e da JobsTech. Temas claro, escuro e alto contraste em `app/globals.css`; sem escolha da pessoa, vale o do aparelho
+- Cada site é reconhecido por cor de cabeçalho + ícone + nome, nunca só pela cor: MentoriasTech azul-marinho (`navy`), JobsTech azul (`jobstech`), ArtigosTech pêssego (`artigostech`). A barra dos três sites (`components/family-bar.tsx`) existe nos três repositórios e muda junto. O azul `primary` segue sendo a cor de ação em todos
 - Cores sempre por token (`primary`, `brand`, `success`, `warning`, `destructive`, `chart-*`, `muted-foreground`). Nada de `amber-500` ou hex nas telas
 - Baixa visão: texto com contraste de 4,5:1 ou mais, campo e foco com 3:1, nada abaixo de 14px (`text-xs`), tamanhos em rem, alvo de toque de 44px na área pública, estado nunca só por cor
 - Fontes: Atkinson Hyperlegible Next no texto, Bricolage Grotesque nos títulos (`title-display`), Atkinson Hyperlegible Mono em código
