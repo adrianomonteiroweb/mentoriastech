@@ -28,8 +28,11 @@ app/
   globals.css                 # Estilos globais
   schedule/page.tsx           # Agenda semanal pública
   acessibilidade/page.tsx     # Recursos de leitura para baixa visão
+  grupos/                     # Grupos de conversação: lista e [slug] com o pedido para participar
+    eventos/[id]/page.tsx     # Evento e check-in (link enviado no WhatsApp, com login na página)
   minhas-mentorias/
     page.tsx                  # Login do mentorado
+    grupos/page.tsx           # Aba Grupos: participações, pedidos e convite do WhatsApp
     historico/page.tsx        # Aba Início: próximas mentorias e histórico
     dados/page.tsx            # Aba Dados: links e currículos do mentorado
     ferramentas/ e demais     # Ferramentas desativadas (redirects no next.config.mjs)
@@ -40,6 +43,11 @@ app/
     booking/route.ts          # POST envio final da solicitação gratuita (token do rascunho)
     booking/draft/route.ts    # POST cria/atualiza rascunho (reserva 24h), DELETE descarta
     booking/draft/materials/route.ts # POST currículo e links do rascunho
+    groups/[id]/requests/route.ts # POST pedido para participar (cria usuário sem senha)
+    minhas-mentorias/groups/[membershipId]/route.ts # DELETE sair do grupo
+    minhas-mentorias/group-events/[id]/check-in/route.ts # POST/DELETE check-in do membro
+    public/groups/            # API pública de grupos, SEM token (GET, POST, PATCH)
+    public/group-events/      # API pública de eventos, SEM token (GET, POST, PATCH, check-in, cancel)
     minhas-mentorias/login/route.ts           # POST login do mentorado (e-mail e senha)
     minhas-mentorias/forgot-password/route.ts # POST link para criar/redefinir senha
     minhas-mentorias/reset-password/route.ts  # POST grava a nova senha
@@ -72,6 +80,8 @@ app/
       jobs/[id]/route.ts      # PUT aprovar/rejeitar vaga
       settings/route.ts       # GET/PUT configurações
       mentees/route.ts        # GET mentorados
+      groups/                 # Grupos: criar (só admin), editar e decidir pedidos (responsável)
+      groups/[id]/events/     # Eventos: criar, editar, check-in, cancelar e excluir
       content/route.ts        # POST criar conteúdo
       content/[id]/route.ts   # PUT/DELETE conteúdo
       content/upload/route.ts # POST upload arquivo
@@ -91,6 +101,7 @@ app/
       content/page.tsx        # Gerenciar conteúdos
       jobs/page.tsx           # Aprovar/rejeitar vagas
       mentees/page.tsx        # Lista de mentorados
+      groups/                 # Lista de grupos e [id] com pedidos, membros e dados
       settings/page.tsx       # Config PIX + Google Calendar
     mentee/
       page.tsx                # Overview do mentorado
@@ -127,6 +138,9 @@ lib/
   products.ts                 # JobsTech e ArtigosTech: nome, texto e endereço
   prefs-script.ts             # Aplica tema e texto antes da primeira pintura
   utils.ts                    # cn() utility
+  groups/                     # Grupos: situação, consultas, pedidos, aprovação e e-mails
+    settle-events.ts          # Encerra check-in, cria o Meet e avisa, no primeiro acesso após o prazo
+    public-api.ts             # Limites e formato da API pública (nada privado)
   booking/request-limit.ts    # Limite de solicitações gratuitas
   booking/drafts.ts           # Rascunho, reserva do horário e envio da solicitação
   offline/booking-draft-store.ts # Rascunho no aparelho (IndexedDB)
@@ -233,7 +247,7 @@ JOBS_BOT_PROFILE_ID            # UUID do perfil "bot" (autor das vagas indicadas
 CONTENT_BOT_PROFILE_ID          # Opcional. UUID do perfil autor dos conteúdos de POST /api/public/content
                                 # (fallback: JOBS_BOT_PROFILE_ID)
 
-# POST públicos sem token (/api/public/jobs e /api/public/content)
+# Gravações públicas sem token (/api/public/jobs, content, groups e group-events)
 PUBLIC_POST_DAILY_LIMIT         # Opcional. Máx. de POSTs por IP em 24h, por rota (default 500)
 
 # Bot de confirmação de mentorias (GET em /api/bots/scheduled-bookings)

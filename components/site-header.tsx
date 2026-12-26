@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/#temas", label: "Mentorias" },
+  { href: "/grupos", label: "Grupos de idiomas" },
   { href: "/minhas-mentorias", label: "Minhas Mentorias" },
 ];
 

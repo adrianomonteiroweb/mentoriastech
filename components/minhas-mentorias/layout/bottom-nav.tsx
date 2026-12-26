@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, User } from "lucide-react"
+import { Home, User, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const NAV_ITEMS = [
@@ -11,6 +11,13 @@ const NAV_ITEMS = [
     label: "Início",
     icon: Home,
     matchPrefix: "/minhas-mentorias/historico",
+    extraPaths: [] as string[],
+  },
+  {
+    href: "/minhas-mentorias/grupos",
+    label: "Grupos",
+    icon: Users,
+    matchPrefix: "/minhas-mentorias/grupos",
     extraPaths: [] as string[],
   },
   {

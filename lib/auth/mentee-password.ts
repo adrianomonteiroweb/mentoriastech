@@ -99,8 +99,36 @@ async function isKnownEmail(email: string): Promise<boolean> {
   return Boolean(booking)
 }
 
+/** Gera o link de uso único. `next` é o caminho aberto depois de salvar a senha. */
+export async function createPasswordLink(params: {
+  email: string
+  requestUrl: string
+  minutesValid: number
+  next?: string | null
+}): Promise<string> {
+  const { email, requestUrl, minutesValid, next } = params
+  const secret = randomBytes(32).toString("base64url")
+  const [row] = await db
+    .insert(menteeAccessCodes)
+    .values({
+      email,
+      codeHash: sha256(secret),
+      expiresAt: new Date(Date.now() + minutesValid * 60 * 1000),
+    })
+    .returning({ id: menteeAccessCodes.id })
+
+  const isDev = process.env.NODE_ENV === "development"
+  const baseUrl = isDev ? new URL(requestUrl).origin : SITE_URL
+  // No fragmento (#), o token não chega a logs de servidor nem ao header Referer.
+  const nextParam = next ? `&next=${encodeURIComponent(next)}` : ""
+  const link = `${baseUrl}/minhas-mentorias/redefinir-senha#token=${row.id}.${secret}${nextParam}`
+
+  if (isDev) console.info("[minhas-mentorias] Link de senha (dev):", link)
+  return link
+}
+
 /** Envia o link, se o e-mail tiver cadastro ou mentoria. Máximo de 1 por minuto. */
-export async function sendPasswordLink(email: string, requestUrl: string) {
+export async function sendPasswordLink(email: string, requestUrl: string, next?: string | null) {
   const [recent] = await db
     .select({ id: menteeAccessCodes.id })
     .from(menteeAccessCodes)
@@ -114,23 +142,12 @@ export async function sendPasswordLink(email: string, requestUrl: string) {
     .limit(1)
   if (recent || !(await isKnownEmail(email))) return
 
-  const secret = randomBytes(32).toString("base64url")
-  const [row] = await db
-    .insert(menteeAccessCodes)
-    .values({
-      email,
-      codeHash: sha256(secret),
-      expiresAt: new Date(Date.now() + LINK_TTL_MINUTES * 60 * 1000),
-    })
-    .returning({ id: menteeAccessCodes.id })
-
-  const isDev = process.env.NODE_ENV === "development"
-  const baseUrl = isDev ? new URL(requestUrl).origin : SITE_URL
-  // No fragmento (#), o token não chega a logs de servidor nem ao header Referer.
-  const link = `${baseUrl}/minhas-mentorias/redefinir-senha#token=${row.id}.${secret}`
-
-  if (isDev) console.info("[minhas-mentorias] Link de senha (dev):", link)
-
+  const link = await createPasswordLink({
+    email,
+    requestUrl,
+    minutesValid: LINK_TTL_MINUTES,
+    next,
+  })
   const { subject, html } = passwordLinkEmail({ link, minutesValid: LINK_TTL_MINUTES })
   await sendEmail({ to: email, subject, html })
 }

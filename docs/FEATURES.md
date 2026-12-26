@@ -11,7 +11,7 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 ### Landing Page
 
 - **Status**: Implementado
-- Ordem: hero, temas, agendamento (`#booking`), mentores, produtos (`#produtos`), FAQ
+- Ordem: hero, temas, agendamento (`#booking`), mentores, grupos (`#grupos`), produtos (`#produtos`), FAQ
 - Temas (`#temas`): so aparecem os ativos, com frente definida e marcados por ao menos um mentor. Cada card abre o wizard no tema (`/?tema=<slug ou id>#booking`); cada mentor, filtrado por ele (`/?mentor=<id>#booking`)
 - FAQ com dados estruturados `FAQPage`
 - Mascote Elo-27: componente `components/elo-mascot.tsx`, imagens em `public/images/elo/` geradas por `scripts/build-elo-mascot.cjs`
@@ -39,6 +39,48 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 - Momento e objetivo ficam em `bookings.mentee_stage` e `bookings.mentee_goal` e vao no e-mail ao mentor
 - Gratuitas duram 30 min no Google Calendar (`lib/booking/session-duration.ts`); pagas, 60
 - Mentorias pagas aparecem no mesmo wizard, abaixo das gratuitas, sem a etapa de momento
+
+### Grupos de Conversacao
+
+- **Status**: Entregas 1 e 2 de 3 (`lib/groups/`). Faltam presenca real, lista de espera e indicadores (entrega 3)
+- Migracao: `pnpm db:apply:community-groups`, antes do deploy. Cria ingles, frances e espanhol como rascunho; o admin revisa e abre em `/admin/groups`
+- Publico: secao na home, `/grupos` e `/grupos/[slug]`. O convite do WhatsApp e os dados de membros nunca saem nas consultas publicas
+- Situacao: "Aberto" com as vagas livres ou "Fechado" com o motivo (vagas preenchidas ou pedidos pausados)
+- O pedido cria o usuario sem senha e nao altera um cadastro existente. A resposta e a mesma para e-mail novo ou ja cadastrado
+- Aprovacao: quem nao tem senha recebe link de uso unico, valido por 7 dias; quem tem recebe o link para entrar. O maximo de membros e garantido no banco (`lib/groups/memberships.ts`)
+- O mentor responsavel ve e altera so os proprios grupos; criar, abrir, fechar e excluir grupo e trocar responsavel e so do admin. Excluir apaga pedidos, membros, eventos e check-ins, sem volta; as contas continuam. Decisoes ficam em `audit_logs`
+- Membro: aba Grupos em Minhas Mentorias, com o convite do WhatsApp e a opcao de sair
+
+### Eventos dos Grupos
+
+- **Status**: Implementado (`group_events`, `group_event_checkins`). Evento e atividade sao a mesma coisa
+- Migracao: `pnpm db:apply:group-events`, depois de `db:apply:community-groups` e antes do deploy
+- Situacao calculada em `lib/groups/event-status.ts`: "A confirmar", "Confirmado" (atingiu o minimo, padrao 3), "Cancelado" ou "Realizado"
+- Check-in abre 24h antes e encerra 1h antes, no horario de Fortaleza. O painel e a API podem abrir ou encerrar antes. Maximo e prazo sao garantidos no banco
+- Repeticao: ate 12 semanas, cada data independente. As repeticoes em feriado sao puladas
+- Encerramento sem tarefa agendada (`lib/groups/settle-events.ts`): o primeiro acesso depois do prazo grava o resultado, cria o Meet e envia os e-mails, uma unica vez. Sem acesso, espera
+- Meet na agenda do responsavel ou, se falhar, na do admin. Link so para quem fez check-in, depois do encerramento; endereco so para quem fez check-in
+- Mudar data, horario ou modalidade zera os check-ins e avisa. Depois do encerramento, so textos e local mudam
+- Painel: aba Eventos em `/admin/groups/[id]`, com mensagem pronta para o WhatsApp, check-in por um membro, cancelar e excluir
+
+### API Publica de Grupos e Eventos
+
+- **Sem token**, por decisao do dono. Limite por IP (`PUBLIC_POST_DAILY_LIMIT`), 32 KB por envio e registro em `audit_logs`
+- Nunca devolve nomes, contatos, convite do WhatsApp, link da reuniao ou endereco. Recusa esses campos e textos com links. Nao exclui, nao aprova pedidos e nao faz check-in por alguem
+- `GET /api/public/groups`, `GET /api/public/groups/{id ou slug}`
+- `POST /api/public/groups`: `name`, `description`, `max_members`, `language` (`en`, `fr`, `es`), `status` (padrao `draft`)
+- `PATCH /api/public/groups/{id ou slug}`: qualquer campo acima. `status`: `open`, `closed`, `draft`, `archived`
+- `GET /api/public/group-events?group_id=&status=`, `GET /api/public/group-events/{id}`: eventos que ainda nao terminaram; `status`: `pending`, `confirmed`, `cancelled`, `done`
+- `POST /api/public/group-events`: exemplo abaixo. `PATCH /api/public/group-events/{id}`: os mesmos campos, menos `group_id` e `repeat_weeks`
+- `POST /api/public/group-events/{id}/check-in/open` e `/close`; `POST /api/public/group-events/{id}/cancel` com `reason`
+
+```bash
+curl -X POST https://SEU-DOMINIO/api/public/group-events \
+  -H "Content-Type: application/json" \
+  -d '{"group_id":"UUID","title":"Viagens","format":"online","date":"2027-01-06","time":"19:00","duration_minutes":60,"min_participants":3,"max_participants":10,"repeat_weeks":4}'
+```
+
+Presencial usa `"format":"in_person"` e exige `neighborhood`. O endereco completo e informado no painel.
 
 ### Limite de Solicitacoes
 

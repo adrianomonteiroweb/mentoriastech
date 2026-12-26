@@ -2644,3 +2644,156 @@ export const companyFeedbacks = pgTable("company_feedbacks", {
 
 export type CompanyFeedback = typeof companyFeedbacks.$inferSelect;
 export type NewCompanyFeedback = typeof companyFeedbacks.$inferInsert;
+
+// -----------------------------------------------------------------------------
+// COMMUNITY_GROUPS — grupos de conversação (/grupos)
+// -----------------------------------------------------------------------------
+export const communityGroups = pgTable(
+  "community_groups",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    /** Vazio em grupos que não são de idioma. */
+    language: text("language", { enum: ["en", "fr", "es"] }),
+    description: text("description").notNull(),
+    maxMembers: integer("max_members").notNull(),
+    status: text("status", { enum: ["draft", "open", "closed", "archived"] })
+      .notNull()
+      .default("draft"),
+    /** Privado: só para membros aprovados. */
+    whatsappInviteUrl: text("whatsapp_invite_url"),
+    responsibleId: uuid("responsible_id").references(() => profiles.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [uniqueIndex("community_groups_slug_unique").on(table.slug)],
+);
+
+// -----------------------------------------------------------------------------
+// GROUP_MEMBERSHIPS — pedido para participar e, depois de aprovado, a participação
+// Nome e WhatsApp são os informados no pedido: ele não altera o perfil existente.
+// -----------------------------------------------------------------------------
+export const groupMemberships = pgTable(
+  "group_memberships",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => communityGroups.id, { onDelete: "cascade" }),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    whatsapp: text("whatsapp").notNull(),
+    level: text("level").notNull(),
+    format: text("format").notNull(),
+    periods: jsonb("periods").$type<string[]>().notNull().default([]),
+    message: text("message"),
+    status: text("status", {
+      enum: ["pending", "approved", "rejected", "left", "removed"],
+    })
+      .notNull()
+      .default("pending"),
+    requestedAt: timestamp("requested_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    decidedBy: uuid("decided_by").references(() => profiles.id, {
+      onDelete: "set null",
+    }),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("group_memberships_group_profile_unique").on(
+      table.groupId,
+      table.profileId,
+    ),
+    index("idx_group_memberships_profile").on(table.profileId),
+  ],
+);
+
+// -----------------------------------------------------------------------------
+// GROUP_EVENTS — encontros dos grupos. A situação é calculada (lib/groups/event-status.ts)
+// -----------------------------------------------------------------------------
+export const groupEvents = pgTable(
+  "group_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => communityGroups.id, { onDelete: "cascade" }),
+    /** Igual nos eventos criados juntos por repetição. */
+    seriesId: uuid("series_id"),
+    title: text("title").notNull(),
+    description: text("description"),
+    format: text("format", { enum: ["online", "in_person"] }).notNull(),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    durationMinutes: integer("duration_minutes").notNull(),
+    minParticipants: integer("min_participants").notNull(),
+    maxParticipants: integer("max_participants").notNull(),
+    checkinOpensAt: timestamp("checkin_opens_at", { withTimezone: true }).notNull(),
+    checkinClosesAt: timestamp("checkin_closes_at", { withTimezone: true }).notNull(),
+    neighborhood: text("neighborhood"),
+    /** Privado: só para quem fez check-in. */
+    address: text("address"),
+    /** Privado: só para quem fez check-in, depois do encerramento. */
+    meetingUrl: text("meeting_url"),
+    calendarEventId: text("calendar_event_id"),
+    calendarOwnerId: uuid("calendar_owner_id").references(() => profiles.id, {
+      onDelete: "set null",
+    }),
+    /** Reserva a criação do link: dois acessos ao mesmo tempo não criam dois. */
+    meetingClaimedAt: timestamp("meeting_claimed_at", { withTimezone: true }),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    cancelReason: text("cancel_reason"),
+    /** Check-in encerrado e resultado gravado. */
+    finalizedAt: timestamp("finalized_at", { withTimezone: true }),
+    /** O resultado (confirmado ou cancelado) já foi avisado por e-mail. */
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("idx_group_events_group_starts").on(table.groupId, table.startsAt)],
+);
+
+export type GroupEvent = typeof groupEvents.$inferSelect;
+
+// -----------------------------------------------------------------------------
+// GROUP_EVENT_CHECKINS — check-in de um membro em um evento
+// -----------------------------------------------------------------------------
+export const groupEventCheckins = pgTable(
+  "group_event_checkins",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => groupEvents.id, { onDelete: "cascade" }),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    source: text("source", { enum: ["member", "admin"] }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("group_event_checkins_event_profile_unique").on(table.eventId, table.profileId),
+    index("idx_group_event_checkins_profile").on(table.profileId),
+  ],
+);

@@ -35,6 +35,7 @@ export type AdminNavIcon =
   | "tracking"
   | "mentees"
   | "mentors"
+  | "groups"
   | "opportunities"
   | "selection"
   | "profile"
@@ -76,6 +77,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { label: "Anúncios", href: "/admin/ads", icon: "ads", roles: ADMIN },
   { label: "Rastreamento", href: "/admin/tracking", icon: "tracking", roles: ADMIN },
   { label: "Mentorados", href: "/admin/mentees", icon: "mentees", roles: BOTH },
+  { label: "Grupos", href: "/admin/groups", icon: "groups", roles: BOTH },
   { label: "Mentores", href: "/admin/mentors", icon: "mentors", roles: ADMIN },
   { label: "Oportunidades", href: "/admin/opportunities", icon: "opportunities", roles: BOTH },
   { label: "Processos Seletivos", href: "/admin/selection-processes", icon: "selection", roles: ADMIN },
@@ -96,6 +98,7 @@ export const MENTOR_ALLOWED_ADMIN_PATHS = [
   "/admin/bookings",
   "/admin/sprints",
   "/admin/mentees",
+  "/admin/groups",
   "/admin/opportunities",
   "/admin/profile",
   "/admin/settings",

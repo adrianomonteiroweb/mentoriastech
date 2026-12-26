@@ -204,6 +204,32 @@ BEGIN
     DELETE FROM public.sessions;
   END IF;
 
+  IF to_regclass('public.group_memberships') IS NOT NULL THEN
+    UPDATE public.group_memberships
+    SET name = 'Membro Stage ' || left(id::TEXT, 8),
+        whatsapp = '+5585988880000',
+        message = CASE WHEN message IS NULL THEN NULL ELSE 'Mensagem ficticia para teste.' END,
+        updated_at = now();
+  END IF;
+
+  IF to_regclass('public.community_groups') IS NOT NULL THEN
+    UPDATE public.community_groups SET whatsapp_invite_url = NULL, updated_at = now();
+  END IF;
+
+  -- Sem o id da agenda, o Stage nao apaga nem altera reunioes reais.
+  IF to_regclass('public.group_events') IS NOT NULL THEN
+    UPDATE public.group_events
+    SET address = CASE WHEN address IS NULL THEN NULL ELSE 'Endereco ficticio, 100' END,
+        meeting_url = NULL,
+        calendar_event_id = NULL,
+        calendar_owner_id = NULL,
+        updated_at = now();
+  END IF;
+
+  IF to_regclass('public.group_event_checkins') IS NOT NULL THEN
+    DELETE FROM public.group_event_checkins;
+  END IF;
+
   IF to_regclass('public.mentee_access_sessions') IS NOT NULL THEN
     DELETE FROM public.mentee_access_sessions;
   END IF;

@@ -552,3 +552,159 @@ export function companyFeedbackNotificationEmail(params: CompanyFeedbackNotifica
 
   return { subject, html }
 }
+
+// ---------------------------------------------------------------------------
+// Grupos de conversação
+// ---------------------------------------------------------------------------
+
+function paragraph(text: string) {
+  return `<p style="color: #374151; font-size: 15px; margin: 0 0 20px 0; line-height: 1.6;">${text}</p>`
+}
+
+function linkButton(label: string, link: string) {
+  const safeLink = escapeHtml(link)
+  return `
+    <p style="margin: 0 0 20px 0; text-align: center;">
+      <a href="${safeLink}" style="display: inline-block; background: ${BRAND_PRIMARY}; color: #ffffff; padding: 14px 28px; border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none;">${label}</a>
+    </p>
+    <p style="color: #6b7280; font-size: 12px; margin: 0; line-height: 1.6; word-break: break-all;">
+      Se o botão não funcionar, copie e cole no navegador: ${safeLink}
+    </p>`
+}
+
+export function groupRequestReceivedEmail({ name, groupName }: { name: string; groupName: string }) {
+  return {
+    subject: `Recebemos seu pedido - ${groupName}`,
+    html: baseLayout(
+      "Recebemos seu pedido",
+      escapeHtml(groupName),
+      paragraph(
+        `Olá, ${escapeHtml(name)}! Seu pedido para participar está em análise. A resposta chega neste e-mail.`,
+      ) + actionBox("As vagas são limitadas, e o pedido ainda não garante a sua."),
+    ),
+  }
+}
+
+export function groupRequestToResponsibleEmail(params: {
+  name: string
+  groupName: string
+  link: string
+}) {
+  return {
+    subject: `Novo pedido - ${params.groupName}`,
+    html: baseLayout(
+      "Novo pedido para participar",
+      escapeHtml(params.groupName),
+      paragraph(`${escapeHtml(params.name)} quer participar do grupo.`) +
+        linkButton("Analisar pedido", params.link),
+    ),
+  }
+}
+
+export function groupApprovedEmail(params: {
+  name: string
+  groupName: string
+  link: string
+  /** Validade do link de senha; null para quem já tem senha. */
+  passwordLinkDays: number | null
+}) {
+  const { name, groupName, link, passwordLinkDays } = params
+  return {
+    subject: `Você foi aprovado(a) - ${groupName}`,
+    html: baseLayout(
+      "Seu pedido foi aprovado",
+      escapeHtml(groupName),
+      paragraph(
+        passwordLinkDays
+          ? `Olá, ${escapeHtml(name)}! Defina sua senha para acessar o convite do grupo no WhatsApp.`
+          : `Olá, ${escapeHtml(name)}! Entre com seu e-mail e sua senha para acessar o convite do grupo no WhatsApp.`,
+      ) +
+        linkButton(passwordLinkDays ? "Definir minha senha" : "Entrar", link) +
+        actionBox(
+          passwordLinkDays
+            ? `Este link vale por ${passwordLinkDays} dias e só pode ser usado uma vez. Guarde sua senha: você vai usá-la para confirmar presença nos encontros.`
+            : "Você vai usar o mesmo e-mail e a mesma senha para confirmar presença nos encontros.",
+        ),
+    ),
+  }
+}
+
+export function groupRejectedEmail({ name, groupName }: { name: string; groupName: string }) {
+  return {
+    subject: `Sobre seu pedido - ${groupName}`,
+    html: baseLayout(
+      "Sobre seu pedido",
+      escapeHtml(groupName),
+      paragraph(
+        `Olá, ${escapeHtml(name)}! Agradecemos seu interesse. Desta vez não conseguimos incluir você no grupo. Você pode fazer um novo pedido quando quiser.`,
+      ),
+    ),
+  }
+}
+
+interface GroupEventEmail {
+  name: string
+  title: string
+  groupName: string
+  when: string
+  link: string
+}
+
+export function groupEventConfirmedEmail(
+  params: GroupEventEmail & { meetingUrl: string | null; address: string | null },
+) {
+  const { name, title, groupName, when, link, meetingUrl, address } = params
+  const rows = [
+    { label: "Grupo", value: escapeHtml(groupName) },
+    { label: "Quando", value: escapeHtml(when) },
+  ]
+  if (address) rows.push({ label: "Onde", value: escapeHtml(address) })
+  return {
+    subject: `Evento confirmado - ${title}`,
+    html: baseLayout(
+      "Evento confirmado",
+      escapeHtml(title),
+      paragraph(`Olá, ${escapeHtml(name)}! O encontro vai acontecer, e seu check-in está feito.`) +
+        infoTable(rows) +
+        linkButton(meetingUrl ? "Entrar na reunião" : "Ver o evento", meetingUrl ?? link),
+    ),
+  }
+}
+
+export function groupEventCancelledEmail(params: GroupEventEmail & { reason: string }) {
+  const { name, title, groupName, when, reason } = params
+  return {
+    subject: `Evento cancelado - ${title}`,
+    html: baseLayout(
+      "Evento cancelado",
+      escapeHtml(title),
+      paragraph(`Olá, ${escapeHtml(name)}! Este encontro não vai acontecer.`) +
+        infoTable([
+          { label: "Grupo", value: escapeHtml(groupName) },
+          { label: "Era para", value: escapeHtml(when) },
+          { label: "Motivo", value: escapeHtml(reason) },
+        ]),
+    ),
+  }
+}
+
+export function groupEventChangedEmail(params: GroupEventEmail & { needsCheckin: boolean }) {
+  const { name, title, groupName, when, link, needsCheckin } = params
+  return {
+    subject: `Evento alterado - ${title}`,
+    html: baseLayout(
+      "Evento alterado",
+      escapeHtml(title),
+      paragraph(
+        needsCheckin
+          ? `Olá, ${escapeHtml(name)}! A data ou a forma do encontro mudou. Seu check-in anterior não vale mais: faça um novo se puder participar.`
+          : `Olá, ${escapeHtml(name)}! O local do encontro mudou. Seu check-in continua valendo.`,
+      ) +
+        infoTable([
+          { label: "Grupo", value: escapeHtml(groupName) },
+          { label: "Quando", value: escapeHtml(when) },
+        ]) +
+        linkButton("Ver o evento", link),
+    ),
+  }
+}

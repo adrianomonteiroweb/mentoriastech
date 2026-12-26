@@ -93,6 +93,11 @@ export default function TermosDeUsoPage() {
             escolhido. Cancelamentos devem ser comunicados com antecedência.
             Mentorias pagas seguem a política de pagamento e reembolso vigente.
           </p>
+          <p className="mt-3">
+            Os grupos de conversação têm vagas limitadas, e a entrada depende da
+            aprovação do responsável. Links de encontros e convites do WhatsApp
+            são pessoais e não devem ser compartilhados.
+          </p>
         </section>
 
         <section>

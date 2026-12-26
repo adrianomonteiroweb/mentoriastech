@@ -10,9 +10,11 @@ import {
   AccessSubmit,
   postAccess,
 } from "@/components/minhas-mentorias/access/access-shell"
+import { safeNextPath, withNext } from "@/lib/utils/safe-next"
 
 export default function RedefinirSenhaPage() {
   const [token, setToken] = useState("")
+  const [next, setNext] = useState<string | null>(null)
   const [password, setPassword] = useState("")
   const [confirmation, setConfirmation] = useState("")
   const [loading, setLoading] = useState(false)
@@ -20,7 +22,9 @@ export default function RedefinirSenhaPage() {
   const router = useRouter()
 
   useEffect(() => {
-    setToken(new URLSearchParams(window.location.hash.slice(1)).get("token") || "")
+    const params = new URLSearchParams(window.location.hash.slice(1))
+    setToken(params.get("token") || "")
+    setNext(safeNextPath(params.get("next")))
   }, [])
 
   async function handleSubmit(e: React.FormEvent) {
@@ -46,7 +50,7 @@ export default function RedefinirSenhaPage() {
       return
     }
 
-    router.replace("/minhas-mentorias/historico")
+    router.replace(next ?? "/minhas-mentorias/historico")
     router.refresh()
   }
 
@@ -90,7 +94,7 @@ export default function RedefinirSenhaPage() {
       </form>
 
       <Link
-        href="/minhas-mentorias/recuperar-senha"
+        href={withNext("/minhas-mentorias/recuperar-senha", next)}
         className="text-center text-xs text-muted-foreground hover:text-foreground transition-colors"
       >
         Solicitar um novo link

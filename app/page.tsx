@@ -3,6 +3,7 @@ import { MentorshipRequestTabs } from "@/components/booking/mentorship-request-t
 import { FormacaoDevBanner } from "@/components/formacao/formacao-dev-banner";
 import { HeroSection } from "@/components/hero-section";
 import { FaqSection } from "@/components/landing/faq-section";
+import { GroupsSection } from "@/components/landing/groups-section";
 import { ProductsSection } from "@/components/landing/products-section";
 import { TopicsSection } from "@/components/landing/topics-section";
 import { MentorsSection } from "@/components/mentors/mentors-section";
@@ -12,9 +13,10 @@ import { SiteHeader } from "@/components/site-header";
 import { ThumbDock } from "@/components/thumb-dock";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PublicMentor } from "@/lib/db/public-mentors";
+import type { PublicGroup } from "@/lib/groups/queries";
 import { isFormacaoPreviewEnabled } from "@/lib/formacao/preview";
 
-// Mentores e temas vêm do banco; revalida a cada 5 minutos.
+// Mentores, temas e grupos vêm do banco; revalida a cada 5 minutos.
 export const revalidate = 300;
 
 async function loadMentors(): Promise<PublicMentor[]> {
@@ -24,6 +26,16 @@ async function loadMentors(): Promise<PublicMentor[]> {
   } catch (error) {
     // Banco fora do ar não derruba a home: temas e mentores simplesmente somem.
     console.error("[home] Falha ao carregar mentores:", error);
+    return [];
+  }
+}
+
+async function loadGroups(): Promise<PublicGroup[]> {
+  try {
+    const { listPublicGroups } = await import("@/lib/groups/queries");
+    return await listPublicGroups();
+  } catch (error) {
+    console.error("[home] Falha ao carregar grupos:", error);
     return [];
   }
 }
@@ -41,7 +53,7 @@ function BookingSkeleton() {
 }
 
 export default async function Page() {
-  const mentors = await loadMentors();
+  const [mentors, groups] = await Promise.all([loadMentors(), loadGroups()]);
 
   return (
     <>
@@ -72,6 +84,8 @@ export default async function Page() {
         </section>
 
         <MentorsSection mentors={mentors} />
+
+        <GroupsSection groups={groups} />
 
         <ProductsSection />
 

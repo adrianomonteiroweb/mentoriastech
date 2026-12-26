@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Home, LogOut, User } from "lucide-react"
+import { Home, LogOut, User, Users } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { ReadingControls } from "@/components/theme-toggle"
 import { cn } from "@/lib/utils"
@@ -12,6 +12,12 @@ const DESKTOP_NAV = [
     label: "Início",
     icon: Home,
     matchPrefixes: ["/minhas-mentorias/historico"],
+  },
+  {
+    href: "/minhas-mentorias/grupos",
+    label: "Grupos",
+    icon: Users,
+    matchPrefixes: ["/minhas-mentorias/grupos"],
   },
   {
     href: "/minhas-mentorias/dados",

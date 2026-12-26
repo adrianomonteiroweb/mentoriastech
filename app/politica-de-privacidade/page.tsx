@@ -24,7 +24,7 @@ export default function PoliticaDePrivacidadePage() {
       </h1>
 
       <p className="mb-6 text-sm text-muted-foreground">
-        Última atualização: agosto de 2026
+        Última atualização: dezembro de 2026
       </p>
 
       <div className="space-y-8 text-lg leading-relaxed text-muted-foreground">
@@ -44,6 +44,13 @@ export default function PoliticaDePrivacidadePage() {
             <li>
               <strong className="text-foreground">Agendamento de mentoria:</strong>{" "}
               nome, e-mail e número de WhatsApp para contato.
+            </li>
+            <li>
+              <strong className="text-foreground">Grupos de conversação:</strong>{" "}
+              nome, e-mail, WhatsApp, nível no idioma, forma de participação,
+              períodos livres e a mensagem que você quiser enviar. O pedido cria
+              seu cadastro. Depois, os check-ins que você fizer nos encontros,
+              vistos pelo responsável do grupo.
             </li>
             <li>
               <strong className="text-foreground">Currículo:</strong> arquivo
@@ -82,7 +89,14 @@ export default function PoliticaDePrivacidadePage() {
               Processar currículos nas ferramentas de IA (os dados não são
               armazenados permanentemente).
             </li>
-            <li>Enviar notificações relacionadas a mentorias agendadas.</li>
+            <li>
+              Analisar pedidos para participar dos grupos. O responsável pelo
+              grupo tem acesso aos dados do pedido.
+            </li>
+            <li>
+              Enviar notificações relacionadas a mentorias agendadas e aos
+              grupos.
+            </li>
             <li>Curar e personalizar conteúdos e vagas exibidos.</li>
             <li>Melhorar a experiência de uso da plataforma.</li>
           </ul>

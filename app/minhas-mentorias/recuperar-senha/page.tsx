@@ -9,15 +9,19 @@ import {
   AccessSubmit,
   postAccess,
 } from "@/components/minhas-mentorias/access/access-shell"
+import { safeNextPath, withNext } from "@/lib/utils/safe-next"
 
 export default function RecuperarSenhaPage() {
   const [email, setEmail] = useState("")
+  const [next, setNext] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState("")
 
   useEffect(() => {
-    const emailParam = new URLSearchParams(window.location.search).get("email")
+    const params = new URLSearchParams(window.location.search)
+    setNext(safeNextPath(params.get("next")))
+    const emailParam = params.get("email")
     if (emailParam) setEmail(emailParam)
   }, [])
 
@@ -26,7 +30,10 @@ export default function RecuperarSenhaPage() {
     setLoading(true)
     setError("")
 
-    const failure = await postAccess("/api/minhas-mentorias/forgot-password", { email })
+    const failure = await postAccess("/api/minhas-mentorias/forgot-password", {
+      email,
+      ...(next && { next }),
+    })
     if (failure) setError(failure)
     else setSent(true)
     setLoading(false)
@@ -34,7 +41,7 @@ export default function RecuperarSenhaPage() {
 
   const backLink = (
     <Link
-      href="/minhas-mentorias"
+      href={withNext("/minhas-mentorias", next)}
       className="text-center text-xs text-muted-foreground hover:text-foreground transition-colors"
     >
       Voltar para o login
@@ -48,7 +55,7 @@ export default function RecuperarSenhaPage() {
         title="Verifique seu e-mail"
         description={
           <>
-            Se houver uma mentoria com{" "}
+            Se houver um cadastro com{" "}
             <span className="font-medium text-foreground">{email}</span>, você receberá um
             link para definir sua senha. Ele vale por 1 hora. Confira também o spam.
           </>
@@ -70,7 +77,7 @@ export default function RecuperarSenhaPage() {
     <AccessShell
       icon={Mail}
       title="Criar ou recuperar senha"
-      description="Informe o e-mail que você usou no agendamento. Enviaremos um link para você definir sua senha."
+      description="Informe o e-mail que você usou no agendamento ou no pedido para participar de um grupo. Enviaremos um link para você definir sua senha."
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <AccessField

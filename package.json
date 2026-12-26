@@ -24,6 +24,8 @@
     "db:apply:mentor-topics": "tsx scripts/apply-mentor-topics.ts",
     "db:apply:mentor-blocked-periods": "tsx scripts/apply-mentor-blocked-periods.ts",
     "db:apply:holidays": "tsx scripts/apply-holidays.ts",
+    "db:apply:community-groups": "tsx scripts/apply-community-groups.ts",
+    "db:apply:group-events": "tsx scripts/apply-group-events.ts",
     "db:apply:topics": "tsx scripts/apply-topics-2026.ts",
     "db:stage:from-prod": "tsx scripts/create-stage-db.ts",
     "postinstall": "node scripts/copy-monaco.mjs"

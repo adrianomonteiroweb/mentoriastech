@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm"
-import { bookings, db, mentoringSlots, mentorTopics, opportunities } from "@/lib/db"
+import { bookings, communityGroups, db, mentoringSlots, mentorTopics, opportunities } from "@/lib/db"
 import { AuthError } from "@/lib/utils/auth"
 import type { Profile } from "@/lib/types/database"
 
@@ -90,6 +90,18 @@ export async function assertOpportunityAccess(
     throw new AuthError("Oportunidade nao encontrada", 404)
   })
   return row
+}
+
+/** Admin acessa qualquer grupo; mentor, só os que ele é responsável. */
+export async function assertGroupAccess(profile: ScopedProfile, groupId: string) {
+  const isUuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(groupId)
+  const [group] = isUuid
+    ? await db.select().from(communityGroups).where(eq(communityGroups.id, groupId)).limit(1)
+    : []
+  if (!group || (!isAdmin(profile) && group.responsibleId !== profile.id)) {
+    throw new AuthError("Grupo não encontrado", 404)
+  }
+  return group
 }
 
 export async function isTopicOfferedBy(topicId: string, mentorId: string): Promise<boolean> {

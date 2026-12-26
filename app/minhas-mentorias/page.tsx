@@ -11,16 +11,20 @@ import {
   AccessSubmit,
   postAccess,
 } from "@/components/minhas-mentorias/access/access-shell"
+import { safeNextPath, withNext } from "@/lib/utils/safe-next"
 
 export default function MinhasMentoriasPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [next, setNext] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const router = useRouter()
 
   useEffect(() => {
-    const emailParam = new URLSearchParams(window.location.search).get("email")
+    const params = new URLSearchParams(window.location.search)
+    setNext(safeNextPath(params.get("next")))
+    const emailParam = params.get("email")
     if (emailParam) setEmail(emailParam)
   }, [])
 
@@ -36,19 +40,22 @@ export default function MinhasMentoriasPage() {
       return
     }
 
-    router.push("/minhas-mentorias/historico")
+    router.push(next ?? "/minhas-mentorias/historico")
     router.refresh()
   }
 
-  const passwordHref = email
-    ? `/minhas-mentorias/recuperar-senha?email=${encodeURIComponent(email)}`
-    : "/minhas-mentorias/recuperar-senha"
+  const passwordHref = withNext(
+    email
+      ? `/minhas-mentorias/recuperar-senha?email=${encodeURIComponent(email)}`
+      : "/minhas-mentorias/recuperar-senha",
+    next,
+  )
 
   return (
     <AccessShell
       icon={LogIn}
       title="Minhas Mentorias"
-      description="Acesse suas mentorias, anotações e materiais com o e-mail que você usou no agendamento."
+      description="Acesse suas mentorias e seus grupos com o e-mail que você usou no agendamento ou no pedido para participar."
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <AccessField
