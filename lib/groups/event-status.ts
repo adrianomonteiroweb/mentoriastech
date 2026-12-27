@@ -2,7 +2,11 @@ import { formatEventDateShort, MINUTE_MS } from "@/lib/groups/event-time"
 
 export const NOT_ENOUGH_REASON = "não atingiu o mínimo de participantes"
 
+export const NO_PLACE_REASON = "o local não foi definido"
+
 export interface EventStatusInput {
+  format: "online" | "in_person"
+  placeId: string | null
   startsAt: Date
   durationMinutes: number
   minParticipants: number
@@ -48,6 +52,13 @@ export function getEventStatus(event: EventStatusInput, now = new Date()): Event
 
   const isClosed = event.finalizedAt !== null || event.checkinClosesAt <= now
   // Depois de encerrado, o resultado gravado vale mesmo que alguém saia do grupo.
+  const isPlaceMissing =
+    event.format === "in_person" && event.placeId === null && event.finalizedAt === null
+  if (isPlaceMissing) {
+    return isClosed
+      ? build("cancelled", NO_PLACE_REASON, "closed")
+      : build("pending", "local a definir", "not_open")
+  }
   const isConfirmed = event.finalizedAt !== null || count >= min
   if (isClosed && !isConfirmed) return build("cancelled", NOT_ENOUGH_REASON, "closed")
 

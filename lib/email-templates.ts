@@ -647,18 +647,18 @@ interface GroupEventEmail {
   title: string
   groupName: string
   when: string
+  /** Local do presencial; null no online. */
+  where: string | null
   link: string
 }
 
-export function groupEventConfirmedEmail(
-  params: GroupEventEmail & { meetingUrl: string | null; address: string | null },
-) {
-  const { name, title, groupName, when, link, meetingUrl, address } = params
+export function groupEventConfirmedEmail(params: GroupEventEmail & { meetingUrl: string | null }) {
+  const { name, title, groupName, when, where, link, meetingUrl } = params
   const rows = [
     { label: "Grupo", value: escapeHtml(groupName) },
     { label: "Quando", value: escapeHtml(when) },
   ]
-  if (address) rows.push({ label: "Onde", value: escapeHtml(address) })
+  if (where) rows.push({ label: "Onde", value: escapeHtml(where) })
   return {
     subject: `Evento confirmado - ${title}`,
     html: baseLayout(
@@ -689,7 +689,12 @@ export function groupEventCancelledEmail(params: GroupEventEmail & { reason: str
 }
 
 export function groupEventChangedEmail(params: GroupEventEmail & { needsCheckin: boolean }) {
-  const { name, title, groupName, when, link, needsCheckin } = params
+  const { name, title, groupName, when, where, link, needsCheckin } = params
+  const rows = [
+    { label: "Grupo", value: escapeHtml(groupName) },
+    { label: "Quando", value: escapeHtml(when) },
+  ]
+  if (where) rows.push({ label: "Onde", value: escapeHtml(where) })
   return {
     subject: `Evento alterado - ${title}`,
     html: baseLayout(
@@ -700,10 +705,7 @@ export function groupEventChangedEmail(params: GroupEventEmail & { needsCheckin:
           ? `Olá, ${escapeHtml(name)}! A data ou a forma do encontro mudou. Seu check-in anterior não vale mais: faça um novo se puder participar.`
           : `Olá, ${escapeHtml(name)}! O local do encontro mudou. Seu check-in continua valendo.`,
       ) +
-        infoTable([
-          { label: "Grupo", value: escapeHtml(groupName) },
-          { label: "Quando", value: escapeHtml(when) },
-        ]) +
+        infoTable(rows) +
         linkButton("Ver o evento", link),
     ),
   }

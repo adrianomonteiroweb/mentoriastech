@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -8,12 +8,13 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { requestJson, type AdminEvent } from "./shared"
+import { formatPlaceName } from "@/lib/groups/place-format"
+import { requestJson, type AdminEvent, type AdminPlace } from "./shared"
 
 type Values = Pick<
   AdminEvent,
-  "title" | "description" | "format" | "date" | "time" | "neighborhood" | "address" | "meeting_url"
-> & Record<"duration_minutes" | "min_participants" | "max_participants" | "repeat_weeks", number | string>
+  "title" | "description" | "format" | "date" | "time" | "meeting_url"
+> & { place_id: string | null } & Record<"duration_minutes" | "min_participants" | "max_participants" | "repeat_weeks", number | string>
 
 const EMPTY: Values = {
   title: "",
@@ -24,8 +25,7 @@ const EMPTY: Values = {
   duration_minutes: 60,
   min_participants: 3,
   max_participants: 10,
-  neighborhood: "",
-  address: "",
+  place_id: null,
   meeting_url: "",
   repeat_weeks: 1,
 }
@@ -33,13 +33,16 @@ const EMPTY: Values = {
 function toValues(event: AdminEvent): Values {
   const {
     title, description, format, date, time, duration_minutes, min_participants, max_participants,
-    neighborhood, address, meeting_url,
+    place, meeting_url,
   } = event
   return {
     title, description, format, date, time, duration_minutes, min_participants, max_participants,
-    neighborhood, address, meeting_url, repeat_weeks: 1,
+    place_id: place?.id ?? null, meeting_url, repeat_weeks: 1,
   }
 }
+
+/** Valor da opção "A definir": o Select não aceita texto vazio. */
+const NO_PLACE = "none"
 
 interface EventFormProps {
   groupId: string
@@ -55,7 +58,19 @@ export function EventForm({ groupId, event, onSaved, onCancel }: EventFormProps)
   const [error, setError] = useState("")
   /** Com o check-in encerrado, só textos e local mudam. */
   const isLocked = event?.is_finalized ?? false
+  const [places, setPlaces] = useState<AdminPlace[] | null>(null)
+  const [placesError, setPlacesError] = useState("")
   const isOnline = values.format === "online"
+
+  useEffect(() => {
+    requestJson<{ data: AdminPlace[] }>("/api/admin/groups/places")
+      .then(({ data }) => setPlaces(data))
+      .catch((failure: Error) => setPlacesError(failure.message))
+  }, [])
+
+  // O local atual continua na lista mesmo depois de arquivado.
+  const placeOptions = places?.filter((place) => !place.isArchived || place.id === event?.place?.id)
+    ?? (event?.place ? [event.place] : [])
 
   function set<K extends keyof Values>(key: K, value: Values[K]) {
     setValues((current) => ({ ...current, [key]: value }))
@@ -203,28 +218,31 @@ export function EventForm({ groupId, event, onSaved, onCancel }: EventFormProps)
         </div>
       )}
       {!isOnline && (
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="event-form-neighborhood">Bairro</Label>
-            <Input
-              id="event-form-neighborhood"
-              required
-              maxLength={80}
-              value={values.neighborhood}
-              onChange={(change) => set("neighborhood", change.target.value)}
-            />
-            <p className="text-sm text-muted-foreground">Aparece no site.</p>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="event-form-address">Endereço completo</Label>
-            <Input
-              id="event-form-address"
-              maxLength={300}
-              value={values.address}
-              onChange={(change) => set("address", change.target.value)}
-            />
-            <p className="text-sm text-muted-foreground">Só quem fez check-in vê.</p>
-          </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="event-form-place">Local</Label>
+          <Select
+            value={values.place_id ?? NO_PLACE}
+            onValueChange={(value) => set("place_id", value === NO_PLACE ? null : value)}
+          >
+            <SelectTrigger id="event-form-place" aria-describedby="event-form-place-hint"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NO_PLACE}>A definir</SelectItem>
+              {placeOptions.map((place) => (
+                <SelectItem key={place.id} value={place.id}>{formatPlaceName(place)}, {place.neighborhood}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p id="event-form-place-hint" className="text-sm text-muted-foreground">
+            {values.place_id
+              ? "O local aparece no site. Trocar depois avisa quem fez check-in."
+              : "O check-in só abre com o local definido. Sem local até 1 hora antes, o evento é cancelado."}{" "}
+            Os locais são cadastrados pelo admin em Grupos.
+          </p>
+          {placesError && (
+            <p role="alert" className="text-sm font-semibold text-destructive">
+              Não foi possível carregar os locais. {placesError}
+            </p>
+          )}
         </div>
       )}
 

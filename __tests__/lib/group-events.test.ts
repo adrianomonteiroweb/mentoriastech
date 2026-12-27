@@ -7,16 +7,23 @@ vi.mock("@/lib/utils/public-post", () => ({ PublicPostError: class extends Error
 vi.mock("@/lib/groups/errors", () => ({ GroupError: class extends Error {}, groupErrorResponse: vi.fn() }))
 
 import { buildEventMessage } from "@/lib/groups/event-message"
-import { getEventStatus, NOT_ENOUGH_REASON } from "@/lib/groups/event-status"
+import { getEventStatus, NO_PLACE_REASON, NOT_ENOUGH_REASON } from "@/lib/groups/event-status"
 import { getCheckinWindow, toEventDateAndTime, toEventInstant, weeklyDates } from "@/lib/groups/event-time"
+import { formatPlace, getMapUrl } from "@/lib/groups/place-format"
 import { toApiEvent } from "@/lib/groups/public-api"
 import {
-  eventSchema, publicCancelSchema, publicEventCreateSchema, publicEventUpdateSchema, publicGroupUpdateSchema,
+  eventSchema, placeSchema, publicCancelSchema, publicEventCreateSchema, publicEventUpdateSchema, publicGroupUpdateSchema,
 } from "@/lib/groups/schemas"
 
 const startsAt = toEventInstant("2027-01-06", "19:00")
 const at = (hoursBefore: number) => new Date(startsAt.getTime() - hoursBefore * 3_600_000)
+const place = {
+  id: "p", name: "Shopping Central", meetingPoint: "praça de alimentação", address: "Rua A, 100",
+  neighborhood: "Aldeota", mapUrl: null,
+}
 const event = {
+  format: "online" as const,
+  placeId: null,
   startsAt,
   durationMinutes: 60,
   minParticipants: 3,
@@ -70,6 +77,13 @@ describe("getEventStatus", () => {
     expect(status({ checkinCount: 2, finalizedAt: at(1) }, -1)).toMatchObject({ key: "done" })
   })
 
+  it("sem local, não abre o check-in e cancela no prazo", () => {
+    const pending = { format: "in_person", checkinCount: 0 }
+    expect(status(pending, 10)).toMatchObject({ key: "pending", checkin: "not_open", detail: "local a definir" })
+    expect(status(pending, 1)).toMatchObject({ key: "cancelled", detail: NO_PLACE_REASON })
+    expect(status({ ...pending, placeId: "p" }, 10)).toMatchObject({ checkin: "open" })
+  })
+
   it("mostra o motivo do cancelamento", () => {
     expect(status({ checkinCount: 5, cancelledAt: at(3), cancelReason: "chuva" }, 2)).toMatchObject({
       key: "cancelled",
@@ -86,8 +100,9 @@ describe("validação", () => {
 
   it("recusa limites, datas e locais inválidos", () => {
     expect(eventSchema.safeParse(input).success).toBe(true)
+    expect(eventSchema.parse({ ...input, format: "in_person" }).place_id).toBeNull()
     for (const bad of [
-      { max_participants: 2 }, { date: "2027-02-30" }, { format: "in_person" }, { time: "23:30" },
+      { max_participants: 2 }, { date: "2027-02-30" }, { format: "in_person", place_id: "x" }, { time: "23:30" },
     ]) {
       expect(eventSchema.safeParse({ ...input, ...bad }).success).toBe(false)
     }
@@ -96,7 +111,7 @@ describe("validação", () => {
   it("a API pública recusa campos privados e links", () => {
     const group_id = "11111111-1111-4111-8111-111111111111"
     expect(publicEventCreateSchema.parse({ ...input, group_id })).toMatchObject({ repeat_weeks: 1 })
-    for (const bad of [{ address: "Rua A" }, { meeting_url: "https://x.com" }, { description: "veja www.x.com" }]) {
+    for (const bad of [{ address: "Rua A" }, { neighborhood: "Aldeota" }, { meeting_url: "https://x.com" }, { description: "veja www.x.com" }]) {
       expect(publicEventCreateSchema.safeParse({ ...input, group_id, ...bad }).success).toBe(false)
     }
     expect(publicGroupUpdateSchema.safeParse({ whatsapp_invite_url: "https://chat.whatsapp.com/x" }).success).toBe(false)
@@ -113,17 +128,36 @@ describe("validação", () => {
 it("a resposta pública não leva dados privados, mesmo que cheguem na consulta", () => {
   const row = {
     ...event, id: "e", groupId: "g", groupName: "G", groupSlug: "g", title: "T", description: null,
-    format: "in_person" as const, neighborhood: "Aldeota", status: getEventStatus(event, at(48)),
-    address: "SEGREDO", meetingUrl: "SEGREDO", checkins: [{ name: "SEGREDO", email: "SEGREDO" }],
+    format: "in_person" as const, place, status: getEventStatus(event, at(48)),
+    meetingUrl: "SEGREDO", checkins: [{ name: "SEGREDO", email: "SEGREDO" }],
   }
   expect(JSON.stringify(toApiEvent(row))).not.toContain("SEGREDO")
+  expect(toApiEvent(row).place).toMatchObject({ meeting_point: "praça de alimentação", address: "Rua A, 100" })
 })
 
 it("a mensagem do WhatsApp leva situação, prazo e link", () => {
   const message = buildEventMessage({
-    ...event, title: "Viagens", format: "online", neighborhood: null,
+    ...event, title: "Viagens", place: null,
     status: { label: "À confirmar", detail: "faltam 2 check-ins" }, url: "https://site/grupos/eventos/1",
   })
   expect(message).toContain("À confirmar, faltam 2 check-ins")
   expect(message).toContain("https://site/grupos/eventos/1")
+})
+
+describe("local", () => {
+  it("junta lugar, ponto de encontro e endereço", () => {
+    expect(formatPlace(place)).toBe("Shopping Central, praça de alimentação. Rua A, 100, Aldeota, Fortaleza, CE")
+  })
+
+  it("usa o link do mapa ou busca o endereço", () => {
+    expect(getMapUrl({ ...place, mapUrl: "https://maps.app.goo.gl/x" })).toBe("https://maps.app.goo.gl/x")
+    expect(decodeURIComponent(getMapUrl(place))).toContain("Shopping Central, Rua A, 100, Aldeota, Fortaleza, CE")
+  })
+
+  it("exige endereço e só aceita mapa em https", () => {
+    const input = { name: "Café", address: "Rua A, 100", neighborhood: "Aldeota", map_url: "", meeting_point: "" }
+    expect(placeSchema.parse(input)).toMatchObject({ map_url: null, meeting_point: null })
+    expect(placeSchema.safeParse({ ...input, address: "" }).success).toBe(false)
+    expect(placeSchema.safeParse({ ...input, map_url: "javascript:alert(1)" }).success).toBe(false)
+  })
 })

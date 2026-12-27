@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { CheckCircle2, ExternalLink, MapPin, Video } from "lucide-react"
+import { CheckCircle2, ExternalLink, Video } from "lucide-react"
 import type { EventStatus } from "@/lib/groups/event-status"
 import type { MemberEventAccess } from "@/lib/groups/event-queries"
 
@@ -11,7 +11,7 @@ interface EventCheckInProps {
   access: MemberEventAccess
 }
 
-/** Check-in e, para quem já fez, o link ou o endereço do encontro. */
+/** Check-in e, para quem já fez, o link da reunião. */
 export function EventCheckIn({ event, access }: EventCheckInProps) {
   const router = useRouter()
   const [sending, setSending] = useState(false)
@@ -19,7 +19,7 @@ export function EventCheckIn({ event, access }: EventCheckInProps) {
   const [error, setError] = useState("")
   const busy = sending || refreshing
   const { status } = event
-  const { checkedIn, meetingUrl, address } = access
+  const { checkedIn, meetingUrl } = access
 
   async function change(method: "POST" | "DELETE") {
     setSending(true)
@@ -65,12 +65,6 @@ export function EventCheckIn({ event, access }: EventCheckInProps) {
           <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
         </a>
       )}
-      {address && (
-        <p className="flex items-start gap-2 text-lg">
-          <MapPin className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-          {address}
-        </p>
-      )}
 
       {error && <p role="alert" className="font-semibold text-destructive">{error}</p>}
       {isOpen && !checkedIn && !status.isFull && (
@@ -98,8 +92,9 @@ function getHint({ status, format }: EventCheckInProps["event"], access: MemberE
   const isOnline = format === "online"
   if (status.checkin === "closed") {
     if (!access.checkedIn) return "O check-in foi encerrado."
-    if (isOnline) return access.meetingUrl ? "O encontro está confirmado." : "O encontro está confirmado. O link está sendo preparado: volte em alguns minutos."
-    return access.address ? "O encontro está confirmado." : "O encontro está confirmado. O endereço será informado em breve."
+    return isOnline && !access.meetingUrl
+      ? "O encontro está confirmado. O link está sendo preparado: volte em alguns minutos."
+      : "O encontro está confirmado."
   }
   if (access.checkedIn) {
     return isOnline

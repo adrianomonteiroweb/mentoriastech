@@ -6,6 +6,7 @@ import { communityGroups, db } from "@/lib/db"
 import { GroupError, groupErrorResponse } from "@/lib/groups/errors"
 import type { PublicEvent } from "@/lib/groups/event-queries"
 import { isUuid } from "@/lib/groups/events"
+import { getMapUrl, PLACE_CITY, type EventPlace } from "@/lib/groups/place-format"
 import type { PublicGroup } from "@/lib/groups/queries"
 import { SITE_URL } from "@/lib/site"
 import { enforcePublicPostRateLimit, PublicPostError, readLimitedJson } from "@/lib/utils/public-post"
@@ -96,6 +97,18 @@ export function toApiGroup(group: PublicGroup) {
   }
 }
 
+export function toApiPlace(place: EventPlace) {
+  return {
+    id: place.id,
+    name: place.name,
+    meeting_point: place.meetingPoint,
+    address: place.address,
+    neighborhood: place.neighborhood,
+    city: PLACE_CITY,
+    map_url: getMapUrl(place),
+  }
+}
+
 /** Lista fechada de campos: nada privado entra aqui, mesmo que a consulta mude. */
 export function toApiEvent(event: PublicEvent) {
   return {
@@ -104,8 +117,8 @@ export function toApiEvent(event: PublicEvent) {
     title: event.title,
     description: event.description,
     format: event.format,
-    city: event.format === "in_person" ? "Fortaleza, CE" : null,
-    neighborhood: event.neighborhood,
+    city: event.format === "in_person" ? PLACE_CITY : null,
+    place: event.place && toApiPlace(event.place),
     starts_at: event.startsAt.toISOString(),
     duration_minutes: event.durationMinutes,
     min_participants: event.minParticipants,

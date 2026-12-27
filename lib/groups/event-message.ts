@@ -1,3 +1,4 @@
+import { formatPlace, PLACE_PENDING, type EventPlace } from "@/lib/groups/place-format"
 import { formatEventDate, formatEventDateShort } from "@/lib/groups/event-time"
 
 /** Mensagem pronta para o grupo do WhatsApp. O link é igual para todos. */
@@ -5,7 +6,7 @@ export function buildEventMessage(event: {
   title: string
   startsAt: Date | string
   format: "online" | "in_person"
-  neighborhood: string | null
+  place: EventPlace | null
   minParticipants: number
   maxParticipants: number
   checkinClosesAt: Date | string
@@ -13,7 +14,11 @@ export function buildEventMessage(event: {
   url: string
 }): string {
   const place =
-    event.format === "online" ? "Online, pelo Google Meet" : `Presencial, ${event.neighborhood}, Fortaleza, CE`
+    event.format === "online"
+      ? "Online, pelo Google Meet"
+      : event.place
+        ? `Presencial: ${formatPlace(event.place)}`
+        : PLACE_PENDING
   return [
     `*${event.title}*`,
     `${formatEventDate(event.startsAt)} (horário de Fortaleza)`,

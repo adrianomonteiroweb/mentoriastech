@@ -219,8 +219,7 @@ BEGIN
   -- Sem o id da agenda, o Stage nao apaga nem altera reunioes reais.
   IF to_regclass('public.group_events') IS NOT NULL THEN
     UPDATE public.group_events
-    SET address = CASE WHEN address IS NULL THEN NULL ELSE 'Endereco ficticio, 100' END,
-        meeting_url = NULL,
+    SET meeting_url = NULL,
         calendar_event_id = NULL,
         calendar_owner_id = NULL,
         updated_at = now();

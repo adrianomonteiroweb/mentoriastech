@@ -6,9 +6,11 @@ import { holidayFallsOn, listHolidays } from "@/lib/db/holidays"
 import { deleteCalendarEvent } from "@/lib/google-calendar"
 import { GroupError } from "@/lib/groups/errors"
 import { listEventRecipients, notifyEventChanged, notifyEventResult, prepareEventResult } from "@/lib/groups/event-notifications"
+import { approvedCheckins } from "@/lib/groups/event-queries"
 import {
   getCheckinWindow, HOUR_MS, CHECKIN_CLOSES_HOURS, MINUTE_MS, toEventDateAndTime, toEventInstant, weeklyDates,
 } from "@/lib/groups/event-time"
+import { assertActivePlace } from "@/lib/groups/places"
 import { eventSchema, type EventInput } from "@/lib/groups/schemas"
 import { settleEvents } from "@/lib/groups/settle-events"
 
@@ -49,8 +51,7 @@ function toColumns(input: EventInput) {
     durationMinutes: input.duration_minutes,
     minParticipants: input.min_participants,
     maxParticipants: input.max_participants,
-    neighborhood: isOnline ? null : input.neighborhood,
-    address: isOnline ? null : input.address,
+    placeId: isOnline ? null : input.place_id,
     meetingUrl: isOnline ? input.meeting_url : null,
   }
 }
@@ -67,6 +68,9 @@ export async function createEvents(groupId: string, values: unknown, repeatWeeks
   if (!group) throw new GroupError("Grupo não encontrado", 404)
   if (group.status === "archived") throw new GroupError("Este grupo está arquivado.", 409)
 
+  const columns = toColumns(input)
+  if (columns.placeId) await assertActivePlace(columns.placeId)
+
   getSchedule(input.date, input.time)
   const holidays = repeatWeeks > 1 ? await listHolidays() : []
   const { dates, skipped } = weeklyDates(input.date, repeatWeeks, (date) =>
@@ -77,7 +81,7 @@ export async function createEvents(groupId: string, values: unknown, repeatWeeks
     .insert(groupEvents)
     .values(
       dates.map((date) => ({
-        ...toColumns(input),
+        ...columns,
         ...getSchedule(date, input.time),
         groupId,
         seriesId,
@@ -103,8 +107,7 @@ export async function updateEvent(event: GroupEvent, changes: Partial<EventInput
     duration_minutes: event.durationMinutes,
     min_participants: event.minParticipants,
     max_participants: event.maxParticipants,
-    neighborhood: event.neighborhood,
-    address: event.address,
+    place_id: event.placeId,
     meeting_url: event.meetingUrl,
     ...changes,
   })
@@ -136,18 +139,36 @@ export async function updateEvent(event: GroupEvent, changes: Partial<EventInput
     )
   }
 
+  if (columns.placeId && columns.placeId !== event.placeId) await assertActivePlace(columns.placeId)
+  // Mudar data ou modalidade zera os check-ins, então o local pode voltar a ficar em aberto.
+  const losesPlace = !isMoved && event.placeId !== null && columns.placeId === null
+  if (losesPlace && (event.finalizedAt || recipients.length > 0)) {
+    throw new GroupError("Já há check-ins neste evento. Troque o local em vez de deixar a definir.", 409)
+  }
+
   const unchangedState = event.finalizedAt
     ? sql`group_events.finalized_at is not null`
     : sql`group_events.finalized_at is null and group_events.checkin_closes_at > now()`
-  const [updated] = await db
-    .update(groupEvents)
-    .set({
-      ...columns,
-      ...(isMoved ? getSchedule(input.date, input.time) : {}),
-      updatedAt: new Date(),
-    })
-    .where(and(eq(groupEvents.id, event.id), isNull(groupEvents.cancelledAt), unchangedState))
-    .returning()
+  // A trava vem antes: um check-in simultâneo é visto na contagem do update.
+  const [, [updated]] = await db.batch([
+    db.select({ id: groupEvents.id }).from(groupEvents).where(eq(groupEvents.id, event.id)).for("update"),
+    db
+      .update(groupEvents)
+      .set({
+        ...columns,
+        ...(isMoved ? getSchedule(input.date, input.time) : {}),
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(groupEvents.id, event.id),
+          isNull(groupEvents.cancelledAt),
+          unchangedState,
+          losesPlace ? sql`${approvedCheckins} = 0` : undefined,
+        ),
+      )
+      .returning(),
+  ])
   if (!updated) throw new GroupError("Este evento acabou de mudar. Recarregue a página.", 409)
 
   if (isMoved) {
@@ -155,15 +176,21 @@ export async function updateEvent(event: GroupEvent, changes: Partial<EventInput
   }
 
   const isPlaceChanged =
-    updated.neighborhood !== event.neighborhood ||
-    (event.address !== null && updated.address !== event.address) ||
+    updated.placeId !== event.placeId ||
     (event.meetingUrl !== null && updated.meetingUrl !== event.meetingUrl)
   if (isMoved || isPlaceChanged) after(() => notifyEventChanged(updated, recipients, isMoved))
-  // Endereço ou link preenchido agora pode liberar o aviso de confirmação.
+  // Link preenchido agora pode liberar o aviso de confirmação.
   await settleEvents({ eventId: event.id })
 }
 
+function assertPlaceDefined(event: GroupEvent) {
+  if (event.format === "in_person" && !event.placeId && !event.cancelledAt && !event.finalizedAt) {
+    throw new GroupError("Defina o local do evento para liberar o check-in.", 409)
+  }
+}
+
 export async function openCheckin(event: GroupEvent) {
+  assertPlaceDefined(event)
   const [opened] = await db
     .update(groupEvents)
     .set({ checkinOpensAt: sql`least(${groupEvents.checkinOpensAt}, now())`, updatedAt: new Date() })
@@ -181,6 +208,7 @@ export async function openCheckin(event: GroupEvent) {
 
 /** Encerra agora: confirma ou cancela, cria a reunião e avisa. */
 export async function closeCheckin(event: GroupEvent) {
+  assertPlaceDefined(event)
   const [closed] = await db
     .update(groupEvents)
     .set({ checkinClosesAt: sql`now()`, updatedAt: new Date() })

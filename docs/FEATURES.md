@@ -59,18 +59,22 @@ Plataforma de mentorias em tecnologia. Permite agendamento de mentorias gratuita
 - Check-in abre 24h antes e encerra 1h antes, no horario de Fortaleza. O painel e a API podem abrir ou encerrar antes. Maximo e prazo sao garantidos no banco
 - Repeticao: ate 12 semanas, cada data independente. As repeticoes em feriado sao puladas
 - Encerramento sem tarefa agendada (`lib/groups/settle-events.ts`): o primeiro acesso depois do prazo grava o resultado, cria o Meet e envia os e-mails, uma unica vez. Sem acesso, espera
-- Meet na agenda do responsavel ou, se falhar, na do admin. Link so para quem fez check-in, depois do encerramento; endereco so para quem fez check-in
+- Meet na agenda do responsavel ou, se falhar, na do admin. Link so para quem fez check-in, depois do encerramento
 - Mudar data, horario ou modalidade zera os check-ins e avisa. Depois do encerramento, so textos e local mudam
+- Local (`group_places`, `lib/groups/places.ts`): o admin cadastra em `/admin/groups` o lugar, o ponto de encontro (ex.: praca de alimentacao), o endereco, o bairro e o mapa. **Tudo publico**, sempre em Fortaleza. Migracao: `pnpm db:apply:group-places`, depois de `db:apply:group-events`
+- Sem local, o presencial fica "local a definir": ninguem faz check-in e, 1h antes, ele e cancelado. Trocar ou corrigir o local mantem os check-ins e avisa. Local ja usado so pode ser arquivado
 - Painel: aba Eventos em `/admin/groups/[id]`, com mensagem pronta para o WhatsApp, check-in por um membro, cancelar e excluir
 
 ### API Publica de Grupos e Eventos
 
 - **Sem token**, por decisao do dono. Limite por IP (`PUBLIC_POST_DAILY_LIMIT`), 32 KB por envio e registro em `audit_logs`
-- Nunca devolve nomes, contatos, convite do WhatsApp, link da reuniao ou endereco. Recusa esses campos e textos com links. Nao exclui, nao aprova pedidos e nao faz check-in por alguem
+- Nunca devolve nomes, contatos, convite do WhatsApp, link da reuniao. Recusa esses campos e textos com links. Nao exclui, nao aprova pedidos e nao faz check-in por alguem
+- `GET /api/public/docs`: spec em JSON (OpenAPI 3.1) com rotas, campos, exemplos, limites e erros (`lib/groups/public-api-docs.ts`)
 - `GET /api/public/groups`, `GET /api/public/groups/{id ou slug}`
 - `POST /api/public/groups`: `name`, `description`, `max_members`, `language` (`en`, `fr`, `es`), `status` (padrao `draft`)
 - `PATCH /api/public/groups/{id ou slug}`: qualquer campo acima. `status`: `open`, `closed`, `draft`, `archived`
 - `GET /api/public/group-events?group_id=&status=`, `GET /api/public/group-events/{id}`: eventos que ainda nao terminaram; `status`: `pending`, `confirmed`, `cancelled`, `done`
+- `GET /api/public/group-places`: locais ativos, para obter o `place_id`. O cadastro e so pelo painel
 - `POST /api/public/group-events`: exemplo abaixo. `PATCH /api/public/group-events/{id}`: os mesmos campos, menos `group_id` e `repeat_weeks`
 - `POST /api/public/group-events/{id}/check-in/open` e `/close`; `POST /api/public/group-events/{id}/cancel` com `reason`
 
@@ -80,7 +84,7 @@ curl -X POST https://SEU-DOMINIO/api/public/group-events \
   -d '{"group_id":"UUID","title":"Viagens","format":"online","date":"2027-01-06","time":"19:00","duration_minutes":60,"min_participants":3,"max_participants":10,"repeat_weeks":4}'
 ```
 
-Presencial usa `"format":"in_person"` e exige `neighborhood`. O endereco completo e informado no painel.
+Presencial usa `"format":"in_person"` e `place_id`, de `GET /api/public/group-places`. Sem `place_id`, ou com `null`, fica com o local a definir.
 
 ### Limite de Solicitacoes
 

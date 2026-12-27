@@ -1,4 +1,5 @@
 import { CalendarDays, MapPin, Users, Video } from "lucide-react"
+import { EventPlaceDetails } from "@/components/groups/event-place"
 import type { PublicEvent } from "@/lib/groups/event-queries"
 import { formatEventDate } from "@/lib/groups/event-time"
 
@@ -17,7 +18,7 @@ export function EventSummary({ event }: { event: PublicEvent }) {
       </li>
       <li className="flex items-start gap-2">
         <PlaceIcon className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-        {isOnline ? "Online, pelo Google Meet" : `Presencial, ${event.neighborhood}, Fortaleza, CE`}
+        {isOnline ? "Online, pelo Google Meet" : <EventPlaceDetails place={event.place} />}
       </li>
       <li className="flex items-start gap-2">
         <Users className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />

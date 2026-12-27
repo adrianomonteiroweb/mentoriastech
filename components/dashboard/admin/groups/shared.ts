@@ -1,4 +1,5 @@
 import type { EventStatus } from "@/lib/groups/event-status"
+import type { EventPlace } from "@/lib/groups/place-format"
 import type { GroupStatus } from "@/lib/groups/status"
 
 export interface ResponsibleOption {
@@ -19,12 +20,16 @@ export interface AdminEvent {
   min_participants: number
   max_participants: number
   checkin_closes_at: string
-  neighborhood: string
-  address: string
+  place: EventPlace | null
   meeting_url: string
   is_finalized: boolean
   status: EventStatus
   checkins: { profile_id: string; name: string }[]
+}
+
+export interface AdminPlace extends EventPlace {
+  isArchived: boolean
+  isUsed: boolean
 }
 
 export const GROUP_STATUS_LABELS: Record<GroupStatus, string> = {

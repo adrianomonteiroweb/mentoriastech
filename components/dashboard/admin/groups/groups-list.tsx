@@ -12,6 +12,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import type { GroupStatus } from "@/lib/groups/status"
 import { GroupForm } from "./group-form"
+import { Places } from "./places"
 import { GROUP_STATUS_LABELS, requestJson, type ResponsibleOption } from "./shared"
 
 interface GroupsResponse {
@@ -101,6 +102,8 @@ export function GroupsList() {
           ))}
         </ul>
       )}
+
+      {groups.can_manage && <Places />}
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">

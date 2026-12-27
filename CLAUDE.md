@@ -47,6 +47,8 @@ app/
     minhas-mentorias/groups/[membershipId]/route.ts # DELETE sair do grupo
     minhas-mentorias/group-events/[id]/check-in/route.ts # POST/DELETE check-in do membro
     public/groups/            # API pública de grupos, SEM token (GET, POST, PATCH)
+    public/docs/              # Spec OpenAPI (JSON) da API pública de grupos, eventos e locais
+    public/group-places/      # Locais dos eventos, SEM token e só leitura (GET)
     public/group-events/      # API pública de eventos, SEM token (GET, POST, PATCH, check-in, cancel)
     minhas-mentorias/login/route.ts           # POST login do mentorado (e-mail e senha)
     minhas-mentorias/forgot-password/route.ts # POST link para criar/redefinir senha
@@ -81,6 +83,7 @@ app/
       settings/route.ts       # GET/PUT configurações
       mentees/route.ts        # GET mentorados
       groups/                 # Grupos: criar (só admin), editar e decidir pedidos (responsável)
+      groups/places/          # Locais dos eventos presenciais (cadastro só admin)
       groups/[id]/events/     # Eventos: criar, editar, check-in, cancelar e excluir
       content/route.ts        # POST criar conteúdo
       content/[id]/route.ts   # PUT/DELETE conteúdo
@@ -140,6 +143,8 @@ lib/
   utils.ts                    # cn() utility
   groups/                     # Grupos: situação, consultas, pedidos, aprovação e e-mails
     settle-events.ts          # Encerra check-in, cria o Meet e avisa, no primeiro acesso após o prazo
+    places.ts                 # Locais públicos dos eventos presenciais, em Fortaleza
+    public-api-docs.ts        # Spec de /api/public/docs. Mudou a API pública, mude aqui
     public-api.ts             # Limites e formato da API pública (nada privado)
   booking/request-limit.ts    # Limite de solicitações gratuitas
   booking/drafts.ts           # Rascunho, reserva do horário e envio da solicitação

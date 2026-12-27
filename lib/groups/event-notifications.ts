@@ -1,9 +1,10 @@
 import { eq } from "drizzle-orm"
-import { communityGroups, db, groupEvents, type GroupEvent } from "@/lib/db"
+import { communityGroups, db, groupEvents, groupPlaces, type GroupEvent } from "@/lib/db"
 import { sendEmail } from "@/lib/email"
 import { groupEventCancelledEmail, groupEventChangedEmail, groupEventConfirmedEmail } from "@/lib/email-templates"
-import { listCheckins, type EventRecipient } from "@/lib/groups/event-queries"
+import { listCheckins, placeColumns, type EventRecipient } from "@/lib/groups/event-queries"
 import { formatEventDate } from "@/lib/groups/event-time"
+import { formatPlace, PLACE_PENDING } from "@/lib/groups/place-format"
 import { SITE_URL } from "@/lib/site"
 
 async function describeEvent(event: GroupEvent) {
@@ -12,10 +13,14 @@ async function describeEvent(event: GroupEvent) {
     .from(communityGroups)
     .where(eq(communityGroups.id, event.groupId))
     .limit(1)
+  const [place] = event.placeId
+    ? await db.select(placeColumns).from(groupPlaces).where(eq(groupPlaces.id, event.placeId)).limit(1)
+    : []
   return {
     title: event.title,
     groupName: group?.name ?? "",
     when: `${formatEventDate(event.startsAt)} (horário de Fortaleza)`,
+    where: event.format === "online" ? null : place ? formatPlace(place) : PLACE_PENDING,
     link: `${SITE_URL}/grupos/eventos/${event.id}`,
   }
 }
@@ -41,7 +46,7 @@ export async function prepareEventResult(event: GroupEvent): Promise<() => Promi
     sendToAll(recipients, (name) =>
       event.cancelledAt
         ? groupEventCancelledEmail({ ...details, name, reason: event.cancelReason ?? "" })
-        : groupEventConfirmedEmail({ ...details, ...getPlace(event), name }),
+        : groupEventConfirmedEmail({ ...details, name, meetingUrl: event.meetingUrl }),
     )
 }
 
@@ -70,13 +75,4 @@ export async function notifyEventChanged(
   } catch (error) {
     console.error("[groups/notify] Falha ao avisar a mudança:", error)
   }
-}
-
-function getPlace(event: GroupEvent) {
-  return event.format === "online"
-    ? { meetingUrl: event.meetingUrl, address: null }
-    : {
-        meetingUrl: null,
-        address: [event.address, event.neighborhood, "Fortaleza, CE"].filter(Boolean).join(", "),
-      }
 }

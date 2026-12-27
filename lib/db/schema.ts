@@ -2745,9 +2745,8 @@ export const groupEvents = pgTable(
     maxParticipants: integer("max_participants").notNull(),
     checkinOpensAt: timestamp("checkin_opens_at", { withTimezone: true }).notNull(),
     checkinClosesAt: timestamp("checkin_closes_at", { withTimezone: true }).notNull(),
-    neighborhood: text("neighborhood"),
-    /** Privado: só para quem fez check-in. */
-    address: text("address"),
+    /** Só no presencial. Sem local, o check-in não abre. */
+    placeId: uuid("place_id").references(() => groupPlaces.id, { onDelete: "restrict" }),
     /** Privado: só para quem fez check-in, depois do encerramento. */
     meetingUrl: text("meeting_url"),
     calendarEventId: text("calendar_event_id"),
@@ -2769,10 +2768,34 @@ export const groupEvents = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("idx_group_events_group_starts").on(table.groupId, table.startsAt)],
+  (table) => [
+    index("idx_group_events_group_starts").on(table.groupId, table.startsAt),
+    index("idx_group_events_place").on(table.placeId),
+  ],
 );
 
 export type GroupEvent = typeof groupEvents.$inferSelect;
+
+// -----------------------------------------------------------------------------
+// GROUP_PLACES — locais dos eventos presenciais, em Fortaleza, CE. Tudo público
+// -----------------------------------------------------------------------------
+export const groupPlaces = pgTable("group_places", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  /** Ponto dentro do lugar, como "Praça de alimentação". */
+  meetingPoint: text("meeting_point"),
+  address: text("address").notNull(),
+  neighborhood: text("neighborhood").notNull(),
+  mapUrl: text("map_url"),
+  /** Arquivado: sai da lista de escolha, mas segue nos eventos. */
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
 
 // -----------------------------------------------------------------------------
 // GROUP_EVENT_CHECKINS — check-in de um membro em um evento

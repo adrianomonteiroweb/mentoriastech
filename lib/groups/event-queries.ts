@@ -1,6 +1,7 @@
 import { and, asc, eq, getTableColumns, gt, inArray, sql, type SQL } from "drizzle-orm"
-import { communityGroups, db, groupEventCheckins, groupEvents, groupMemberships, profiles } from "@/lib/db"
+import { communityGroups, db, groupEventCheckins, groupEvents, groupMemberships, groupPlaces, profiles } from "@/lib/db"
 import { getEventStatus, type EventStatus } from "@/lib/groups/event-status"
+import type { EventPlace } from "@/lib/groups/place-format"
 import type { MembershipStatus } from "@/lib/groups/status"
 
 /** Só conta quem segue aprovado no grupo. Usar em consultas ou updates de group_events. */
@@ -10,9 +11,21 @@ export const approvedCheckins = sql<number>`(
   where c.event_id = group_events.id and m.group_id = group_events.group_id
 )`
 
+/** Presencial ainda sem local. Usar em consultas ou updates de group_events. */
+export const isPlaceMissing = sql`(group_events.format = 'in_person' and group_events.place_id is null)`
+
+export const placeColumns = {
+  id: groupPlaces.id,
+  name: groupPlaces.name,
+  meetingPoint: groupPlaces.meetingPoint,
+  address: groupPlaces.address,
+  neighborhood: groupPlaces.neighborhood,
+  mapUrl: groupPlaces.mapUrl,
+}
+
 const hasNotEnded = sql`${groupEvents.startsAt} + make_interval(mins => ${groupEvents.durationMinutes}) > now()`
 
-/** Dados públicos do evento. NUNCA incluir link, endereço nem quem fez check-in. */
+/** Dados públicos do evento. NUNCA incluir o link da reunião nem quem fez check-in. */
 export interface PublicEvent {
   id: string
   groupId: string
@@ -23,7 +36,8 @@ export interface PublicEvent {
   format: "online" | "in_person"
   startsAt: Date
   durationMinutes: number
-  neighborhood: string | null
+  /** Vazio no online e enquanto o presencial está com o local a definir. */
+  place: EventPlace | null
   minParticipants: number
   maxParticipants: number
   checkinOpensAt: Date
@@ -44,7 +58,8 @@ async function selectPublicEvents(where: SQL | undefined): Promise<PublicEvent[]
       format: groupEvents.format,
       startsAt: groupEvents.startsAt,
       durationMinutes: groupEvents.durationMinutes,
-      neighborhood: groupEvents.neighborhood,
+      placeId: groupEvents.placeId,
+      place: placeColumns,
       minParticipants: groupEvents.minParticipants,
       maxParticipants: groupEvents.maxParticipants,
       checkinOpensAt: groupEvents.checkinOpensAt,
@@ -56,13 +71,14 @@ async function selectPublicEvents(where: SQL | undefined): Promise<PublicEvent[]
     })
     .from(groupEvents)
     .innerJoin(communityGroups, eq(communityGroups.id, groupEvents.groupId))
+    .leftJoin(groupPlaces, eq(groupPlaces.id, groupEvents.placeId))
     .where(and(inArray(communityGroups.status, ["open", "closed"]), where))
     .orderBy(asc(groupEvents.startsAt))
     .limit(100)
 
-  return rows.map(({ cancelledAt, cancelReason, finalizedAt, ...event }) => ({
+  return rows.map(({ placeId, cancelledAt, cancelReason, finalizedAt, ...event }) => ({
     ...event,
-    status: getEventStatus({ ...event, cancelledAt, cancelReason, finalizedAt }),
+    status: getEventStatus({ ...event, placeId, cancelledAt, cancelReason, finalizedAt }),
   }))
 }
 
@@ -83,7 +99,6 @@ export interface MemberEventAccess {
   eventId: string
   membership: MembershipStatus | null
   checkedIn: boolean
-  address: string | null
   meetingUrl: string | null
 }
 
@@ -97,7 +112,6 @@ export async function getMemberEventAccess(
       eventId: groupEvents.id,
       membership: groupMemberships.status,
       checkinId: groupEventCheckins.id,
-      address: groupEvents.address,
       meetingUrl: groupEvents.meetingUrl,
       finalizedAt: groupEvents.finalizedAt,
       cancelledAt: groupEvents.cancelledAt,
@@ -123,15 +137,14 @@ export async function getMemberEventAccess(
   return new Map(
     rows.map((row) => {
       const checkedIn = row.membership === "approved" && row.checkinId !== null
-      const canSee = checkedIn && !row.cancelledAt
+      const canSeeMeeting = checkedIn && !row.cancelledAt && row.finalizedAt !== null
       return [
         row.eventId,
         {
           eventId: row.eventId,
           membership: row.membership,
           checkedIn,
-          address: canSee ? row.address : null,
-          meetingUrl: canSee && row.finalizedAt ? row.meetingUrl : null,
+          meetingUrl: canSeeMeeting ? row.meetingUrl : null,
         },
       ]
     }),
@@ -167,8 +180,9 @@ export function approvedGroupIds(email: string) {
 export async function listAdminEvents(groupId: string) {
   const [events, checkins] = await Promise.all([
     db
-      .select({ ...getTableColumns(groupEvents), checkinCount: approvedCheckins })
+      .select({ ...getTableColumns(groupEvents), place: placeColumns, checkinCount: approvedCheckins })
       .from(groupEvents)
+      .leftJoin(groupPlaces, eq(groupPlaces.id, groupEvents.placeId))
       .where(
         and(
           eq(groupEvents.groupId, groupId),

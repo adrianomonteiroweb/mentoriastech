@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm"
 import { db, groupEvents, profiles } from "@/lib/db"
 import { GroupError } from "@/lib/groups/errors"
-import { approvedCheckins, getMemberEventAccess } from "@/lib/groups/event-queries"
+import { approvedCheckins, getMemberEventAccess, isPlaceMissing } from "@/lib/groups/event-queries"
 import { settleEvents } from "@/lib/groups/settle-events"
 
 const lockEvent = (eventId: string) =>
@@ -36,6 +36,7 @@ export async function addCheckin(params: {
       where group_events.id = ${eventId}::uuid
         and m.profile_id = ${profileId}::uuid
         and ${acceptsChanges}
+        and not ${isPlaceMissing}
         and (${source}::text = 'admin' or group_events.checkin_opens_at <= now())
         and ${approvedCheckins} < group_events.max_participants
       on conflict (event_id, profile_id) do nothing
@@ -50,6 +51,7 @@ async function explainRefusal(eventId: string, profileId: string) {
   const [event] = await db
     .select({
       isOver: sql<boolean>`not (${acceptsChanges})`,
+      isPlaceMissing: sql<boolean>`${isPlaceMissing}`,
       isOpen: sql<boolean>`${groupEvents.checkinOpensAt} <= now()`,
       isFull: sql<boolean>`${approvedCheckins} >= ${groupEvents.maxParticipants}`,
     })
@@ -69,6 +71,9 @@ async function explainRefusal(eventId: string, profileId: string) {
   }
   if (access.checkedIn) return
   if (event.isOver) throw new GroupError("O check-in deste evento já foi encerrado.", 409)
+  if (event.isPlaceMissing) {
+    throw new GroupError("O check-in abre quando o local do evento for definido.", 409)
+  }
   if (event.isFull) throw new GroupError("As vagas deste evento estão preenchidas.", 409)
   if (!event.isOpen) throw new GroupError("O check-in deste evento ainda não abriu.", 409)
   throw new GroupError("Não foi possível fazer o check-in. Tente novamente.", 409)

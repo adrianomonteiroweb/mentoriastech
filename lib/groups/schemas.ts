@@ -44,6 +44,26 @@ export const groupSchema = z.object({
 
 export type GroupInput = z.infer<typeof groupSchema>
 
+const optionalText = (max: number, message: string) =>
+  z.string().trim().max(max, message).nullish().transform((value) => value || null)
+
+/** Local de eventos presenciais. Todos os campos aparecem no site. */
+export const placeSchema = z.object({
+  name: z.string().trim().min(2, "Informe o nome do lugar").max(120, "O nome pode ter até 120 caracteres"),
+  meeting_point: optionalText(120, "O ponto de encontro pode ter até 120 caracteres"),
+  address: z.string().trim().min(5, "Informe o endereço").max(300, "O endereço pode ter até 300 caracteres"),
+  neighborhood: z.string().trim().min(2, "Informe o bairro").max(80, "O bairro pode ter até 80 caracteres"),
+  map_url: z
+    .string()
+    .trim()
+    .max(500)
+    .regex(/^(https:\/\/\S+)?$/, "O link do mapa deve começar com https://")
+    .nullish()
+    .transform((value) => value || null),
+})
+
+export type PlaceInput = z.infer<typeof placeSchema>
+
 const HAS_LINK = /https?:|www\./i
 const isRealDate = (value: string) => {
   const date = new Date(`${value}T00:00:00Z`)
@@ -75,22 +95,16 @@ const eventFields = {
     .max(480, "A duração máxima é de 8 horas"),
   min_participants: count("Informe o mínimo de participantes"),
   max_participants: count("Informe o máximo de participantes"),
-  neighborhood: z
+  /** Local cadastrado. Vazio no presencial é "local a definir". */
+  place_id: z
     .string()
-    .trim()
-    .max(80, "O bairro pode ter até 80 caracteres")
+    .uuid("Escolha um local da lista")
     .nullish()
-    .transform((value) => value || null),
+    .transform((value) => value ?? null),
 }
 
 /** Campos privados: só o painel grava. A API pública os recusa. */
 const privateEventFields = {
-  address: z
-    .string()
-    .trim()
-    .max(300, "O endereço pode ter até 300 caracteres")
-    .nullish()
-    .transform((value) => value || null),
   meeting_url: z
     .string()
     .trim()
@@ -113,10 +127,6 @@ export const eventSchema = z
   .refine((event) => event.max_participants >= event.min_participants, {
     path: ["max_participants"],
     message: "O máximo não pode ser menor que o mínimo",
-  })
-  .refine((event) => event.format === "online" || event.neighborhood, {
-    path: ["neighborhood"],
-    message: "Informe o bairro em Fortaleza",
   })
   .refine(
     (event) => {

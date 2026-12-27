@@ -78,7 +78,8 @@ export default async function GrupoPage({ params }: Props) {
         <ParticipationFormats />
         <p className="text-base text-muted-foreground">
           O check-in abre 24 horas antes e encerra 1 hora antes. O encontro só é confirmado com o
-          mínimo de participantes. O link ou o endereço aparece para quem fez check-in.
+          mínimo de participantes. No online, o link aparece para quem fez
+          check-in.
         </p>
       </section>
 

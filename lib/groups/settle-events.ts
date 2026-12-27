@@ -3,8 +3,8 @@ import { and, eq, inArray, isNull, sql } from "drizzle-orm"
 import { communityGroups, db, groupEvents, type GroupEvent } from "@/lib/db"
 import { createCalendarEvent, deleteCalendarEvent } from "@/lib/google-calendar"
 import { notifyEventResult } from "@/lib/groups/event-notifications"
-import { approvedCheckins, approvedGroupIds } from "@/lib/groups/event-queries"
-import { NOT_ENOUGH_REASON } from "@/lib/groups/event-status"
+import { approvedCheckins, approvedGroupIds, isPlaceMissing } from "@/lib/groups/event-queries"
+import { NO_PLACE_REASON, NOT_ENOUGH_REASON } from "@/lib/groups/event-status"
 import { toEventDateAndTime } from "@/lib/groups/event-time"
 import { getDefaultMentorId } from "@/lib/utils/auth"
 
@@ -22,13 +22,12 @@ const needsMeeting = sql`(group_events.cancelled_at is null
   and (group_events.meeting_claimed_at is null
     or group_events.meeting_claimed_at < now() - interval '2 minutes'))`
 
-/** A confirmação só é avisada quando já há link ou endereço para informar. */
+/** A confirmação só é avisada quando o online já tem link para informar. */
 const needsNotice = sql`(group_events.notified_at is null
   and group_events.starts_at + make_interval(mins => group_events.duration_minutes) > now()
   and (group_events.cancelled_at is not null
     or (group_events.finalized_at is not null
-      and case when group_events.format = 'online'
-        then group_events.meeting_url else group_events.address end is not null)))`
+      and (group_events.format = 'in_person' or group_events.meeting_url is not null))))`
 
 function inScope(scope: Scope) {
   if ("eventId" in scope) return eq(groupEvents.id, scope.eventId)
@@ -68,7 +67,10 @@ async function settleEvent(eventId: string) {
 
 async function saveResult(eventId: string) {
   // Trava antes de contar: um check-in que chegou no último segundo é visto.
-  const enough = sql`${approvedCheckins} >= group_events.min_participants`
+  const cancelReason = sql`case
+    when ${isPlaceMissing} then ${NO_PLACE_REASON}::text
+    when ${approvedCheckins} < group_events.min_participants then ${NOT_ENOUGH_REASON}::text
+  end`
   await db.batch([
     db
       .select({ id: groupEvents.id })
@@ -79,8 +81,8 @@ async function saveResult(eventId: string) {
       .update(groupEvents)
       .set({
         finalizedAt: sql`now()`,
-        cancelledAt: sql`case when ${enough} then null else now() end`,
-        cancelReason: sql`case when ${enough} then null else ${NOT_ENOUGH_REASON}::text end`,
+        cancelledAt: sql`case when ${cancelReason} is null then null else now() end`,
+        cancelReason,
         updatedAt: sql`now()`,
       })
       .where(and(eq(groupEvents.id, eventId), needsResult)),

@@ -18,6 +18,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { buildEventMessage } from "@/lib/groups/event-message"
 import { formatEventDate } from "@/lib/groups/event-time"
+import { formatPlace } from "@/lib/groups/place-format"
 import { EventForm } from "./event-form"
 import { requestJson, type AdminEvent } from "./shared"
 
@@ -222,8 +223,9 @@ interface EventItemProps {
 function EventItem({ event, isPast, members, busy, onAction, onEdit, onConfirm }: EventItemProps) {
   const isCancelled = event.status.key === "cancelled"
   const isActive = !isPast && !isCancelled
-  const canChangeCheckin = isActive && event.status.checkin !== "closed"
   const isOnline = event.format === "online"
+  const isPlaceMissing = !isOnline && !event.place && !event.is_finalized
+  const canChangeCheckin = isActive && event.status.checkin !== "closed"
   const missingMembers = members.filter(
     (member) => !event.checkins.some((checkin) => checkin.profile_id === member.profileId),
   )
@@ -234,7 +236,7 @@ function EventItem({ event, isPast, members, busy, onAction, onEdit, onConfirm }
       title: event.title,
       startsAt: event.starts_at,
       format: event.format,
-      neighborhood: event.neighborhood,
+      place: event.place,
       minParticipants: event.min_participants,
       maxParticipants: event.max_participants,
       checkinClosesAt: event.checkin_closes_at,
@@ -257,14 +259,14 @@ function EventItem({ event, isPast, members, busy, onAction, onEdit, onConfirm }
         <h3 className="font-semibold">{event.title}</h3>
         <p className="text-sm text-muted-foreground">
           {formatEventDate(event.starts_at)}, {event.duration_minutes} min.{" "}
-          {isOnline ? "Online" : `Presencial, ${event.neighborhood}`}. Mínimo {event.min_participants}, máximo{" "}
-          {event.max_participants}.
+          {isOnline ? "Online" : "Presencial"}. Mínimo {event.min_participants}, máximo {event.max_participants}.
         </p>
+        {event.place && <p className="text-sm text-muted-foreground">{formatPlace(event.place)}</p>}
       </div>
       <EventStatusBadge status={event.status} />
 
-      {isActive && !isOnline && !event.address && (
-        <Warning>Falta o endereço completo. Informe em Editar: o e-mail de confirmação espera por ele.</Warning>
+      {isActive && isPlaceMissing && (
+        <Warning>Defina o local em Editar para liberar o check-in. Sem local até 1 hora antes, o evento é cancelado.</Warning>
       )}
       {isActive && isOnline && event.is_finalized && !event.meeting_url && (
         <Warning>
@@ -301,7 +303,7 @@ function EventItem({ event, isPast, members, busy, onAction, onEdit, onConfirm }
             </li>
           ))}
         </ul>
-        {canChangeCheckin && missingMembers.length > 0 && (
+        {canChangeCheckin && !isPlaceMissing && missingMembers.length > 0 && (
           <div className="mt-3 flex max-w-sm flex-col gap-1.5">
             <Label htmlFor={`add-checkin-${event.id}`}>Fazer check-in por um membro</Label>
             <Select
@@ -321,7 +323,7 @@ function EventItem({ event, isPast, members, busy, onAction, onEdit, onConfirm }
       </details>
 
       <div className="flex flex-wrap gap-2">
-        {canChangeCheckin && event.status.checkin === "not_open" && (
+        {canChangeCheckin && !isPlaceMissing && event.status.checkin === "not_open" && (
           <Button disabled={busy} onClick={() => onAction("Check-in aberto", { action: "open_checkin" })}>
             Abrir check-in{name}
           </Button>
