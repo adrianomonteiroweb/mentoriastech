@@ -278,6 +278,7 @@ export function toBooking(row: BookingMapperRow): Booking {
     github_url: row.githubUrl ?? null,
     portfolio_url: row.portfolioUrl ?? null,
     resume_id: row.resumeId ?? null,
+    topic_context: (row.topicContext as Record<string, string> | null) ?? null,
     created_at: toIso(row.createdAt) || "",
     updated_at: toIso(row.updatedAt) || "",
   }
@@ -293,6 +294,8 @@ export function toMentoringTopic(row: DbMentoringTopic): MentoringTopic {
     sort_order: row.sortOrder,
     track: row.track,
     mentor_id: row.mentorId,
+    requires_materials: row.requiresMaterials,
+    extras: row.extras ?? null,
     created_at: toIso(row.createdAt) || "",
   }
 }

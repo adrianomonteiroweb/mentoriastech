@@ -10,6 +10,7 @@ export interface UnifiedBookingState {
   focus: FocusValue;
   menteeStage: StageValue;
   menteeGoal: string;
+  topicContext: Record<string, string>;
   topicId: string;
   topicName: string;
   mentorId: string;
@@ -60,6 +61,7 @@ export type BookingAction =
   | { type: "SET_CONTACT"; name: string; email: string; whatsapp: string }
   | { type: "SET_DOCUMENT"; document: string }
   | { type: "SET_NOTES"; notes: string }
+  | { type: "SET_TOPIC_CONTEXT"; topicContext: Record<string, string> }
   | { type: "SET_RETURNING_MENTEE"; isReturningMentee: boolean }
   | {
       type: "SET_ORIGIN";
@@ -101,6 +103,7 @@ export const initialBookingState: UnifiedBookingState = {
   focus: "",
   menteeStage: "",
   menteeGoal: "",
+  topicContext: {},
   topicId: "",
   topicName: "",
   mentorId: "",
@@ -171,13 +174,14 @@ export function bookingReducer(
     case "SET_GOAL":
       return { ...state, menteeGoal: action.menteeGoal };
     case "SET_TOPIC":
-      // Trocar de tema invalida o mentor e o horário escolhidos antes.
+      // Trocar de tema invalida o mentor, horário e respostas de extras antes.
       return {
         ...state,
         topicId: action.topicId,
         topicName: action.topicName,
         mentorId: "",
         mentorName: "",
+        topicContext: {},
         ...EMPTY_SLOT,
       };
     case "SET_MENTOR":
@@ -214,6 +218,8 @@ export function bookingReducer(
       return { ...state, document: action.document };
     case "SET_NOTES":
       return { ...state, notes: action.notes };
+    case "SET_TOPIC_CONTEXT":
+      return { ...state, topicContext: action.topicContext };
     case "SET_RETURNING_MENTEE":
       return {
         ...state,
@@ -306,17 +312,24 @@ export type BookingStepKey =
   | "datetime"
   | "contact"
   | "materials"
+  | "extras"
   | "review"
   | "payment";
 
 export interface StepOptions {
   mentoringType?: UnifiedBookingState["mentoringType"];
   needsMentor?: boolean;
+  /** Exibe a etapa padrão de currículo e links; default true */
+  requiresMaterials?: boolean;
+  /** Exibe a etapa de campos extras configurados pelo admin */
+  hasExtras?: boolean;
 }
 
 export function getSteps({
   mentoringType = "free",
   needsMentor = false,
+  requiresMaterials = true,
+  hasExtras = false,
 }: StepOptions = {}): BookingStepKey[] {
   if (mentoringType === "paid") {
     return ["focus", "topic", "datetime", "contact", "payment"];
@@ -328,7 +341,8 @@ export function getSteps({
     "stage",
     "datetime",
     "contact",
-    "materials",
+    ...(requiresMaterials ? (["materials"] as const) : []),
+    ...(hasExtras ? (["extras"] as const) : []),
     "review",
   ];
 }
@@ -341,6 +355,7 @@ const STEP_LABEL_BY_KEY: Record<BookingStepKey, string> = {
   datetime: "Data e horário",
   contact: "Seus dados",
   materials: "Materiais",
+  extras: "Contexto",
   review: "Confirmação",
   payment: "Pagamento",
 };

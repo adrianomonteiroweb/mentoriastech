@@ -47,6 +47,18 @@ export function BookingPreparation({
         </div>
       )}
 
+      {booking.topic_context && Object.keys(booking.topic_context).length > 0 && (
+        <div className="grid gap-2">
+          <span className="text-xs text-muted-foreground">Respostas do tema</span>
+          {Object.entries(booking.topic_context).map(([key, value]) => (
+            <div key={key} className="grid gap-0.5">
+              <span className="text-xs capitalize text-muted-foreground">{key}</span>
+              <p className="break-words">{String(value)}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
       {links.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {links.map((link) => (

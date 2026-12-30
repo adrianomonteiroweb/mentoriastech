@@ -4,6 +4,7 @@ import {
   bookings,
   db,
   mentoringSlots,
+  mentoringTopics,
   opportunityResumes,
   profiles,
   type BookingDraft,
@@ -210,6 +211,7 @@ export async function saveBookingDraft(
     sessionDate,
     startTime,
     holdUntil,
+    topicContext: answers.topicContext ?? null,
     updatedAt: now,
   }
 
@@ -229,8 +231,12 @@ export async function saveBookingDraft(
   return created
 }
 
-/** O que falta para o rascunho poder ser enviado. */
-export function getMissingMaterials(draft: Pick<BookingDraft, "resumeId" | "linkedinUrl">) {
+/** O que falta para o rascunho poder ser enviado (só quando o tema exige materiais). */
+export function getMissingMaterials(
+  draft: Pick<BookingDraft, "resumeId" | "linkedinUrl">,
+  requiresMaterials = true,
+) {
+  if (!requiresMaterials) return []
   return [
     ...(draft.resumeId ? [] : ["currículo"]),
     ...(draft.linkedinUrl ? [] : ["LinkedIn"]),
@@ -274,7 +280,19 @@ async function cancelReplacedRequests(booking: {
 /** Envia o rascunho: confere materiais, limite e horário e cria a mentoria. */
 export async function submitBookingDraft(draft: BookingDraft) {
   const { answers } = draft
-  const missing = getMissingMaterials(draft)
+
+  // Verifica se o tema exige materiais antes de bloquear o envio.
+  let topicRequiresMaterials = true
+  if (isPersistedId(answers.topicId)) {
+    const [topicRow] = await db
+      .select({ requiresMaterials: mentoringTopics.requiresMaterials })
+      .from(mentoringTopics)
+      .where(eq(mentoringTopics.id, answers.topicId))
+      .limit(1)
+    if (topicRow) topicRequiresMaterials = topicRow.requiresMaterials
+  }
+
+  const missing = getMissingMaterials(draft, topicRequiresMaterials)
   if (missing.length > 0) {
     throw new BookingRequestError(
       `Para solicitar a mentoria, envie: ${missing.join(" e ")}.`,
@@ -321,6 +339,7 @@ export async function submitBookingDraft(draft: BookingDraft) {
         requestedAt: new Date(),
         menteeStage: answers.menteeStage,
         menteeGoal: answers.menteeGoal || null,
+        topicContext: draft.topicContext ?? null,
         originCategory: answers.originCategory ?? null,
         originDescription: answers.originDescription || null,
         resumeId: draft.resumeId,
@@ -388,6 +407,7 @@ export async function describeBookingDraft(draft: BookingDraft, isOwner: boolean
       github: draft.githubUrl ?? profile?.githubUrl ?? "",
       portfolio: draft.portfolioUrl ?? profile?.portfolioUrl ?? "",
     },
+    topicContext: draft.topicContext ?? null,
     savedResumes: isOwner ? resumeRows.map(({ id, label }) => ({ id, label })) : [],
   }
 }

@@ -1,8 +1,9 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
-import { Check, Pencil, Plus, Trash2 } from "lucide-react"
+import { useCallback, useEffect, useId, useState } from "react"
+import { Check, GripVertical, Pencil, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
+import { parseTopicExtras, type TopicExtra, type TopicExtraType } from "@/lib/booking/topic-extras"
 import { useMentorFilter } from "@/components/dashboard/admin/mentor-filter"
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -272,6 +273,111 @@ export function TopicsTable() {
   )
 }
 
+const EXTRA_TYPE_LABELS: Record<TopicExtraType, string> = {
+  text: "Texto curto",
+  textarea: "Texto longo",
+  link: "Link",
+  select: "Seleção",
+  file: "Arquivo",
+}
+
+function newExtra(): TopicExtra {
+  return { id: crypto.randomUUID().slice(0, 8), label: "", type: "text", required: true }
+}
+
+function ExtraFieldEditor({
+  extra,
+  onChange,
+  onRemove,
+}: {
+  extra: TopicExtra
+  onChange: (patch: Partial<TopicExtra>) => void
+  onRemove: () => void
+}) {
+  const uid = useId()
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border p-3">
+      <div className="flex items-center gap-2">
+        <GripVertical className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <div className="flex flex-1 flex-col gap-2">
+          <div className="flex gap-2">
+            <Input
+              aria-label="Rótulo do campo"
+              placeholder="Rótulo"
+              value={extra.label}
+              maxLength={200}
+              onChange={(e) => onChange({ label: e.target.value })}
+              className="flex-1"
+            />
+            <Select value={extra.type} onValueChange={(v) => onChange({ type: v as TopicExtraType, options: undefined })}>
+              <SelectTrigger className="w-36" aria-label="Tipo do campo">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.keys(EXTRA_TYPE_LABELS) as TopicExtraType[]).map((t) => (
+                  <SelectItem key={t} value={t}>{EXTRA_TYPE_LABELS[t]}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <Input
+            aria-label="Dica do campo (placeholder)"
+            placeholder="Dica (opcional)"
+            value={extra.placeholder ?? ""}
+            maxLength={200}
+            onChange={(e) => onChange({ placeholder: e.target.value || undefined })}
+          />
+          {extra.type === "select" && (
+            <Textarea
+              aria-label="Opções (uma por linha)"
+              placeholder={"Opção 1\nOpção 2\nOpção 3"}
+              rows={3}
+              value={(extra.options ?? []).join("\n")}
+              onChange={(e) =>
+                onChange({
+                  options: e.target.value
+                    .split("\n")
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                })
+              }
+            />
+          )}
+          {extra.type === "file" && (
+            <Input
+              aria-label="Tipos aceitos (ex: .pdf,application/pdf)"
+              placeholder="Tipos aceitos (ex: .pdf)"
+              value={extra.accept ?? ""}
+              maxLength={200}
+              onChange={(e) => onChange({ accept: e.target.value || undefined })}
+            />
+          )}
+          <div className="flex items-center gap-2">
+            <Switch
+              id={`${uid}-req`}
+              checked={extra.required !== false}
+              onCheckedChange={(v) => onChange({ required: v })}
+            />
+            <Label htmlFor={`${uid}-req`} className="cursor-pointer text-sm font-normal">
+              Obrigatório
+            </Label>
+          </div>
+        </div>
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          onClick={onRemove}
+          aria-label="Remover campo"
+          className="shrink-0 self-start"
+        >
+          <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 function TopicDialog({
   topic,
   onClose,
@@ -284,8 +390,23 @@ function TopicDialog({
   const [name, setName] = useState(topic?.name ?? "")
   const [description, setDescription] = useState(topic?.description ?? "")
   const [track, setTrack] = useState<TopicTrack | "">(topic?.track ?? "")
+  const [requiresMaterials, setRequiresMaterials] = useState(topic?.requires_materials ?? true)
+  const [extras, setExtras] = useState<TopicExtra[]>(() => parseTopicExtras(topic?.extras))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
+  const uid = useId()
+
+  function addExtra() {
+    setExtras((prev) => [...prev, newExtra()])
+  }
+
+  function updateExtra(index: number, patch: Partial<TopicExtra>) {
+    setExtras((prev) => prev.map((e, i) => (i === index ? { ...e, ...patch } : e)))
+  }
+
+  function removeExtra(index: number) {
+    setExtras((prev) => prev.filter((_, i) => i !== index))
+  }
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
@@ -293,13 +414,29 @@ function TopicDialog({
       setError("Escolha a frente do tema")
       return
     }
+    // Validate extras: select fields need at least 2 options
+    for (const extra of extras) {
+      if (!extra.label.trim()) {
+        setError("Preencha o rótulo de todos os campos extras")
+        return
+      }
+      if (extra.type === "select" && (!extra.options || extra.options.length < 2)) {
+        setError(`O campo "${extra.label}" precisa de pelo menos 2 opções`)
+        return
+      }
+    }
     setSaving(true)
     setError("")
     try {
       await send(
         topic ? `/api/admin/topics/${topic.id}` : "/api/admin/topics",
         topic ? "PUT" : "POST",
-        { name, description, track },
+        {
+          name,
+          description,
+          track,
+          ...(topic && { requires_materials: requiresMaterials, extras: extras.length > 0 ? extras : null }),
+        },
       )
       onSaved()
     } catch (err) {
@@ -310,7 +447,7 @@ function TopicDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>{topic ? "Editar tema" : "Novo tema"}</DialogTitle>
@@ -354,6 +491,45 @@ function TopicDialog({
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
+
+          {/* Extras config: only shown when editing an existing topic */}
+          {topic && (
+            <>
+              <div className="flex items-center gap-3 rounded-lg border p-3">
+                <Switch
+                  id={`${uid}-materials`}
+                  checked={requiresMaterials}
+                  onCheckedChange={setRequiresMaterials}
+                />
+                <Label htmlFor={`${uid}-materials`} className="cursor-pointer text-sm font-normal leading-snug">
+                  Pedir currículo e links na solicitação (etapa Materiais)
+                </Label>
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm">Campos extras do tema</Label>
+                  <Button type="button" size="sm" variant="outline" onClick={addExtra}>
+                    <Plus className="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Adicionar campo
+                  </Button>
+                </div>
+                {extras.length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    Sem campos extras. O mentorado não verá a etapa "Contexto".
+                  </p>
+                )}
+                {extras.map((extra, i) => (
+                  <ExtraFieldEditor
+                    key={extra.id}
+                    extra={extra}
+                    onChange={(patch) => updateExtra(i, patch)}
+                    onRemove={() => removeExtra(i)}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Cancelar</Button>

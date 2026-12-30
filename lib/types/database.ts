@@ -155,6 +155,8 @@ export interface MentoringTopic {
   sort_order: number
   track: "carreira" | "tecnico" | null
   mentor_id: string | null
+  requires_materials: boolean
+  extras: unknown | null
   created_at: string
 }
 
@@ -221,6 +223,7 @@ export interface Booking {
   origin_description: string | null
   mentee_stage: string | null
   mentee_goal: string | null
+  topic_context: Record<string, string> | null
   linkedin_url: string | null
   github_url: string | null
   portfolio_url: string | null

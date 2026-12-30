@@ -283,6 +283,8 @@ CREATE TABLE public.mentoring_topics (
   is_active BOOLEAN NOT NULL DEFAULT true,
   sort_order INTEGER NOT NULL DEFAULT 0,
   mentor_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  requires_materials BOOLEAN NOT NULL DEFAULT TRUE,
+  extras JSONB,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -372,6 +374,7 @@ CREATE TABLE public.bookings (
   mentorship_checklist JSONB,    -- Snapshot dos itens marcados na sessao
   origin_category TEXT,         -- Canal de origem registrado no fechamento
   origin_description TEXT,      -- Descricao complementar da origem
+  topic_context JSONB,          -- Respostas dos campos extras do tema
   requested_at TIMESTAMPTZ,     -- So quando o mentorado solicita (limite mensal)
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()

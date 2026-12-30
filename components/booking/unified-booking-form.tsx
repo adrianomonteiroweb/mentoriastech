@@ -19,6 +19,7 @@ import {
   type FocusValue,
   type TopicTrack,
 } from "@/lib/booking/topic-catalog";
+import { parseTopicExtras, type TopicExtra } from "@/lib/booking/topic-extras";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BookingStepper } from "./booking-stepper";
@@ -33,6 +34,7 @@ import { ContactStep } from "./steps/contact-step";
 import { ReviewStep } from "./steps/review-step";
 import { MaterialsStep } from "./steps/materials-step";
 import { PaidPaymentStep } from "./steps/paid-payment-step";
+import { ExtrasStep } from "./steps/extras-step";
 import { MentorStep } from "./steps/mentor-step";
 import type { PublicPaidMentorship } from "@/lib/types/database";
 import type { BookingAnswers } from "@/lib/booking/answers-schema";
@@ -78,6 +80,8 @@ interface ApiTopic {
   category: "free" | "paid";
   description: string | null;
   track?: TopicTrack | null;
+  requires_materials?: boolean | null;
+  extras?: unknown;
   mentor_id?: string | null;
   mentor_name?: string | null;
   mentor_avatar_url?: string | null;
@@ -122,6 +126,7 @@ function toRestorableDraft({
       isReturningMentee: answers.isReturningMentee ?? false,
       originCategory: answers.originCategory ?? "",
       originDescription: answers.originDescription ?? "",
+      topicContext: answers.topicContext ?? {},
     },
   };
 }
@@ -375,6 +380,31 @@ export function UnifiedBookingForm({
   );
   const needsMentor = mentorOptions.length > 1;
 
+  // Configurações do tema selecionado: requer materiais e campos extras.
+  const selectedApiTopic = useMemo(
+    () => (state.topicId ? topics.find((t) => t.id === state.topicId) : undefined),
+    [topics, state.topicId],
+  );
+  const { topicRequiresMaterials, topicExtras } = useMemo(() => {
+    if (!selectedTopic || selectedTopic.category !== "free") {
+      return { topicRequiresMaterials: true, topicExtras: [] as TopicExtra[] }
+    }
+    // Fonte 1: API (DB). Fonte 2: catálogo estático.
+    const catalogEntry = findCatalogTopic(selectedTopic.name)
+    const requiresMaterials =
+      selectedApiTopic?.requires_materials ??
+      catalogEntry?.requiresMaterials ??
+      true
+    const extrasRaw =
+      selectedApiTopic?.extras !== undefined
+        ? selectedApiTopic.extras
+        : catalogEntry?.extras
+    return {
+      topicRequiresMaterials: Boolean(requiresMaterials),
+      topicExtras: parseTopicExtras(extrasRaw),
+    }
+  }, [selectedTopic, selectedApiTopic]);
+
   // A triagem reduz só as gratuitas; as pagas seguem em bloco próprio.
   const { visibleTopics, hasHiddenTopics } = useMemo(() => {
     const free = allTopics.filter((t) => t.category === "free");
@@ -386,10 +416,17 @@ export function UnifiedBookingForm({
     };
   }, [allTopics, showAllTopics, state.focus]);
 
-  const steps = getSteps({ mentoringType: state.mentoringType, needsMentor });
+  const steps = getSteps({
+    mentoringType: state.mentoringType,
+    needsMentor,
+    requiresMaterials: topicRequiresMaterials,
+    hasExtras: topicExtras.length > 0,
+  });
   const stepLabels = getStepLabels({
     mentoringType: state.mentoringType,
     needsMentor,
+    requiresMaterials: topicRequiresMaterials,
+    hasExtras: topicExtras.length > 0,
   });
   const totalSteps = steps.length;
   const currentKey: BookingStepKey = steps[state.step] ?? steps[0];
@@ -684,6 +721,10 @@ export function UnifiedBookingForm({
         originCategory: (isNew && state.originCategory) || undefined,
         originDescription:
           (isNew && state.originDescription.trim()) || undefined,
+        topicContext:
+          Object.keys(state.topicContext).length > 0
+            ? state.topicContext
+            : undefined,
       }),
     );
     tokenRef.current = data.token;
@@ -1031,6 +1072,20 @@ export function UnifiedBookingForm({
         );
       case "contact":
         return contactStep;
+      case "extras":
+        return (
+          <ExtrasStep
+            extras={topicExtras}
+            values={state.topicContext}
+            draftToken={tokenRef.current}
+            loading={saving}
+            onChange={(patch) =>
+              dispatch({ type: "SET_TOPIC_CONTEXT", topicContext: { ...state.topicContext, ...patch } })
+            }
+            onNext={goNext}
+            onBack={goBack}
+          />
+        );
       case "materials":
         return (
           <MaterialsStep
@@ -1067,6 +1122,7 @@ export function UnifiedBookingForm({
             ]
               .filter(Boolean)
               .join(", ")}
+            topicExtras={topicExtras}
             onGoToStep={goToStep}
             onSubmit={handleSubmit}
             stepIndexes={{
@@ -1075,7 +1131,8 @@ export function UnifiedBookingForm({
               stage: stepIndex("stage"),
               datetime: stepIndex("datetime"),
               contact: stepIndex("contact"),
-              materials: stepIndex("materials"),
+              materials: topicRequiresMaterials ? stepIndex("materials") : undefined,
+              extras: topicExtras.length > 0 ? stepIndex("extras") : undefined,
             }}
           />
         );

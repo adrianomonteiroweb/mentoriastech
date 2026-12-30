@@ -1,6 +1,7 @@
 "use client"
 
 import { getStageLabel } from "@/lib/booking/topic-catalog"
+import type { TopicExtra } from "@/lib/booking/topic-extras"
 import type { UnifiedBookingState } from "@/lib/types/booking"
 import { StepHeading } from "../step-heading"
 import { StepNavigation } from "../step-navigation"
@@ -11,13 +12,16 @@ interface ReviewStepIndexes {
   stage?: number
   datetime: number
   contact: number
-  materials: number
+  materials?: number
+  extras?: number
 }
 
 interface ReviewStepProps {
   state: UnifiedBookingState
-  /** Currículo e links enviados, ex.: "curriculo.pdf, LinkedIn" */
+  /** Currículo e links enviados, ex.: "curriculo.pdf, LinkedIn". Vazio quando a etapa Materiais não existe. */
   materialsLabel: string
+  /** Campos extras do tema (para exibir as respostas no resumo). */
+  topicExtras?: TopicExtra[]
   onGoToStep: (step: number) => void
   onSubmit: () => void
   /** Índice de cada etapa no wizard (a etapa de mentor é opcional) */
@@ -31,11 +35,21 @@ function formatDateBR(dateStr: string) {
 export function ReviewStep({
   state,
   materialsLabel,
+  topicExtras,
   onGoToStep,
   onSubmit,
   stepIndexes,
 }: ReviewStepProps) {
   const date = formatDateBR(state.sessionDate)
+
+  // Respostas dos campos extras do tema
+  const extraRows =
+    topicExtras?.flatMap((extra) => {
+      const value = state.topicContext?.[extra.id]
+      if (!value || extra.type === "file") return []
+      return [{ label: extra.label, value, step: stepIndexes.extras ?? stepIndexes.contact }]
+    }) ?? []
+
   const rows = [
     { label: "Tema", value: state.topicName, step: stepIndexes.topic },
     { label: "Mentor", value: state.mentorName, step: stepIndexes.mentor ?? stepIndexes.topic },
@@ -56,7 +70,10 @@ export function ReviewStep({
       detail: state.isReturningMentee ? "" : state.email,
       step: stepIndexes.contact,
     },
-    { label: "Materiais", value: materialsLabel, step: stepIndexes.materials },
+    ...(stepIndexes.materials !== undefined
+      ? [{ label: "Materiais", value: materialsLabel, step: stepIndexes.materials }]
+      : []),
+    ...extraRows,
     { label: "Observações", value: state.notes, step: stepIndexes.contact },
   ].filter((row) => row.value)
 
@@ -100,7 +117,12 @@ export function ReviewStep({
       )}
 
       <StepNavigation
-        onBack={() => onGoToStep(stepIndexes.materials)}
+        onBack={() =>
+          onGoToStep(
+            stepIndexes.extras ??
+              (stepIndexes.materials !== undefined ? stepIndexes.materials : stepIndexes.contact),
+          )
+        }
         onNext={onSubmit}
         canGoNext={true}
         isFirst={false}

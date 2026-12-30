@@ -25,7 +25,7 @@ export async function PUT(request: Request, { params }: Context) {
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.errors[0].message }, { status: 400 })
     }
-    const { name, description, track, is_active } = parsed.data
+    const { name, description, track, is_active, requires_materials, extras } = parsed.data
 
     if (name && (await findTopicWithSameName(name, id))) {
       return NextResponse.json({ error: "Já existe um tema com este nome" }, { status: 409 })
@@ -38,6 +38,8 @@ export async function PUT(request: Request, { params }: Context) {
         ...(description !== undefined && { description: description || null }),
         ...(track !== undefined && { track }),
         ...(is_active !== undefined && { isActive: is_active }),
+        ...(requires_materials !== undefined && { requiresMaterials: requires_materials }),
+        ...(extras !== undefined && { extras: extras as unknown as Record<string, unknown>[] }),
       })
       .where(and(eq(mentoringTopics.id, id), isNull(mentoringTopics.archivedAt)))
       .returning()

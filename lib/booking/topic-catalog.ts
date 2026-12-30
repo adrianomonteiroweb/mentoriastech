@@ -1,4 +1,5 @@
 import { normalizeTopicName } from "@/lib/booking/topic-groups"
+import type { TopicExtra } from "@/lib/booking/topic-extras"
 
 /**
  * Carga inicial dos temas gratuitos: 8, sendo 4 por frente de atuação.
@@ -16,6 +17,10 @@ export interface CatalogTopic {
   name: string
   description: string
   track: TopicTrack
+  /** Exibe a etapa padrão de currículo e links; default true */
+  requiresMaterials?: boolean
+  /** Campos extras configurados pelo admin para esta solicitação */
+  extras?: TopicExtra[]
 }
 
 export const TOPIC_CATALOG: readonly CatalogTopic[] = [
@@ -53,6 +58,7 @@ export const TOPIC_CATALOG: readonly CatalogTopic[] = [
     description:
       "Se você está dando os primeiros passos, travou nas dúvidas de algum curso ou quer usar lógica e programação na sua área atual, vamos construir uma base simples e consistente.",
     track: "tecnico",
+    requiresMaterials: false,
   },
   {
     slug: "desenvolvimento-web",
@@ -60,6 +66,7 @@ export const TOPIC_CATALOG: readonly CatalogTopic[] = [
     description:
       "Para tirar dúvidas reais de front-end, back-end ou estrutura de aplicações web e destravar aquilo que está segurando o seu avanço no código.",
     track: "tecnico",
+    requiresMaterials: false,
   },
   {
     slug: "desenvolvimento-com-ia",
@@ -67,6 +74,7 @@ export const TOPIC_CATALOG: readonly CatalogTopic[] = [
     description:
       "Veja como usar ferramentas de IA (como Claude e Codex) de forma prática para acelerar leitura de código, prototipagem e produtividade sem perder o controle do que você está construindo.",
     track: "tecnico",
+    requiresMaterials: false,
   },
   {
     slug: "ingles-tech",
@@ -74,6 +82,29 @@ export const TOPIC_CATALOG: readonly CatalogTopic[] = [
     description:
       "Pratique sem medo o vocabulário essencial, simule uma daily e dê os primeiros passos para se comunicar melhor no dia a dia de tecnologia.",
     track: "tecnico",
+    requiresMaterials: false,
+    extras: [
+      {
+        id: "level",
+        label: "Nível de inglês",
+        type: "select",
+        required: true,
+        options: ["Iniciante", "Básico", "Intermediário", "Avançado"],
+      },
+      {
+        id: "difficulty",
+        label: "Principal dificuldade",
+        type: "select",
+        required: true,
+        options: [
+          "Fala (speaking)",
+          "Escuta (listening)",
+          "Leitura (reading)",
+          "Escrita (writing)",
+          "Vocabulário técnico",
+        ],
+      },
+    ],
   },
 ]
 

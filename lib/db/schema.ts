@@ -209,6 +209,10 @@ export const mentoringTopics = pgTable("mentoring_topics", {
   archivedAt: timestamp("archived_at", { withTimezone: true }),
   /** Legado: antes cada tema tinha um dono. Quem atende está em mentorTopics. */
   mentorId: uuid("mentor_id").references(() => profiles.id, { onDelete: "cascade" }),
+  /** Exibe a etapa padrão de currículo e links no wizard; false = pula Materiais. */
+  requiresMaterials: boolean("requires_materials").notNull().default(true),
+  /** Campos extras configuráveis pelo admin: TopicExtra[] ou null. */
+  extras: jsonb("extras"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -352,6 +356,8 @@ export const bookings = pgTable("bookings", {
     (): AnyPgColumn => opportunityResumes.id,
     { onDelete: "set null" },
   ),
+  /** Respostas dos campos extras do tema: { [fieldId]: valor }. */
+  topicContext: jsonb("topic_context").$type<Record<string, string>>(),
   // Só quando o próprio mentorado solicita: é o que conta no limite mensal.
   requestedAt: timestamp("requested_at", { withTimezone: true }),
   // Vincula o agendamento a uma fase de trilha (quando criado a partir de uma inscrição).
@@ -500,6 +506,8 @@ export const bookingDrafts = pgTable(
     linkedinUrl: text("linkedin_url"),
     githubUrl: text("github_url"),
     portfolioUrl: text("portfolio_url"),
+    /** Respostas dos campos extras do tema: { [fieldId]: valor }. */
+    topicContext: jsonb("topic_context").$type<Record<string, string>>(),
     // Até quando o horário fica reservado para este rascunho.
     holdUntil: timestamp("hold_until", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })

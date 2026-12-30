@@ -37,6 +37,8 @@ export const bookingAnswersSchema = z
       .trim()
       .max(MENTEE_GOAL_MAX_LENGTH, "Resuma seu objetivo em ate 200 caracteres")
       .optional(),
+    // Respostas dos campos extras configurados pelo admin para o tema
+    topicContext: z.record(z.string(), z.string().max(2000)).optional(),
   })
   .superRefine((data, ctx) => {
     if (data.isReturningMentee) return
