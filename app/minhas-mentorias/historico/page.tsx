@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm"
 import type { DraftRequest } from "@/components/minhas-mentorias/draft-request-card"
 import { MentoriasHistory } from "@/components/minhas-mentorias/mentorias-history"
 import { signBookingDraftToken } from "@/lib/auth/booking-draft-token"
-import { getLatestDraftByEmail, getMissingMaterials } from "@/lib/booking/drafts"
+import { getLatestDraftByEmail, getMissingItems } from "@/lib/booking/drafts"
 import { getRequestLimit, requestLimitMessage } from "@/lib/booking/request-limit"
 import { db, profiles } from "@/lib/db"
 import { getAllMenteeBookingsByEmail } from "@/lib/db/mentee-bookings"
@@ -36,7 +36,7 @@ async function loadDraft(email: string): Promise<DraftRequest | null> {
           .format(held)
           .replace(",", " às")
       : null,
-    missing: getMissingMaterials(draft),
+    missing: await getMissingItems(draft),
   }
 }
 

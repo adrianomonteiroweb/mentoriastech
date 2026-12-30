@@ -13,13 +13,15 @@ import { hasBookingConflict, normalizeBookingTime } from "@/lib/db/booking-confl
 import { ensureMenteeProfile } from "@/lib/db/mentees"
 import { listTopicMentorIds } from "@/lib/db/topics"
 import { ORIGIN_LABELS, type BookingAnswers } from "@/lib/booking/answers-schema"
+import { findCatalogTopic } from "@/lib/booking/topic-catalog"
+import { getMissingExtras, parseTopicExtras, type TopicExtra } from "@/lib/booking/topic-extras"
 import { getRequestLimit, requestLimitMessage } from "@/lib/booking/request-limit"
 import { getDefaultMentorId } from "@/lib/utils/auth"
 
 /** Tempo em que o horário fica reservado para um rascunho. */
 export const DRAFT_HOLD_MS = 24 * 60 * 60 * 1000
 
-export type BookingRequestErrorCode = "limit" | "slot_taken" | "materials"
+export type BookingRequestErrorCode = "limit" | "slot_taken" | "materials" | "extras"
 
 export class BookingRequestError extends Error {
   constructor(
@@ -231,16 +233,52 @@ export async function saveBookingDraft(
   return created
 }
 
-/** O que falta para o rascunho poder ser enviado (só quando o tema exige materiais). */
-export function getMissingMaterials(
-  draft: Pick<BookingDraft, "resumeId" | "linkedinUrl">,
-  requiresMaterials = true,
-) {
-  if (!requiresMaterials) return []
-  return [
-    ...(draft.resumeId ? [] : ["currículo"]),
-    ...(draft.linkedinUrl ? [] : ["LinkedIn"]),
-  ]
+/** O que o admin configurou para a solicitação deste tema. */
+export async function getTopicForm(
+  answers: Pick<BookingAnswers, "topicId" | "topic">,
+): Promise<{ requiresMaterials: boolean; extras: TopicExtra[] }> {
+  if (isPersistedId(answers.topicId)) {
+    const [topic] = await db
+      .select({
+        requiresMaterials: mentoringTopics.requiresMaterials,
+        extras: mentoringTopics.extras,
+      })
+      .from(mentoringTopics)
+      .where(eq(mentoringTopics.id, answers.topicId))
+      .limit(1)
+    if (topic) {
+      return {
+        requiresMaterials: topic.requiresMaterials,
+        extras: parseTopicExtras(topic.extras),
+      }
+    }
+  }
+  // Tema de reserva do wizard, usado quando /api/topics falha.
+  const catalogTopic = findCatalogTopic(answers.topic)
+  return {
+    requiresMaterials: catalogTopic?.requiresMaterials ?? true,
+    extras: catalogTopic?.extras ?? [],
+  }
+}
+
+async function findMissing(draft: BookingDraft) {
+  const { requiresMaterials, extras } = await getTopicForm(draft.answers)
+  return {
+    extras,
+    materials: requiresMaterials
+      ? [
+          ...(draft.resumeId ? [] : ["currículo"]),
+          ...(draft.linkedinUrl ? [] : ["LinkedIn"]),
+        ]
+      : [],
+    answers: getMissingExtras(extras, draft.topicContext).map((extra) => extra.label),
+  }
+}
+
+/** O que falta para o rascunho poder ser enviado, conforme o tema. */
+export async function getMissingItems(draft: BookingDraft): Promise<string[]> {
+  const missing = await findMissing(draft)
+  return [...missing.materials, ...missing.answers]
 }
 
 async function cancelReplacedRequests(booking: {
@@ -281,25 +319,28 @@ async function cancelReplacedRequests(booking: {
 export async function submitBookingDraft(draft: BookingDraft) {
   const { answers } = draft
 
-  // Verifica se o tema exige materiais antes de bloquear o envio.
-  let topicRequiresMaterials = true
-  if (isPersistedId(answers.topicId)) {
-    const [topicRow] = await db
-      .select({ requiresMaterials: mentoringTopics.requiresMaterials })
-      .from(mentoringTopics)
-      .where(eq(mentoringTopics.id, answers.topicId))
-      .limit(1)
-    if (topicRow) topicRequiresMaterials = topicRow.requiresMaterials
-  }
-
-  const missing = getMissingMaterials(draft, topicRequiresMaterials)
-  if (missing.length > 0) {
+  const missing = await findMissing(draft)
+  if (missing.materials.length > 0) {
     throw new BookingRequestError(
-      `Para solicitar a mentoria, envie: ${missing.join(" e ")}.`,
+      `Para solicitar a mentoria, envie: ${missing.materials.join(" e ")}.`,
       400,
       "materials",
     )
   }
+  if (missing.answers.length > 0) {
+    throw new BookingRequestError(
+      `Para solicitar a mentoria, responda: ${missing.answers.join(", ")}.`,
+      400,
+      "extras",
+    )
+  }
+  // Só o que o tema pede hoje: o admin pode ter removido campos desde o rascunho.
+  const topicContext = Object.fromEntries(
+    missing.extras.flatMap(({ id }) => {
+      const value = draft.topicContext?.[id]?.trim()
+      return value ? [[id, value]] : []
+    }),
+  )
 
   const mentorId = await resolveBookingMentor(answers)
   const contact = await resolveContact(answers)
@@ -339,7 +380,7 @@ export async function submitBookingDraft(draft: BookingDraft) {
         requestedAt: new Date(),
         menteeStage: answers.menteeStage,
         menteeGoal: answers.menteeGoal || null,
-        topicContext: draft.topicContext ?? null,
+        topicContext: Object.keys(topicContext).length > 0 ? topicContext : null,
         originCategory: answers.originCategory ?? null,
         originDescription: answers.originDescription || null,
         resumeId: draft.resumeId,
@@ -407,7 +448,7 @@ export async function describeBookingDraft(draft: BookingDraft, isOwner: boolean
       github: draft.githubUrl ?? profile?.githubUrl ?? "",
       portfolio: draft.portfolioUrl ?? profile?.portfolioUrl ?? "",
     },
-    topicContext: draft.topicContext ?? null,
+    topicContext: draft.topicContext ?? {},
     savedResumes: isOwner ? resumeRows.map(({ id, label }) => ({ id, label })) : [],
   }
 }

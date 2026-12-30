@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react"
 import { CheckCircle2, FileUp } from "lucide-react"
-import { isTopicExtraRequired, type TopicExtra } from "@/lib/booking/topic-extras"
+import { getMissingExtras, isTopicExtraRequired, type TopicExtra } from "@/lib/booking/topic-extras"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -26,15 +26,6 @@ const MAX_DEFAULT_FILE_SIZE_MB = 4
 
 function fieldId(extra: TopicExtra) {
   return `extras-${extra.id}`
-}
-
-function canGoNext(extras: TopicExtra[], values: Record<string, string>): boolean {
-  return extras
-    .filter((e) => isTopicExtraRequired(e))
-    .every((e) => {
-      const val = values[e.id]?.trim()
-      return Boolean(val)
-    })
 }
 
 function SelectField({
@@ -202,7 +193,7 @@ export function ExtrasStep({
   onBack,
 }: ExtrasStepProps) {
   function set(id: string, value: string) {
-    onChange({ ...values, [id]: value })
+    onChange({ [id]: value })
   }
 
   return (
@@ -292,7 +283,7 @@ export function ExtrasStep({
       <StepNavigation
         onBack={onBack}
         onNext={onNext}
-        canGoNext={canGoNext(extras, values)}
+        canGoNext={getMissingExtras(extras, values).length === 0}
         isFirst={false}
         isLast={false}
         loading={loading}

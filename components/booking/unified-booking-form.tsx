@@ -19,7 +19,7 @@ import {
   type FocusValue,
   type TopicTrack,
 } from "@/lib/booking/topic-catalog";
-import { parseTopicExtras, type TopicExtra } from "@/lib/booking/topic-extras";
+import { getMissingExtras, parseTopicExtras } from "@/lib/booking/topic-extras";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BookingStepper } from "./booking-stepper";
@@ -51,11 +51,13 @@ import { trackPageEvent } from "@/lib/track-page";
 
 // Fallback topics keep the form readable when topic loading fails.
 // Time slots must come from /api/schedule so occupied dates are never offered.
-const FALLBACK_TOPICS: TopicItem[] = TOPIC_CATALOG.map((topic) => ({
+const FALLBACK_TOPICS: ApiTopic[] = TOPIC_CATALOG.map((topic) => ({
   id: `catalog-${topic.slug}`,
   name: topic.name,
   category: "free",
   description: topic.description,
+  requires_materials: topic.requiresMaterials,
+  extras: topic.extras,
 }));
 
 // Tracking best-effort de mentorias pagas (visualização/clique).
@@ -85,6 +87,23 @@ interface ApiTopic {
   mentor_id?: string | null;
   mentor_name?: string | null;
   mentor_avatar_url?: string | null;
+}
+
+/** Tema do mentor escolhido: os itens do wizard são grupos por nome. */
+function findMentorOption(topic: TopicItem | null | undefined, mentorId: string) {
+  return (
+    topic?.mentorOptions?.find((option) => option.mentorId === mentorId) ??
+    topic?.mentorOptions?.[0]
+  );
+}
+
+/** O que o admin configurou para a solicitação deste tema. */
+function getTopicForm(topics: ApiTopic[], topicId: string | undefined) {
+  const topic = topics.find((t) => t.id === topicId);
+  return {
+    requiresMaterials: topic?.requires_materials ?? true,
+    extras: parseTopicExtras(topic?.extras),
+  };
 }
 
 // "Tema" é sempre a segunda etapa, nos fluxos gratuito e pago.
@@ -126,7 +145,7 @@ function toRestorableDraft({
       isReturningMentee: answers.isReturningMentee ?? false,
       originCategory: answers.originCategory ?? "",
       originDescription: answers.originDescription ?? "",
-      topicContext: answers.topicContext ?? {},
+      topicContext: details.topicContext,
     },
   };
 }
@@ -249,7 +268,7 @@ export function UnifiedBookingForm({
         if (Array.isArray(topicsData?.topics)) {
           setTopics(topicsData.topics);
         } else {
-          setTopics(FALLBACK_TOPICS as ApiTopic[]);
+          setTopics(FALLBACK_TOPICS);
         }
 
         if (Array.isArray(paidData?.data)) {
@@ -380,30 +399,9 @@ export function UnifiedBookingForm({
   );
   const needsMentor = mentorOptions.length > 1;
 
-  // Configurações do tema selecionado: requer materiais e campos extras.
-  const selectedApiTopic = useMemo(
-    () => (state.topicId ? topics.find((t) => t.id === state.topicId) : undefined),
-    [topics, state.topicId],
-  );
-  const { topicRequiresMaterials, topicExtras } = useMemo(() => {
-    if (!selectedTopic || selectedTopic.category !== "free") {
-      return { topicRequiresMaterials: true, topicExtras: [] as TopicExtra[] }
-    }
-    // Fonte 1: API (DB). Fonte 2: catálogo estático.
-    const catalogEntry = findCatalogTopic(selectedTopic.name)
-    const requiresMaterials =
-      selectedApiTopic?.requires_materials ??
-      catalogEntry?.requiresMaterials ??
-      true
-    const extrasRaw =
-      selectedApiTopic?.extras !== undefined
-        ? selectedApiTopic.extras
-        : catalogEntry?.extras
-    return {
-      topicRequiresMaterials: Boolean(requiresMaterials),
-      topicExtras: parseTopicExtras(extrasRaw),
-    }
-  }, [selectedTopic, selectedApiTopic]);
+  const chosenTopicId = findMentorOption(selectedTopic, state.mentorId)?.topicId;
+  const { requiresMaterials: topicRequiresMaterials, extras: topicExtras } =
+    useMemo(() => getTopicForm(topics, chosenTopicId), [topics, chosenTopicId]);
 
   // A triagem reduz só as gratuitas; as pagas seguem em bloco próprio.
   const { visibleTopics, hasHiddenTopics } = useMemo(() => {
@@ -571,7 +569,8 @@ export function UnifiedBookingForm({
   // deixou de existir (tema ou horário) leva de volta à etapa correspondente.
   useEffect(() => {
     if (!restoring || dataLoading) return;
-    const saved = restoring.state;
+    // Rascunhos salvos antes de um campo existir voltam com o valor inicial dele.
+    const saved = { ...initialBookingState, ...restoring.state };
     const topic = allTopics.find(
       (t) =>
         t.category === "free" &&
@@ -591,9 +590,24 @@ export function UnifiedBookingForm({
           s.slotId === saved.slotId &&
           s.date === saved.sessionDate,
       );
-    const restoredSteps = getSteps({ needsMentor: options.length > 1 });
+    const form = getTopicForm(topics, findMentorOption(topic, saved.mentorId)?.topicId);
+    const restoredSteps = getSteps({
+      needsMentor: options.length > 1,
+      requiresMaterials: form.requiresMaterials,
+      hasExtras: form.extras.length > 0,
+    });
 
     let stepKey = restoring.stepKey;
+    // O tema pode não pedir (ou ter deixado de pedir) a etapa em que parou.
+    if (
+      (stepKey === "materials" || stepKey === "extras") &&
+      !restoredSteps.includes(stepKey)
+    ) {
+      stepKey =
+        getMissingExtras(form.extras, saved.topicContext).length > 0
+          ? "extras"
+          : "review";
+    }
     let next = {
       ...saved,
       topicId: topic?.id ?? "",
@@ -627,7 +641,7 @@ export function UnifiedBookingForm({
       state: { ...next, step: Math.max(0, restoredSteps.indexOf(stepKey)) },
     });
     setRestoring(null);
-  }, [restoring, dataLoading, allTopics, slots, scheduleLoadError]);
+  }, [restoring, dataLoading, topics, allTopics, slots, scheduleLoadError]);
 
   // Guarda o progresso neste aparelho a cada mudança (só o fluxo gratuito).
   useEffect(() => {
@@ -694,12 +708,6 @@ export function UnifiedBookingForm({
 
   /** Salva as respostas no servidor, o que também reserva o horário. */
   async function saveDraft() {
-    // topicId real é o do tema do mentor escolhido (os itens do wizard são
-    // grupos por nome).
-    const chosenOption =
-      selectedTopic?.mentorOptions?.find(
-        (o) => o.mentorId === state.mentorId,
-      ) ?? selectedTopic?.mentorOptions?.[0];
     const isNew = !state.isReturningMentee;
 
     const data: BookingDraftDetails & { token: string } = await request(
@@ -714,7 +722,7 @@ export function UnifiedBookingForm({
         isReturningMentee: state.isReturningMentee,
         sessionDate: state.sessionDate || undefined,
         slotId: state.slotId || undefined,
-        topicId: chosenOption?.topicId || state.topicId || undefined,
+        topicId: chosenTopicId || state.topicId || undefined,
         mentorId: state.mentorId || undefined,
         menteeStage: state.menteeStage || undefined,
         menteeGoal: state.menteeGoal.trim() || undefined,
@@ -793,8 +801,10 @@ export function UnifiedBookingForm({
       });
       goToStep(stepIndex("datetime"));
       reloadSchedule();
-    } else if (code === "materials") {
-      goToStep(stepIndex("materials"));
+    } else if (code === "materials" || code === "extras") {
+      // Sem a etapa na tela, o tema mudou no painel: recarrega a configuração.
+      if (steps.includes(code)) goToStep(stepIndex(code));
+      else reloadSchedule();
     }
   }
 
@@ -970,7 +980,7 @@ export function UnifiedBookingForm({
     />
   );
 
-  // Gratuita: Foco → Tema → (Mentor) → Seu momento → Data e horário → Seus dados → Materiais → Confirmação
+  // Gratuita: Foco → Tema → (Mentor) → Seu momento → Data e horário → Seus dados → (Materiais) → (Contexto) → Confirmação
   // Paga: Foco → Tema → Data e horário → Seus dados → Pagamento
   function renderStep() {
     switch (currentKey) {
@@ -1080,9 +1090,14 @@ export function UnifiedBookingForm({
             draftToken={tokenRef.current}
             loading={saving}
             onChange={(patch) =>
-              dispatch({ type: "SET_TOPIC_CONTEXT", topicContext: { ...state.topicContext, ...patch } })
+              dispatch({ type: "SET_TOPIC_CONTEXT", topicContext: patch })
             }
-            onNext={goNext}
+            onNext={() =>
+              void runSaving(async () => {
+                await saveDraft();
+                goNext();
+              })
+            }
             onBack={goBack}
           />
         );

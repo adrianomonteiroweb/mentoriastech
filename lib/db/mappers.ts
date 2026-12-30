@@ -59,12 +59,14 @@ type BookingMapperRow = Omit<
   | "updatedAt"
   | "requestedAt"
   | "trackEnrollmentPhaseId"
+  | "topicContext"
   | AiTranscriptKey
   | BookingPreparationKey
 > & {
   [key in BookingPreparationKey | AiTranscriptKey]?: string | null
 } & {
   mentorshipChecklist?: Booking["mentorship_checklist"] | null
+  topicContext?: Booking["topic_context"]
   createdAt: Date | string
   updatedAt: Date | string
 }
@@ -278,7 +280,7 @@ export function toBooking(row: BookingMapperRow): Booking {
     github_url: row.githubUrl ?? null,
     portfolio_url: row.portfolioUrl ?? null,
     resume_id: row.resumeId ?? null,
-    topic_context: (row.topicContext as Record<string, string> | null) ?? null,
+    topic_context: row.topicContext ?? null,
     created_at: toIso(row.createdAt) || "",
     updated_at: toIso(row.updatedAt) || "",
   }

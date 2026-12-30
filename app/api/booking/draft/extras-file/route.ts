@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { eq } from "drizzle-orm"
 import { readBookingDraftToken } from "@/lib/auth/booking-draft-token"
-import { getBookingDraft } from "@/lib/booking/drafts"
+import { getBookingDraft, getTopicForm } from "@/lib/booking/drafts"
 import { bookingErrorResponse } from "@/lib/booking/error-response"
 import { db, bookingDrafts } from "@/lib/db"
 import { enforceToolRateLimit } from "@/lib/utils/tool-rate-limit"
@@ -10,7 +10,7 @@ import { uploadFile, UploadError } from "@/lib/utils/upload"
 export const runtime = "nodejs"
 
 const MAX_UPLOADS_PER_IP = 20
-const MAX_FILE_SIZE_MB = 10
+const MAX_FILE_SIZE_MB = 4
 
 /** Faz upload de um arquivo de campo extra do tema e grava o URL no rascunho. */
 export async function POST(request: Request) {
@@ -32,7 +32,8 @@ export async function POST(request: Request) {
     }
 
     const fieldId = String(formData.get("fieldId") || "").trim()
-    if (!fieldId) {
+    const { extras } = await getTopicForm(draft.answers)
+    if (!extras.some((extra) => extra.id === fieldId && extra.type === "file")) {
       return NextResponse.json({ error: "Campo não identificado" }, { status: 400 })
     }
 

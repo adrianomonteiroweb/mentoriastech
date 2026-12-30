@@ -71,6 +71,8 @@ export async function POST(request: Request) {
         name: parsed.data.name,
         description: parsed.data.description || null,
         track: parsed.data.track,
+        requiresMaterials: parsed.data.requires_materials,
+        extras: parsed.data.extras,
         category: "free",
         sortOrder: (last ?? 0) + 1,
       })

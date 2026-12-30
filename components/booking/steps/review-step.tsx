@@ -46,11 +46,15 @@ export function ReviewStep({
   const extraRows =
     topicExtras?.flatMap((extra) => {
       const value = state.topicContext?.[extra.id]
-      if (!value || extra.type === "file") return []
-      return [{ label: extra.label, value, step: stepIndexes.extras ?? stepIndexes.contact }]
+      if (!value) return []
+      return [{
+        label: extra.label,
+        value: extra.type === "file" ? "Arquivo enviado" : value,
+        step: stepIndexes.extras ?? stepIndexes.contact,
+      }]
     }) ?? []
 
-  const rows = [
+  const rows: { label: string; value: string | null; detail?: string; step: number }[] = [
     { label: "Tema", value: state.topicName, step: stepIndexes.topic },
     { label: "Mentor", value: state.mentorName, step: stepIndexes.mentor ?? stepIndexes.topic },
     {
@@ -83,7 +87,7 @@ export function ReviewStep({
 
       <dl className="divide-y divide-border">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-start justify-between gap-3 py-3">
+          <div key={`${row.step}-${row.label}`} className="flex items-start justify-between gap-3 py-3">
             <div className="min-w-0">
               <dt className="text-xs text-muted-foreground">{row.label}</dt>
               <dd className="break-words font-medium text-foreground">{row.value}</dd>
@@ -119,8 +123,7 @@ export function ReviewStep({
       <StepNavigation
         onBack={() =>
           onGoToStep(
-            stepIndexes.extras ??
-              (stepIndexes.materials !== undefined ? stepIndexes.materials : stepIndexes.contact),
+            stepIndexes.extras ?? stepIndexes.materials ?? stepIndexes.contact,
           )
         }
         onNext={onSubmit}

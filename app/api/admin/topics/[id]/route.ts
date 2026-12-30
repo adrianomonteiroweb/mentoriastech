@@ -39,7 +39,7 @@ export async function PUT(request: Request, { params }: Context) {
         ...(track !== undefined && { track }),
         ...(is_active !== undefined && { isActive: is_active }),
         ...(requires_materials !== undefined && { requiresMaterials: requires_materials }),
-        ...(extras !== undefined && { extras: extras as unknown as Record<string, unknown>[] }),
+        ...(extras !== undefined && { extras }),
       })
       .where(and(eq(mentoringTopics.id, id), isNull(mentoringTopics.archivedAt)))
       .returning()

@@ -50,7 +50,7 @@ describe("POST /api/booking/draft/materials", () => {
     }))
     fake.reset()
     fake.seed(profiles, [{ id: "maria", role: "mentee", linkedinUrl: null, githubUrl: "" }])
-    fake.seed(bookingDrafts, [{ id: DRAFT, profileId: "maria", email: "maria@test.com" }])
+    fake.seed(bookingDrafts, [{ id: DRAFT, profileId: "maria", email: "maria@test.com", answers: { topic: "Carreira" } }])
     token = await signBookingDraftToken(DRAFT)
   })
 

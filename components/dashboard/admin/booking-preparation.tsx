@@ -4,6 +4,8 @@ import { ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MenteeResumes } from "@/components/dashboard/admin/mentee-resumes"
 import { getStageLabel } from "@/lib/booking/topic-catalog"
+import { parseTopicExtras } from "@/lib/booking/topic-extras"
+import { portfolioLinkSchema } from "@/lib/utils/links"
 import { cn } from "@/lib/utils"
 import type { BookingWithRelations } from "@/lib/types/database"
 
@@ -27,6 +29,21 @@ export function BookingPreparation({
     { label: "Portfólio", href: booking.portfolio_url || profile?.portfolio_url },
   ].filter((link) => link.href)
 
+  const extras = parseTopicExtras(booking.mentoring_topics?.extras)
+  const topicAnswers = Object.entries(booking.topic_context ?? {}).map(([id, value]) => {
+    const extra = extras.find((item) => item.id === id)
+    const isLink = extra?.type === "link" || extra?.type === "file"
+    return {
+      id,
+      // Campo removido do tema depois da solicitação: a resposta continua visível.
+      label: extra?.label ?? "Outra resposta",
+      value,
+      isFile: extra?.type === "file",
+      // Só http(s): o endereço foi digitado por quem solicitou.
+      href: isLink ? portfolioLinkSchema.safeParse(value).data : null,
+    }
+  })
+
   return (
     <section
       aria-label="Preparação"
@@ -47,17 +64,23 @@ export function BookingPreparation({
         </div>
       )}
 
-      {booking.topic_context && Object.keys(booking.topic_context).length > 0 && (
-        <div className="grid gap-2">
-          <span className="text-xs text-muted-foreground">Respostas do tema</span>
-          {Object.entries(booking.topic_context).map(([key, value]) => (
-            <div key={key} className="grid gap-0.5">
-              <span className="text-xs capitalize text-muted-foreground">{key}</span>
-              <p className="break-words">{String(value)}</p>
-            </div>
-          ))}
+      {topicAnswers.map((answer) => (
+        <div key={answer.id} className="grid gap-1">
+          <span className="text-xs text-muted-foreground">{answer.label}</span>
+          {answer.href ? (
+            <a
+              href={answer.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="break-all font-medium text-primary underline underline-offset-4"
+            >
+              {answer.isFile ? "Abrir arquivo" : answer.value}
+            </a>
+          ) : (
+            <p className="whitespace-pre-line break-words">{answer.value}</p>
+          )}
         </div>
-      )}
+      ))}
 
       {links.length > 0 && (
         <div className="flex flex-wrap gap-2">

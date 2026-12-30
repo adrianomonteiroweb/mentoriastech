@@ -48,6 +48,34 @@ describe("Preparação (visão do mentor)", () => {
     },
   } as unknown as BookingWithRelations
 
+  it("mostra as respostas do tema com o rótulo e só abre links http", () => {
+    render(
+      <BookingPreparation
+        booking={
+          {
+            ...booking,
+            topic_context: { nivel: "Básico", site: "javascript:alert(1)", cv: "https://blob.test/a.pdf" },
+            mentoring_topics: {
+              extras: [
+                { id: "nivel", label: "Nível", type: "text" },
+                { id: "site", label: "Site", type: "link" },
+                { id: "cv", label: "Redação", type: "file" },
+              ],
+            },
+          } as unknown as BookingWithRelations
+        }
+      />,
+    )
+
+    expect(screen.getByText("Nível")).toBeInTheDocument()
+    expect(screen.getByText("Básico")).toBeInTheDocument()
+    expect(screen.getByText("javascript:alert(1)").tagName).toBe("P")
+    expect(screen.getByRole("link", { name: "Abrir arquivo" })).toHaveAttribute(
+      "href",
+      "https://blob.test/a.pdf",
+    )
+  })
+
   it("mostra triagem, links e currículos, com os da mentoria na frente", async () => {
     render(<BookingPreparation booking={booking} />)
 

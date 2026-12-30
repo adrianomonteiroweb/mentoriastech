@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { logAuditEvent } from "@/lib/audit"
 import { readBookingDraftToken } from "@/lib/auth/booking-draft-token"
 import { saveDraftMaterials } from "@/lib/booking/draft-materials"
-import { describeBookingDraft, getBookingDraft, getMissingMaterials } from "@/lib/booking/drafts"
+import { describeBookingDraft, getBookingDraft, getMissingItems } from "@/lib/booking/drafts"
 import { bookingErrorResponse } from "@/lib/booking/error-response"
 import { getMenteeAccessSession } from "@/lib/utils/mentee-access"
 import { enforceToolRateLimit } from "@/lib/utils/tool-rate-limit"
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     })
 
     return NextResponse.json({
-      missing: getMissingMaterials(updated),
+      missing: await getMissingItems(updated),
       ...(await describeBookingDraft(updated, isOwner)),
     })
   } catch (error) {

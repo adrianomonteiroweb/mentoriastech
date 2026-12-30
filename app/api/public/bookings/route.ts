@@ -3,7 +3,7 @@ import { and, count, desc, eq, gte, lte, notInArray } from "drizzle-orm"
 import { alias } from "drizzle-orm/pg-core"
 import { bookings, db, mentoringTopics, profiles } from "@/lib/db"
 import { bookingAnswersSchema } from "@/lib/booking/answers-schema"
-import { BookingRequestError, getMissingMaterials, saveBookingDraft } from "@/lib/booking/drafts"
+import { BookingRequestError, getMissingItems, saveBookingDraft } from "@/lib/booking/drafts"
 import { SITE_URL } from "@/lib/site"
 import {
   enforcePublicPostRateLimit,
@@ -112,8 +112,8 @@ export async function GET(request: Request) {
 
 // ---------------------------------------------------------------------------
 // POST /api/public/bookings
-// Cria um rascunho de solicitação. Currículo e LinkedIn são obrigatórios, então o
-// mentorado conclui o envio em `continue_url` (login de Minhas Mentorias).
+// Cria um rascunho de solicitação. O que o tema pede (currículo, LinkedIn ou
+// perguntas próprias) volta em `missing`, e o mentorado conclui o envio em `continue_url` (login de Minhas Mentorias).
 // ---------------------------------------------------------------------------
 export async function POST(request: Request) {
   try {
@@ -147,7 +147,7 @@ export async function POST(request: Request) {
       {
         success: true,
         status: "draft",
-        missing: getMissingMaterials(draft),
+        missing: await getMissingItems(draft),
         hold_until: draft.holdUntil?.toISOString() ?? null,
         continue_url: `${SITE_URL}/minhas-mentorias/solicitacao/${draft.id}`,
       },

@@ -64,6 +64,9 @@ export const bookingSelect = {
   resumeId: sql<Booking["resume_id"]>`
     to_jsonb(bookings) ->> 'resume_id'
   `,
+  topicContext: sql<Booking["topic_context"]>`
+    to_jsonb(bookings) -> 'topic_context'
+  `,
   createdAt: bookings.createdAt,
   updatedAt: bookings.updatedAt,
 }

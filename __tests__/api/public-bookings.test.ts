@@ -49,7 +49,7 @@ vi.mock("@/lib/booking/drafts", () => ({
     }
   },
   saveBookingDraft: mockSaveDraft,
-  getMissingMaterials: () => ["currículo", "LinkedIn"],
+  getMissingItems: async () => ["currículo", "LinkedIn"],
 }))
 vi.mock("@/lib/utils/public-post", async (original) => ({
   ...(await original<object>()),

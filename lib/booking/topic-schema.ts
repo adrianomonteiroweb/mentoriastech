@@ -23,6 +23,8 @@ export const createTopicSchema = z.object({
   name: fields.name,
   description: fields.description.optional(),
   track: fields.track,
+  requires_materials: fields.requires_materials.optional(),
+  extras: fields.extras.optional(),
 })
 
 export const updateTopicSchema = z

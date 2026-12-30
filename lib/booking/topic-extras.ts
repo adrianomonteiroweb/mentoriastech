@@ -19,6 +19,14 @@ export function isTopicExtraRequired(extra: TopicExtra): boolean {
   return extra.required !== false
 }
 
+/** Campos obrigatórios do tema que ainda não têm resposta. */
+export function getMissingExtras(
+  extras: TopicExtra[],
+  values: Record<string, string> | null | undefined,
+): TopicExtra[] {
+  return extras.filter((extra) => isTopicExtraRequired(extra) && !values?.[extra.id]?.trim())
+}
+
 /** Runtime validation: extras must be an array of objects with at minimum id, label, type. */
 export function parseTopicExtras(raw: unknown): TopicExtra[] {
   if (!Array.isArray(raw)) return []

@@ -219,7 +219,10 @@ export function bookingReducer(
     case "SET_NOTES":
       return { ...state, notes: action.notes };
     case "SET_TOPIC_CONTEXT":
-      return { ...state, topicContext: action.topicContext };
+      return {
+        ...state,
+        topicContext: { ...state.topicContext, ...action.topicContext },
+      };
     case "SET_RETURNING_MENTEE":
       return {
         ...state,

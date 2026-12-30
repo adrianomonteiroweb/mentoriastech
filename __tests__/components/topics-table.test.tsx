@@ -17,6 +17,16 @@ const karla = { id: "karla", name: "Karla" }
 let catalog: unknown
 let saveStatus: number
 
+// O switch do Radix mede o próprio tamanho; o jsdom não tem ResizeObserver.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+)
+
 beforeEach(() => {
   saveStatus = 200
   global.fetch = vi.fn(async (_url, init?: RequestInit) =>
@@ -71,5 +81,33 @@ describe("TopicsTable", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Karla" })).toHaveAttribute("aria-pressed", "false"),
     )
+  })
+
+  it("o admin desliga materiais e monta as perguntas do tema", async () => {
+    const goal = { id: "meta", label: "Meta", type: "text", required: false }
+    const level = { id: "nivel", label: "Nível", type: "select", required: true, options: [] }
+    catalog = {
+      can_manage: true,
+      mentors: [adriano],
+      data: [{ ...topic, requires_materials: true, extras: [goal, level] }],
+    }
+    const user = userEvent.setup()
+    render(<TopicsTable />)
+    await user.click(await screen.findByRole("button", { name: "Editar Desenvolvimento Web" }))
+
+    await user.click(screen.getByRole("switch", { name: /Pedir currículo e links/ }))
+    const options = screen.getByRole("textbox", { name: "Opções (uma por linha)" })
+    await user.type(options, "Iniciante{Enter}Avançado")
+    expect(options).toHaveValue("Iniciante\nAvançado")
+    await user.click(
+      within(screen.getByRole("group", { name: "Nível" })).getByRole("button", { name: "Subir campo" }),
+    )
+    await user.click(screen.getByRole("button", { name: "Salvar" }))
+
+    expect(lastSave()).toMatchObject({ url: "/api/admin/topics/web", method: "PUT" })
+    expect(lastSave().body).toMatchObject({
+      requires_materials: false,
+      extras: [{ ...level, options: ["Iniciante", "Avançado"] }, goal],
+    })
   })
 })

@@ -23,7 +23,7 @@ vi.mock("@/lib/google-calendar", () => ({ deleteCalendarEvent: h.deleteCalendarE
 
 import { POST as submitPOST } from "@/app/api/booking/route"
 import { DELETE as draftDELETE, POST as draftPOST } from "@/app/api/booking/draft/route"
-import { bookingDrafts, bookings, mentoringSlots, profiles } from "@/lib/db/schema"
+import { bookingDrafts, bookings, mentoringSlots, mentoringTopics, profiles } from "@/lib/db/schema"
 import { fake } from "../helpers/fake-db"
 
 const MENTOR_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
@@ -241,6 +241,47 @@ describe("POST /api/booking", () => {
     // Clique repetido não cria outra.
     expect((await call(submitPOST, token)).status).toBe(401)
     expect(created()).toHaveLength(1)
+  })
+
+  describe("com a configuração do tema", () => {
+    const level = { id: "nivel", label: "Nível", type: "text", required: true }
+    const configure = (requiresMaterials: boolean, extras: unknown = null) =>
+      fake.seed(mentoringTopics, [{ id: TOPIC_A, requiresMaterials, extras }])
+    /** Rascunho sem currículo nem links. */
+    const bareDraft = async (extra: Record<string, unknown> = {}) =>
+      (await (await saveDraft({ ...validBody, ...choice, ...extra })).json()).token as string
+
+    it("envia sem currículo e LinkedIn quando o tema não pede", async () => {
+      configure(false)
+      expect((await call(submitPOST, await bareDraft())).status).toBe(200)
+      expect(created()[0]).toMatchObject({ resumeId: undefined, topicContext: null })
+    })
+
+    it("não envia sem as respostas obrigatórias", async () => {
+      configure(false, [level])
+      const res = await call(submitPOST, await bareDraft({ topicContext: { nivel: "  " } }))
+
+      expect(res.status).toBe(400)
+      expect(await res.json()).toMatchObject({
+        code: "extras",
+        error: expect.stringContaining("Nível"),
+      })
+      expect(created()).toHaveLength(0)
+    })
+
+    it("leva à mentoria só as respostas de campos do tema", async () => {
+      configure(false, [level, { id: "meta", label: "Meta", type: "text", required: false }])
+      const token = await bareDraft({ topicContext: { nivel: "Básico", removido: "x" } })
+
+      expect((await call(submitPOST, token)).status).toBe(200)
+      expect(created()[0].topicContext).toEqual({ nivel: "Básico" })
+    })
+
+    it("vale o painel, não o catálogo do código", async () => {
+      configure(true)
+      const token = await bareDraft({ topic: "Desenvolvimento com IA" })
+      expect((await (await call(submitPOST, token)).json()).code).toBe("materials")
+    })
   })
 
   it("devolve 409 e mantém o rascunho se o horário foi ocupado", async () => {
