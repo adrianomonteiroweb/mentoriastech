@@ -295,6 +295,14 @@ function ExtraFieldEditor({
   onRemove: () => void
 }) {
   const uid = useId()
+  // Local raw text so Enter doesn't re-render and lose cursor position.
+  const [optionsText, setOptionsText] = useState(() => (extra.options ?? []).join("\n"))
+
+  function commitOptions(text: string) {
+    onChange({
+      options: text.split("\n").map((s) => s.trim()).filter(Boolean),
+    })
+  }
   return (
     <div className="flex flex-col gap-2 rounded-lg border p-3">
       <div className="flex items-center gap-2">
@@ -332,15 +340,9 @@ function ExtraFieldEditor({
               aria-label="Opções (uma por linha)"
               placeholder={"Opção 1\nOpção 2\nOpção 3"}
               rows={3}
-              value={(extra.options ?? []).join("\n")}
-              onChange={(e) =>
-                onChange({
-                  options: e.target.value
-                    .split("\n")
-                    .map((s) => s.trim())
-                    .filter(Boolean),
-                })
-              }
+              value={optionsText}
+              onChange={(e) => setOptionsText(e.target.value)}
+              onBlur={(e) => commitOptions(e.target.value)}
             />
           )}
           {extra.type === "file" && (
